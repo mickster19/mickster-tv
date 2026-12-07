@@ -272,44 +272,6 @@
         }
         .read-more-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        /* --- PROFILE & AUTH (LOGIN / REGISTER) --- */
-        .profile-hero {
-            background: linear-gradient(160deg, #111822 0%, #090d12 100%);
-            border: 1px solid rgba(0, 230, 118, 0.28);
-            border-radius: 16px; padding: 18px 15px; text-align: center; margin-bottom: 14px;
-        }
-        .auth-switch {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-            background: var(--input); padding: 5px; border-radius: 12px; margin-bottom: 14px;
-        }
-        .auth-tab {
-            border: none; background: transparent; color: var(--text-grey);
-            padding: 9px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer;
-        }
-        .auth-tab.active { background: var(--green); color: #05080a; }
-        .auth-field { margin-bottom: 11px; text-align: left; }
-        .auth-label { display: block; font-size: 11px; font-weight: 700; color: var(--text-grey); margin-bottom: 5px; }
-        .auth-input {
-            width: 100%; background: var(--input); border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 11px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none;
-        }
-        .auth-input:focus { border-color: var(--green); }
-        .auth-submit {
-            width: 100%; background: var(--green); color: #05080a; border: none;
-            border-radius: 11px; padding: 11px 14px; font-size: 13px; font-weight: 900;
-            cursor: pointer; margin-top: 4px;
-        }
-        .logout-btn {
-            width: 100%; background: rgba(255, 59, 48, 0.16); color: #fca5a5;
-            border: 1px solid rgba(255, 59, 48, 0.4); border-radius: 11px;
-            padding: 10px 14px; font-size: 12px; font-weight: 800; cursor: pointer; margin-top: 12px;
-        }
-        .profile-meta-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;
-        }
-        .profile-meta-row:last-child { border-bottom: none; }
-
         /* Modern Ticket Slip */
         .slip-ticket {
             background: linear-gradient(160deg, #111822 0%, #090d12 100%);
@@ -356,9 +318,8 @@
         .slip-total-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-grey); font-weight: 700; }
         .slip-total-val { font-size: 20px; font-weight: 900; color: var(--green); letter-spacing: 0.3px; }
 
-        .slip-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
         .btn-dark {
-            width: 100%; padding: 12px 14px; background: var(--card); border: 1px solid rgba(0, 230, 118, 0.35);
+            width: 100%; margin-top: 12px; padding: 12px 14px; background: var(--card); border: 1px solid rgba(0, 230, 118, 0.35);
             border-radius: 12px; color: var(--green); font-weight: 800; font-size: 12px; cursor: pointer;
             display: flex; align-items: center; justify-content: center; gap: 7px;
         }
@@ -598,70 +559,6 @@
             </div>
         </section>
 
-        <!-- PROFILE (WITH REGISTER & LOG IN) -->
-        <section id="sec-profile" class="hidden" style="padding:18px 15px;">
-            <div class="profile-hero">
-                <div class="boxfy-icon" style="width:66px; height:66px; font-size:24px; margin:0 auto 10px;" id="profile-avatar">B</div>
-                <h3 id="profile-display-name" style="font-size:18px;">BOXFY</h3>
-                <p id="profile-display-sub" style="font-size:12px; color:var(--text-grey); margin-top:4px;">Ingia au jisajili ili kuhifadhi akaunti yako</p>
-            </div>
-
-            <div id="logged-in-card" class="box-card hidden" style="margin-bottom:14px;">
-                <div class="profile-meta-row">
-                    <span style="color:var(--text-grey);">Jina</span>
-                    <strong id="info-name">-</strong>
-                </div>
-                <div class="profile-meta-row">
-                    <span style="color:var(--text-grey);">Barua Pepe / Simu</span>
-                    <strong id="info-contact">-</strong>
-                </div>
-                <div class="profile-meta-row">
-                    <span style="color:var(--text-grey);">Hali</span>
-                    <strong style="color:var(--green);">Active Member</strong>
-                </div>
-                <button type="button" class="logout-btn" onclick="logoutUser()">
-                    <i class="fa-solid fa-right-from-bracket"></i> Log Out
-                </button>
-            </div>
-
-            <div id="auth-box" class="box-card">
-                <div class="auth-switch">
-                    <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuthMode('login')">Log In</button>
-                    <button type="button" id="tab-register" class="auth-tab" onclick="switchAuthMode('register')">Register</button>
-                </div>
-
-                <!-- LOG IN FORM -->
-                <form id="login-form" onsubmit="handleLogin(event)">
-                    <div class="auth-field">
-                        <label class="auth-label" for="login-contact">Barua Pepe au Namba ya Simu</label>
-                        <input id="login-contact" type="text" class="auth-input" placeholder="Mf. boxfy@example.com au 07..." required>
-                    </div>
-                    <div class="auth-field">
-                        <label class="auth-label" for="login-password">Neno la Siri</label>
-                        <input id="login-password" type="password" class="auth-input" placeholder="Weka neno la siri" required>
-                    </div>
-                    <button type="submit" class="auth-submit">Log In</button>
-                </form>
-
-                <!-- REGISTER FORM -->
-                <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
-                    <div class="auth-field">
-                        <label class="auth-label" for="reg-name">Jina Kamili</label>
-                        <input id="reg-name" type="text" class="auth-input" placeholder="Mf. Mickster Developer" required>
-                    </div>
-                    <div class="auth-field">
-                        <label class="auth-label" for="reg-contact">Barua Pepe au Namba ya Simu</label>
-                        <input id="reg-contact" type="text" class="auth-input" placeholder="Mf. boxfy@example.com au 07..." required>
-                    </div>
-                    <div class="auth-field">
-                        <label class="auth-label" for="reg-password">Neno la Siri</label>
-                        <input id="reg-password" type="password" class="auth-input" placeholder="Unda neno la siri (angalau herufi 4)" minlength="4" required>
-                    </div>
-                    <button type="submit" class="auth-submit">Register</button>
-                </form>
-            </div>
-        </section>
-
         <!-- LIVESCORE (MECHI ZA LEO PEKEE) -->
         <section id="sec-scores" class="hidden">
             <div class="section-title">
@@ -682,10 +579,10 @@
             <div class="list-stack" id="scores-list"></div>
         </section>
 
-        <!-- BETTING SLIP (MULTI-MARKET + MODERN TICKET + SCREENSHOT + WIN/LOSE ALERT) -->
+        <!-- BETTING SLIP (MECHI ZA SIKU HUSIKA + MODERN TICKET + SCREENSHOT) -->
         <section id="sec-betting" class="hidden">
             <div class="section-title">
-                <span>BETTING SLIP</span>
+                <span>BETTING SLIP • LEO</span>
                 <button class="chip" onclick="loadSlipFromApi(true)">Refresh</button>
             </div>
 
@@ -696,14 +593,14 @@
                             <div class="boxfy-icon" style="width:30px; height:30px; font-size:12px;">B</div>
                             <div>
                                 <div class="slip-brand-title">BOXFY</div>
-                                <div class="slip-brand-sub">Match Ticket</div>
+                                <div class="slip-brand-sub">Mkeka wa Leo</div>
                             </div>
                         </div>
                         <span id="slip-badge" class="slip-odd-box">0.00</span>
                     </div>
 
                     <div id="daily-slip-legs" class="slip-legs-wrap">
-                        <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">Inapakia odds za mechi...</div>
+                        <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">Inapakia mechi za leo na odds...</div>
                     </div>
 
                     <div class="slip-divider"></div>
@@ -711,23 +608,15 @@
                     <div class="slip-bottom">
                         <div>
                             <div class="slip-total-label">Combined Odds</div>
-                            <div style="font-size:11px; color:var(--text-grey); margin-top:2px;">Live Match Slip</div>
+                            <div style="font-size:11px; color:var(--text-grey); margin-top:2px;">Mechi za Siku Husika</div>
                         </div>
                         <div id="bet-total-odds" class="slip-total-val">0.00</div>
                     </div>
                 </div>
 
-                <div class="slip-actions">
-                    <button class="btn-dark" onclick="saveSlipScreenshot()">
-                        <i class="fa-solid fa-camera"></i> Save Image
-                    </button>
-                    <button class="btn-dark" onclick="notifySlipOutcome('WIN')">
-                        <i class="fa-solid fa-trophy"></i> Alert Win
-                    </button>
-                    <button class="btn-dark" style="grid-column:1/-1; border-color:rgba(255,59,48,0.45); color:#fca5a5;" onclick="notifySlipOutcome('LOSE')">
-                        <i class="fa-solid fa-volume-xmark"></i> Alert Lose 🤐
-                    </button>
-                </div>
+                <button class="btn-dark" onclick="saveSlipScreenshot()">
+                    <i class="fa-solid fa-camera"></i> Save Image
+                </button>
             </div>
         </section>
 
@@ -761,7 +650,7 @@
         <div class="nav-item" id="nav-scores" onclick="switchTab('scores')"><i class="fa-solid fa-futbol"></i>Scores</div>
         <div class="nav-item" id="nav-betting" onclick="switchTab('betting')"><i class="fa-solid fa-ticket"></i>Slip</div>
         <div class="nav-item" id="nav-news" onclick="switchTab('news')"><i class="fa-solid fa-newspaper"></i>News</div>
-        <div class="nav-item" id="nav-profile" onclick="switchTab('profile')"><i class="fa-solid fa-user"></i>Profile</div>
+        <div class="nav-item" id="nav-community" onclick="switchTab('community')"><i class="fa-solid fa-users"></i>Community</div>
     </nav>
 
     <script type="module">
@@ -822,9 +711,13 @@
         let swahiliCache = JSON.parse(localStorage.getItem('boxfy_sw_cache') || '{}');
         let openCommentPostId = null;
         let currentSlipLegs = [];
+        let lastNotifiedSlipKey = '';
         let hlsInstance = null;
         let newsSliderTimer = null;
         let activeAlertNewsId = null;
+        let currentTab = 'home';
+        let navStack = ['home'];
+        let isHandlingPopState = false;
 
         const vjsPlayer = videojs('boxfy-video', {
             autoplay: true, controls: true, responsive: true, fluid: true, preload: 'metadata',
@@ -898,18 +791,18 @@
             }
         };
 
-        window.notifySlipOutcome = function notifySlipOutcome(outcome) {
-            const oddsText = currentSlipLegs.length ? getTotalOdds().toFixed(2) : '0.00';
-            if (outcome === 'WIN') {
-                const title = 'BOXFY • MKETU UMEWIN';
-                const body = `Hongera, mkeka wako wa odds ${oddsText} umeshinda vizuri.`;
-                showAlert(body, title, DEFAULT_NEWS_IMG);
-                triggerSystemNotif(title, body, DEFAULT_NEWS_IMG);
-            } else {
-                const title = 'BOXFY • MKETU UMELOSE 🤐';
-                const body = `Mkeka wako wa odds ${oddsText} haujatiki safari hii.`;
-                showAlert(body, title, DEFAULT_NEWS_IMG);
-                triggerSystemNotif(title, body, DEFAULT_NEWS_IMG);
+        // Win sends device notification; Lose sends no notification
+        window.triggerWinNotification = function triggerWinNotification(customOdds = null) {
+            const oddsText = customOdds || (currentSlipLegs.length ? getTotalOdds().toFixed(2) : '0.00');
+            const title = 'BOXFY • MKEKA UMEWIN';
+            const body = `Hongera, mkeka wako wa leo wa odds ${oddsText} umeshinda.`;
+            showAlert(body, title, DEFAULT_NEWS_IMG);
+            triggerSystemNotif(title, body, DEFAULT_NEWS_IMG);
+        };
+
+        window.handleSlipResult = function handleSlipResult(outcome, customOdds = null) {
+            if (String(outcome).toUpperCase() === 'WIN') {
+                window.triggerWinNotification(customOdds);
             }
         };
 
@@ -1024,10 +917,16 @@
 
             modal.classList.remove('hidden');
             modal.scrollTop = 0;
+            try { history.pushState({ boxfyOverlay: 'news' }, '', ''); } catch (_) {}
         };
 
-        window.closeNewsDetail = function closeNewsDetail() {
-            document.getElementById('news-detail-modal').classList.add('hidden');
+        window.closeNewsDetail = function closeNewsDetail(fromPopState = false) {
+            const modal = document.getElementById('news-detail-modal');
+            if (modal.classList.contains('hidden')) return;
+            modal.classList.add('hidden');
+            if (!fromPopState) {
+                try { history.back(); } catch (_) {}
+            }
         };
 
         function renderHomeNewsSlider() {
@@ -1084,116 +983,25 @@
             }).join('');
         }
 
-        // --- PROFILE: REGISTER & LOG IN ---
-        function getSavedUsers() {
-            try { return JSON.parse(localStorage.getItem('boxfy_users') || '[]'); }
-            catch (_) { return []; }
-        }
-
-        function getActiveUser() {
-            try { return JSON.parse(localStorage.getItem('boxfy_active_user') || 'null'); }
-            catch (_) { return null; }
-        }
-
-        window.switchAuthMode = function switchAuthMode(mode) {
-            const isLogin = mode === 'login';
-            document.getElementById('tab-login').classList.toggle('active', isLogin);
-            document.getElementById('tab-register').classList.toggle('active', !isLogin);
-            document.getElementById('login-form').classList.toggle('hidden', !isLogin);
-            document.getElementById('register-form').classList.toggle('hidden', isLogin);
-        };
-
-        window.handleRegister = function handleRegister(e) {
-            e.preventDefault();
-            const name = document.getElementById('reg-name').value.trim();
-            const contact = document.getElementById('reg-contact').value.trim().toLowerCase();
-            const password = document.getElementById('reg-password').value;
-
-            if (!name || !contact || password.length < 4) {
-                return showAlert("Kamilisha taarifa zako vizuri.");
-            }
-
-            const users = getSavedUsers();
-            if (users.some(u => u.contact === contact)) {
-                return showAlert("Akaunti hii tayari ipo. Tumia Log In.");
-            }
-
-            const newUser = { name, contact, password };
-            users.push(newUser);
-            localStorage.setItem('boxfy_users', JSON.stringify(users));
-            localStorage.setItem('boxfy_active_user', JSON.stringify({ name, contact }));
-
-            document.getElementById('register-form').reset();
-            renderProfileView();
-            showAlert(`Akaunti ya ${name} imesajiliwa kikamilifu.`, "Usajili Umekamilika", DEFAULT_NEWS_IMG);
-            triggerSystemNotif("BOXFY", `Akaunti ya ${name} imesajiliwa kikamilifu.`, DEFAULT_NEWS_IMG);
-        };
-
-        window.handleLogin = function handleLogin(e) {
-            e.preventDefault();
-            const contact = document.getElementById('login-contact').value.trim().toLowerCase();
-            const password = document.getElementById('login-password').value;
-
-            const users = getSavedUsers();
-            const found = users.find(u => u.contact === contact && u.password === password);
-            if (!found) {
-                return showAlert("Taarifa za kuingia si sahihi.");
-            }
-
-            localStorage.setItem('boxfy_active_user', JSON.stringify({ name: found.name, contact: found.contact }));
-            document.getElementById('login-form').reset();
-            renderProfileView();
-            showAlert(`Karibu tena, ${found.name}.`, "BOXFY", DEFAULT_NEWS_IMG);
-            triggerSystemNotif("BOXFY", `Karibu tena, ${found.name}.`, DEFAULT_NEWS_IMG);
-        };
-
-        window.logoutUser = function logoutUser() {
-            localStorage.removeItem('boxfy_active_user');
-            renderProfileView();
-            showAlert("Umetoka kwenye akaunti.");
-        };
-
-        function renderProfileView() {
-            const active = getActiveUser();
-            const avatarEl = document.getElementById('profile-avatar');
-            const nameEl = document.getElementById('profile-display-name');
-            const subEl = document.getElementById('profile-display-sub');
-            const loggedCard = document.getElementById('logged-in-card');
-            const authBox = document.getElementById('auth-box');
-
-            if (active && active.name) {
-                const initial = active.name.trim().charAt(0).toUpperCase() || 'B';
-                avatarEl.innerText = initial;
-                nameEl.innerText = active.name;
-                subEl.innerText = active.contact || 'Akaunti imeingia';
-                document.getElementById('info-name').innerText = active.name;
-                document.getElementById('info-contact').innerText = active.contact || '-';
-                loggedCard.classList.remove('hidden');
-                authBox.classList.add('hidden');
-            } else {
-                avatarEl.innerText = 'B';
-                nameEl.innerText = 'BOXFY';
-                subEl.innerText = 'Ingia au jisajili ili kuhifadhi akaunti yako';
-                loggedCard.classList.add('hidden');
-                authBox.classList.remove('hidden');
-            }
-        }
-
         // --- SLIDE MENU ---
-        window.toggleDrawer = function toggleDrawer(open) {
+        window.toggleDrawer = function toggleDrawer(open, fromPopState = false) {
             const drawer = document.getElementById('side-drawer');
             const backdrop = document.getElementById('drawer-backdrop');
             if (open) {
                 backdrop.classList.add('open');
                 drawer.classList.add('open');
+                try { history.pushState({ boxfyOverlay: 'drawer' }, '', ''); } catch (_) {}
             } else {
                 drawer.classList.remove('open');
                 backdrop.classList.remove('open');
+                if (!fromPopState && history.state && history.state.boxfyOverlay === 'drawer') {
+                    try { history.back(); } catch (_) {}
+                }
             }
         };
 
         window.selectMenuTab = function selectMenuTab(tabName) {
-            toggleDrawer(false);
+            toggleDrawer(false, true);
             setTimeout(() => switchTab(tabName), 120);
         };
 
@@ -1240,6 +1048,7 @@
             modal.classList.remove('hidden');
             videoContainer.classList.add('hidden');
             iframe.classList.add('hidden');
+            try { history.pushState({ boxfyOverlay: 'video' }, '', ''); } catch (_) {}
 
             cleanupPlayerSources();
 
@@ -1282,9 +1091,14 @@
             vjsPlayer.play().catch(() => {});
         };
 
-        window.closePlayer = function closePlayer() {
+        window.closePlayer = function closePlayer(fromPopState = false) {
+            const modal = document.getElementById('video-modal');
+            if (modal.classList.contains('hidden')) return;
             cleanupPlayerSources();
-            document.getElementById('video-modal').classList.add('hidden');
+            modal.classList.add('hidden');
+            if (!fromPopState) {
+                try { history.back(); } catch (_) {}
+            }
         };
 
         // --- LIVESCORE (TODAY ONLY) ---
@@ -1532,7 +1346,7 @@
             renderScores();
         };
 
-        // --- BETTING SLIP ---
+        // --- BETTING SLIP (MECHI ZA SIKU HUSIKA) ---
         function pickMultiMarketOption(ev, preferMarketIndex) {
             const markets = ev.bookmakers?.[0]?.markets || [];
             if (!markets.length) return null;
@@ -1572,6 +1386,15 @@
             return fallback?.price ? { pick: fallback.name, odd: Number(fallback.price) } : null;
         }
 
+        function formatKickoffClock(isoTime) {
+            if (!isoTime) return 'Leo';
+            const dt = new Date(isoTime);
+            if (Number.isNaN(dt.getTime())) return 'Leo';
+            const hh = String(dt.getHours()).padStart(2, '0');
+            const mm = String(dt.getMinutes()).padStart(2, '0');
+            return `${hh}:${mm} • Leo`;
+        }
+
         window.loadSlipFromApi = async function loadSlipFromApi(notifyUser = false) {
             const slipSources = [
                 `https://api.the-odds-api.com/v4/sports/soccer_epl/odds/?regions=uk,eu&markets=h2h,totals&oddsFormat=decimal&apiKey=${ODDS_KEY}`,
@@ -1579,10 +1402,10 @@
             ];
 
             document.getElementById('daily-slip-legs').innerHTML = `
-                <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">Inapakia odds za mechi...</div>
+                <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">Inapakia mechi za leo na odds...</div>
             `;
 
-            let lastErrorReason = "Hakuna mechi zilizopatikana kwa sasa.";
+            let lastErrorReason = "Hakuna mechi za siku ya leo kwenye API kwa sasa.";
 
             for (const url of slipSources) {
                 try {
@@ -1594,17 +1417,24 @@
                     }
                     const events = await res.json();
                     if (!Array.isArray(events) || !events.length) {
-                        lastErrorReason = "Hakuna mechi za mkeka kwa sasa.";
+                        lastErrorReason = "Hakuna mechi za leo kwa sasa.";
+                        continue;
+                    }
+
+                    const todayEvents = events.filter(ev => isMatchToday(ev?.commence_time, ''));
+                    if (!todayEvents.length) {
+                        lastErrorReason = "Hakuna mechi za siku ya leo kwenye mkeka.";
                         continue;
                     }
 
                     const legs = [];
-                    for (let i = 0; i < events.length && legs.length < 4; i++) {
-                        const ev = events[i];
+                    for (let i = 0; i < todayEvents.length && legs.length < 4; i++) {
+                        const ev = todayEvents[i];
                         const option = pickMultiMarketOption(ev, legs.length);
                         if (option) {
                             legs.push({
                                 match: `${ev.home_team} vs ${ev.away_team}`,
+                                time: formatKickoffClock(ev.commence_time),
                                 pick: option.pick,
                                 odd: option.odd
                             });
@@ -1614,7 +1444,15 @@
                     if (legs.length >= 1) {
                         currentSlipLegs = legs;
                         renderSlip(null);
-                        if (notifyUser) showAlert("Mkeka umesawazishwa.");
+                        const totalOdds = getTotalOdds().toFixed(2);
+                        const slipKey = `${getLocalDateKey()}_${totalOdds}_${legs.length}`;
+                        if (notifyUser || lastNotifiedSlipKey !== slipKey) {
+                            lastNotifiedSlipKey = slipKey;
+                            const slipTitle = `BOXFY • MKEKA WA LEO (ODDS ${totalOdds})`;
+                            const slipBody = legs.map(l => `${l.match} [${l.pick} @ ${Number(l.odd).toFixed(2)}]`).join(' • ');
+                            showAlert(slipBody, slipTitle, DEFAULT_NEWS_IMG);
+                            triggerSystemNotif(slipTitle, `${legs.length} mechi za leo • Total Odds: ${totalOdds}`, DEFAULT_NEWS_IMG);
+                        }
                         return;
                     }
                 } catch (err) {
@@ -1636,13 +1474,13 @@
             const total = currentSlipLegs.length ? getTotalOdds().toFixed(2) : '0.00';
             if (!currentSlipLegs.length) {
                 document.getElementById('daily-slip-legs').innerHTML = `
-                    <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">${emptyMessage || 'Hakuna mkeka kwa sasa.'}</div>
+                    <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">${emptyMessage || 'Hakuna mkeka wa leo kwa sasa.'}</div>
                 `;
             } else {
                 document.getElementById('daily-slip-legs').innerHTML = currentSlipLegs.map((leg, i) => `
                     <div class="slip-leg">
                         <div>
-                            <div class="slip-idx">SELECTION #0${i + 1}</div>
+                            <div class="slip-idx">SELECTION #0${i + 1} • ${escapeHtml(leg.time || 'Leo')}</div>
                             <div class="slip-match">${escapeHtml(leg.match)}</div>
                             <div class="slip-pick">${escapeHtml(leg.pick)}</div>
                         </div>
@@ -1667,14 +1505,15 @@
                 link.download = `boxfy-slip-${Date.now()}.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
-                showAlert("Picha ya mkeka imehifadhiwa kwenye kifaa chako.", "BOXFY • SCREENSHOT", DEFAULT_NEWS_IMG);
-                triggerSystemNotif("BOXFY", "Picha ya mkeka imehifadhiwa kwenye kifaa chako.", DEFAULT_NEWS_IMG);
+                const total = getTotalOdds().toFixed(2);
+                showAlert(`Mkeka (Odds ${total}) umehifadhiwa kwenye kifaa chako.`, `BOXFY • MKEKA (${total})`, DEFAULT_NEWS_IMG);
+                triggerSystemNotif(`BOXFY • MKEKA (ODDS ${total})`, "Picha ya mkeka wa leo imehifadhiwa.", DEFAULT_NEWS_IMG);
             } catch (_) {
                 showAlert("Hitilafu wakati wa kuhifadhi picha.");
             }
         };
 
-        // --- SWAHILI TRANSLATION & SOCCER NEWS ---
+        // --- SWAHILI TRANSLATION & SOCCER NEWS (FREE ONLY) ---
         async function translateToSwahili(text) {
             const clean = String(text || '').trim();
             if (!clean) return '';
@@ -1775,8 +1614,8 @@
                             id: a.article_id || `s-${i}`,
                             time: a.pubDate ? `${a.pubDate.slice(0, 16)} • ${leagueLabel}` : leagueLabel,
                             title: String(a.title || 'Habari ya Soka').trim(),
-                            desc: rawDesc || `Taarifa kamili ya soka kwenye ${leagueLabel}.`,
-                            fullContent: rawBody || rawDesc || `Taarifa kamili ya soka kwenye ${leagueLabel}.`,
+                            desc: rawDesc || `Habari hii inaangazia mwenendo wa hivi karibuni katika ${leagueLabel}. Wachambuzi na mashabiki wanafuatilia kwa karibu athari zake kwenye msimamo, kikosi, na ratiba zijazo.`,
+                            fullContent: rawBody || rawDesc || `Habari hii inaangazia mwenendo wa hivi karibuni katika ${leagueLabel}. Wachambuzi na mashabiki wanafuatilia kwa karibu athari zake kwenye msimamo, kikosi, na ratiba zijazo.`,
                             img: a.image_url || a.image || DEFAULT_NEWS_IMG
                         };
                     });
@@ -1917,10 +1756,8 @@
             const input = e.target.querySelector('.comment-input');
             const text = input.value.trim();
             if (!text) return;
-            const active = getActiveUser();
-            const authorPrefix = active?.name ? `${active.name}: ` : 'Guest: ';
             if (!newsComments[id]) newsComments[id] = [];
-            newsComments[id].push(`${authorPrefix}${text}`);
+            newsComments[id].push(`Guest: ${text}`);
             localStorage.setItem('boxfy_news_comments', JSON.stringify(newsComments));
             openCommentPostId = id;
             renderSoccerNews();
@@ -1947,13 +1784,13 @@
                     {
                         title: 'Karibu Kwenye Community ya BOXFY',
                         time: 'Community Update',
-                        desc: 'Hapa tunashirikiana matangazo ya mechi kubwa, matokeo ya livescore, mkeka wa siku, na miongozo ya jamii yetu.',
+                        desc: 'Hapa tunashirikiana matangazo ya mechi kubwa, matokeo ya livescore, mkeka wa leo, na miongozo ya jamii yetu.',
                         img: ''
                     },
                     {
                         title: 'Muda wa Matangazo & Ratiba ya Wiki',
                         time: 'Announcement',
-                        desc: 'Fuatilia matokeo ya livescore, mkeka wa siku, na habari za soka kwa Kiswahili ndani ya portal.',
+                        desc: 'Fuatilia matokeo ya livescore, mkeka wa leo, na habari za soka kwa Kiswahili ndani ya app.',
                         img: ''
                     }
                 ];
@@ -1979,10 +1816,11 @@
             `).join('');
         }
 
-        // --- NAVIGATION ---
-        window.switchTab = function switchTab(t) {
+        // --- APP NAVIGATION WITH BACK STACK ---
+        function applyTabVisuals(t) {
             const targetSec = document.getElementById('sec-' + t);
             if (!targetSec) return;
+            currentTab = t;
             document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
             targetSec.classList.remove('hidden');
 
@@ -1995,14 +1833,50 @@
             });
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            if (t === 'profile') renderProfileView();
+        }
+
+        window.switchTab = function switchTab(t) {
+            if (!document.getElementById('sec-' + t) || t === currentTab) return;
+            applyTabVisuals(t);
+            if (navStack[navStack.length - 1] !== t) {
+                navStack.push(t);
+            }
+            try { history.pushState({ boxfyTab: t }, '', ''); } catch (_) {}
         };
 
+        window.addEventListener('popstate', () => {
+            if (isHandlingPopState) return;
+            isHandlingPopState = true;
+            try {
+                if (!document.getElementById('news-detail-modal').classList.contains('hidden')) {
+                    window.closeNewsDetail(true);
+                    return;
+                }
+                if (!document.getElementById('video-modal').classList.contains('hidden')) {
+                    window.closePlayer(true);
+                    return;
+                }
+                if (document.getElementById('side-drawer').classList.contains('open')) {
+                    window.toggleDrawer(false, true);
+                    return;
+                }
+                if (navStack.length > 1) {
+                    navStack.pop();
+                    const prevTab = navStack[navStack.length - 1] || 'home';
+                    applyTabVisuals(prevTab);
+                } else if (currentTab !== 'home') {
+                    applyTabVisuals('home');
+                }
+            } finally {
+                isHandlingPopState = false;
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
+            try { history.replaceState({ boxfyTab: 'home' }, '', ''); } catch (_) {}
             if ('Notification' in window && Notification.permission === 'default') {
                 try { Notification.requestPermission().catch(() => {}); } catch (_) {}
             }
-            renderProfileView();
             loadLivescores(false);
             setInterval(() => loadLivescores(false), 60000);
             loadSlipFromApi(false);
