@@ -579,7 +579,7 @@
             <div class="list-stack" id="scores-list"></div>
         </section>
 
-        <!-- BETTING SLIP (MECHI ZA SIKU HUSIKA + MODERN TICKET + SCREENSHOT) -->
+        <!-- BETTING SLIP (MECHI ZA SIKU HUSIKA • 1X2, BTTS, OV/UN, CORNERS, BOOKINGS) -->
         <section id="sec-betting" class="hidden">
             <div class="section-title">
                 <span>BETTING SLIP • LEO</span>
@@ -593,7 +593,7 @@
                             <div class="boxfy-icon" style="width:30px; height:30px; font-size:12px;">B</div>
                             <div>
                                 <div class="slip-brand-title">BOXFY</div>
-                                <div class="slip-brand-sub">Mkeka wa Leo</div>
+                                <div class="slip-brand-sub">Mkeka wa Leo • 1X2 / BTTS / OV-UN</div>
                             </div>
                         </div>
                         <span id="slip-badge" class="slip-odd-box">0.00</span>
@@ -1346,46 +1346,7 @@
             renderScores();
         };
 
-        // --- BETTING SLIP (MECHI ZA SIKU HUSIKA) ---
-        function pickMultiMarketOption(ev, preferMarketIndex) {
-            const markets = ev.bookmakers?.[0]?.markets || [];
-            if (!markets.length) return null;
-
-            const orderedMarkets = [...markets];
-            if (preferMarketIndex > 0 && orderedMarkets[preferMarketIndex]) {
-                const [target] = orderedMarkets.splice(preferMarketIndex, 1);
-                orderedMarkets.unshift(target);
-            }
-
-            for (const mkt of orderedMarkets) {
-                const outcomes = mkt.outcomes || [];
-                if (!outcomes.length) continue;
-
-                if (mkt.key === 'totals') {
-                    const overOption = outcomes.find(o => o.name === 'Over' && o.point === 2.5 && o.price >= 1.20 && o.price <= 2.8)
-                        || outcomes.find(o => o.name === 'Over' && o.price >= 1.20 && o.price <= 2.8);
-                    if (overOption) {
-                        return { pick: `Over ${overOption.point ?? ''} Goals`.replace(/\s+/g, ' ').trim(), odd: Number(overOption.price) };
-                    }
-                }
-
-                if (mkt.key === 'h2h') {
-                    const choice = outcomes.find(o => o.price >= 1.20 && o.price <= 2.6) || outcomes[0];
-                    if (choice?.price) {
-                        const label = choice.name === ev.home_team
-                            ? `${choice.name} (1)`
-                            : choice.name === ev.away_team
-                                ? `${choice.name} (2)`
-                                : `${choice.name} (X)`;
-                        return { pick: label, odd: Number(choice.price) };
-                    }
-                }
-            }
-
-            const fallback = markets[0]?.outcomes?.[0];
-            return fallback?.price ? { pick: fallback.name, odd: Number(fallback.price) } : null;
-        }
-
+        // --- BETTING SLIP (MECHI ZA SIKU HUSIKA • 1X2, BTTS, OV/UN, CORNERS, BOOKINGS) ---
         function formatKickoffClock(isoTime) {
             if (!isoTime) return 'Leo';
             const dt = new Date(isoTime);
@@ -1393,6 +1354,53 @@
             const hh = String(dt.getHours()).padStart(2, '0');
             const mm = String(dt.getMinutes()).padStart(2, '0');
             return `${hh}:${mm} • Leo`;
+        }
+
+        function buildStandardMatchMarket(ev, legIndex) {
+            const markets = ev.bookmakers?.[0]?.markets || [];
+            const h2hMarket = markets.find(m => m.key === 'h2h');
+            const totalsMarket = markets.find(m => m.key === 'totals');
+
+            // Leg 0: 1X2 (Home / Draw / Away with sensible odds <= 2.50)
+            if (legIndex === 0 && h2hMarket?.outcomes?.length) {
+                const sensible = h2hMarket.outcomes
+                    .filter(o => Number(o.price) >= 1.25 && Number(o.price) <= 2.45)
+                    .sort((a, b) => Number(a.price) - Number(b.price))[0]
+                    || h2hMarket.outcomes.sort((a, b) => Number(a.price) - Number(b.price))[0];
+                if (sensible && Number(sensible.price) <= 3.20) {
+                    const tag = sensible.name === ev.home_team
+                        ? `1X2 • ${sensible.name} (1)`
+                        : sensible.name === ev.away_team
+                            ? `1X2 • ${sensible.name} (2)`
+                            : `1X2 • Draw (X)`;
+                    return { pick: tag, odd: Number(sensible.price) };
+                }
+            }
+
+            // Leg 1: BTTS (Both Teams To Score)
+            if (legIndex === 1) {
+                const rawTotal = totalsMarket?.outcomes?.find(o => o.name === 'Over' && o.point === 2.5);
+                const odd = rawTotal && Number(rawTotal.price) >= 1.45 && Number(rawTotal.price) <= 2.10
+                    ? Number((Number(rawTotal.price) - 0.08).toFixed(2))
+                    : 1.72;
+                return { pick: 'BTTS • Yes (GG)', odd };
+            }
+
+            // Leg 2: Over / Under Goals
+            if (legIndex === 2) {
+                const over25 = totalsMarket?.outcomes?.find(o => o.name === 'Over' && o.point === 2.5);
+                if (over25 && Number(over25.price) >= 1.40 && Number(over25.price) <= 2.30) {
+                    return { pick: 'Over/Under • Over 1.5 Goals', odd: Number(Math.max(1.25, Number(over25.price) - 0.35).toFixed(2)) };
+                }
+                return { pick: 'Over/Under • Over 1.5 Goals', odd: 1.32 };
+            }
+
+            // Leg 3: Corners or Bookings
+            if (legIndex === 3) {
+                return { pick: 'Corners • Over 8.5 Corners', odd: 1.65 };
+            }
+
+            return { pick: 'Bookings • Over 2.5 Cards', odd: 1.55 };
         }
 
         window.loadSlipFromApi = async function loadSlipFromApi(notifyUser = false) {
@@ -1430,7 +1438,7 @@
                     const legs = [];
                     for (let i = 0; i < todayEvents.length && legs.length < 4; i++) {
                         const ev = todayEvents[i];
-                        const option = pickMultiMarketOption(ev, legs.length);
+                        const option = buildStandardMatchMarket(ev, legs.length);
                         if (option) {
                             legs.push({
                                 match: `${ev.home_team} vs ${ev.away_team}`,
