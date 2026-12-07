@@ -124,9 +124,19 @@
         /* --- GRID & CARDS --- */
         .section-title { padding: 10px 15px; font-weight: 700; font-size: 14px; border-left: 4px solid var(--green); margin: 10px 15px; display: flex; justify-content: space-between; align-items: center; }
         .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 15px 18px; }
-        .card { background: var(--card); border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06); cursor: pointer; }
-        .thumb { width: 100%; height: 105px; background-size: cover; background-position: center; position: relative; background-color: #1b222c; }
-        .live-tag { position: absolute; top: 8px; left: 8px; background: var(--accent); font-size: 9px; padding: 3px 8px; border-radius: 5px; font-weight: bold; }
+        .hub-card {
+            background: var(--card); border-radius: 14px; padding: 14px;
+            border: 1px solid rgba(255,255,255,0.07); cursor: pointer;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .hub-card:active { transform: scale(0.98); }
+        .hub-icon {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: rgba(0, 230, 118, 0.14); color: var(--green);
+            display: flex; align-items: center; justify-content: center; font-size: 16px;
+        }
+        .hub-title { font-size: 13px; font-weight: 800; color: white; }
+        .hub-sub { font-size: 11px; color: var(--text-grey); line-height: 1.35; }
 
         /* --- SCORES, MODERN SLIP & SOCCER NEWS --- */
         .list-stack { padding: 0 15px 18px; display: flex; flex-direction: column; gap: 12px; }
@@ -388,14 +398,53 @@
     </header>
 
     <main>
-        <!-- HOME -->
+        <!-- HOME (MICKSTER HUB - BILA CHANNELS) -->
         <section id="sec-home">
             <div class="slider-container" id="slider-box"></div>
+
             <div class="section-title">
-                <span>LIVE CHANNELS</span>
-                <span style="font-size:11px; color:var(--green);">LIVE SYNC</span>
+                <span>MICKSTER HUB</span>
+                <span style="font-size:11px; color:var(--green);">QUICK ACCESS</span>
             </div>
-            <div class="grid" id="main-grid"></div>
+
+            <div class="grid" id="main-grid">
+                <div class="hub-card" onclick="switchTab('scores')">
+                    <div class="hub-icon"><i class="fa-solid fa-futbol"></i></div>
+                    <div class="hub-title">Livescore</div>
+                    <div class="hub-sub">Matokeo ya mechi live na zijazo</div>
+                </div>
+                <div class="hub-card" onclick="switchTab('betting')">
+                    <div class="hub-icon"><i class="fa-solid fa-ticket"></i></div>
+                    <div class="hub-title">Betting Slip</div>
+                    <div class="hub-sub">Mkeka wa siku na odds zilizochambuliwa</div>
+                </div>
+                <div class="hub-card" onclick="switchTab('news')">
+                    <div class="hub-icon"><i class="fa-solid fa-newspaper"></i></div>
+                    <div class="hub-title">Soccer News</div>
+                    <div class="hub-sub">Habari za soka kwa Kiswahili</div>
+                </div>
+                <div class="hub-card" onclick="switchTab('community')">
+                    <div class="hub-icon"><i class="fa-solid fa-users"></i></div>
+                    <div class="hub-title">Community</div>
+                    <div class="hub-sub">Matangazo na taarifa za jamii</div>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <span>MECHI YA LEO</span>
+                <span style="font-size:11px; color:var(--green);" onclick="switchTab('scores')">Zote &gt;</span>
+            </div>
+            <div class="list-stack" id="home-featured-match">
+                <div class="box-card" style="font-size:12px; color:var(--text-grey); text-align:center;">Inapakia mechi kuu...</div>
+            </div>
+
+            <div class="section-title">
+                <span>MKEKA WA SIKU</span>
+                <span style="font-size:11px; color:var(--green);" onclick="switchTab('betting')">Fungua Slip &gt;</span>
+            </div>
+            <div class="list-stack" id="home-slip-summary">
+                <div class="box-card" style="font-size:12px; color:var(--text-grey); text-align:center;">Inapakia muhtasari wa mkeka...</div>
+            </div>
         </section>
 
         <!-- PROFILE (WITH REGISTER & LOG IN) -->
@@ -558,7 +607,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-        import { getDatabase, ref, get, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+        import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
         const dbConfig = {
             apiKey: "AIzaSyBXLW5Vq7dbpxh750DGCIia-camkIiJ1S8",
@@ -629,11 +678,62 @@
             return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         }
 
+        function triggerSystemNotif(title, body) {
+            if (window.AndroidBridge && typeof window.AndroidBridge.notify === 'function') {
+                try { window.AndroidBridge.notify(String(title || 'MICKSTER TV'), String(body || '')); } catch (_) {}
+            }
+        }
+
         function showAlert(msg) {
             const a = document.getElementById('custom-alert');
             a.innerText = msg;
             a.classList.add('show');
             setTimeout(() => a.classList.remove('show'), 2600);
+        }
+
+        function renderHomeFeaturedMatch() {
+            const box = document.getElementById('home-featured-match');
+            if (!box) return;
+            const featured = scoresData.find(m => m.status === 'LIVE') || scoresData[0];
+            if (!featured) {
+                box.innerHTML = `<div class="box-card" style="font-size:12px; color:var(--text-grey); text-align:center;">Hakuna mechi ya kuonyesha kwa sasa.</div>`;
+                return;
+            }
+            const isUpcoming = featured.status === 'UPCOMING';
+            const hs = isUpcoming ? '-' : featured.hs;
+            const as = isUpcoming ? '-' : featured.as;
+            box.innerHTML = `
+                <div class="box-card pinned-card" onclick="switchTab('scores')" style="cursor:pointer;">
+                    <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--green); font-weight:700; margin-bottom:6px;">
+                        <span>${escapeHtml(featured.league)}</span>
+                        <span>${escapeHtml(featured.status)} • ${escapeHtml(featured.time)}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; margin-bottom:4px;">
+                        <span>${escapeHtml(featured.home)}</span><span>${hs}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700;">
+                        <span>${escapeHtml(featured.away)}</span><span>${as}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHomeSlipSummary() {
+            const box = document.getElementById('home-slip-summary');
+            if (!box) return;
+            const total = currentSlipLegs.length ? getTotalOdds().toFixed(2) : '0.00';
+            const count = currentSlipLegs.length;
+            box.innerHTML = `
+                <div class="box-card" onclick="switchTab('betting')" style="cursor:pointer;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div style="font-size:13px; font-weight:800; color:white;">Chaguo ${count} kwenye Mkeka</div>
+                            <div style="font-size:11px; color:var(--text-grey); margin-top:2px;">Bonyeza kuona mechi zote na kuhifadhi picha</div>
+                        </div>
+                        <span class="slip-odd-box">${total}</span>
+                    </div>
+                </div>
+            `;
         }
 
         // --- PROFILE: REGISTER & LOG IN ---
@@ -678,6 +778,7 @@
             document.getElementById('register-form').reset();
             renderProfileView();
             showAlert("Usajili umekamilika! Karibu MICKSTER TV");
+            triggerSystemNotif("MICKSTER TV", `Akaunti ya ${name} imesajiliwa kikamilifu!`);
         };
 
         window.handleLogin = function handleLogin(e) {
@@ -695,6 +796,7 @@
             document.getElementById('login-form').reset();
             renderProfileView();
             showAlert(`Karibu tena, ${found.name}!`);
+            triggerSystemNotif("MICKSTER TV", `Karibu tena, ${found.name}!`);
         };
 
         window.logoutUser = function logoutUser() {
@@ -835,66 +937,6 @@
             cleanupPlayerSources();
             document.getElementById('video-modal').classList.add('hidden');
         };
-
-        function renderChannelsList(items) {
-            const grid = document.getElementById('main-grid');
-            if (!Array.isArray(items) || !items.length) {
-                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-grey); font-size:12px;">Hakuna channels zilizopatikana bado.</div>`;
-                return;
-            }
-
-            grid.innerHTML = items.map(c => {
-                const safeName = String(c.channel_name || 'Channel').replace(/'/g, "\\'");
-                const safeUrl = String(c.stream_url || '').replace(/'/g, "\\'");
-                const icon = c.icon_url || 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=600&q=80';
-                return `<div class="card" onclick="playStream('${safeUrl}', '${safeName}', '${c.kid || ''}', '${c.key || ''}')">
-                    <div class="thumb" style="background-image:url('${escapeHtml(icon)}')">
-                        <div class="live-tag">LIVE</div>
-                    </div>
-                    <div style="padding:11px; font-size:13px; font-weight:600;">${escapeHtml(c.channel_name || 'Channel')}</div>
-                </div>`;
-            }).join('');
-        }
-
-        function watchChannels() {
-            let localList = [];
-            try { localList = JSON.parse(localStorage.getItem('mickster_channels') || '[]'); }
-            catch (_) { localList = []; }
-
-            renderChannelsList(localList);
-
-            onValue(ref(db, 'channels'), snap => {
-                const remoteList = [];
-                if (snap.exists()) {
-                    const raw = snap.val() || {};
-                    Object.entries(raw).forEach(([id, item]) => {
-                        if (item && (item.stream_url || item.url)) {
-                            remoteList.push({
-                                id,
-                                channel_name: item.channel_name || item.name || 'Channel',
-                                stream_url: item.stream_url || item.url || '',
-                                icon_url: item.icon_url || item.icon || '',
-                                kid: item.kid || null,
-                                key: item.key || null
-                            });
-                        }
-                    });
-                }
-
-                const merged = [...remoteList, ...localList];
-                const seen = new Set();
-                const unique = merged.filter(ch => {
-                    const key = `${String(ch.channel_name || '').toLowerCase()}__${String(ch.stream_url || '').trim()}`;
-                    if (seen.has(key)) return false;
-                    seen.add(key);
-                    return true;
-                });
-
-                renderChannelsList(unique);
-            }, () => {
-                renderChannelsList(localList);
-            });
-        }
 
         // --- LIVESCORE ---
         function formatUpcomingLabel(rawTime = 'NS') {
@@ -1041,6 +1083,7 @@
                 scoresData = merged;
                 populateScoreLeagues();
                 renderScores();
+                renderHomeFeaturedMatch();
                 if (notifyUser) showAlert(`Livescore ya API imesasishwa (${merged.length} mechi)!`);
                 return;
             }
@@ -1048,6 +1091,7 @@
             scoresData = SCORE_FALLBACK_MATCHES.map(m => ({ ...m }));
             populateScoreLeagues();
             renderScores();
+            renderHomeFeaturedMatch();
             if (notifyUser) showAlert("Livescore imesasishwa!");
         };
 
@@ -1229,6 +1273,7 @@
                     if (legs.length >= 1) {
                         currentSlipLegs = legs;
                         renderSlip(null);
+                        renderHomeSlipSummary();
                         if (notifyUser) showAlert("Mkeka umesawazishwa!");
                         return;
                     }
@@ -1239,6 +1284,7 @@
 
             currentSlipLegs = [];
             renderSlip(`${lastErrorReason} Bonyeza Refresh kujaribu tena.`);
+            renderHomeSlipSummary();
             if (notifyUser) showAlert(lastErrorReason);
         };
 
@@ -1283,6 +1329,7 @@
                 link.href = canvas.toDataURL('image/png');
                 link.click();
                 showAlert("Screenshot ya mkeka imehifadhiwa!");
+                triggerSystemNotif("MICKSTER TV", "Picha ya mkeka imehifadhiwa kwenye kifaa chako.");
             } catch (_) {
                 showAlert("Hitilafu wakati wa kuhifadhi picha.");
             }
@@ -1545,13 +1592,13 @@
                     {
                         title: 'Karibu Kwenye Community ya MICKSTER TV',
                         time: 'Community Update',
-                        desc: 'Hapa tunashirikiana matangazo ya mechi kubwa, maboresho ya streams, na miongozo ya jamii yetu.',
+                        desc: 'Hapa tunashirikiana matangazo ya mechi kubwa, matokeo ya livescore, mkeka wa siku, na miongozo ya jamii yetu.',
                         img: ''
                     },
                     {
                         title: 'Muda wa Matangazo & Ratiba ya Wiki',
                         time: 'Announcement',
-                        desc: 'Fuatilia channels za moja kwa moja, matokeo ya livescore, na mkeka wa siku ndani ya portal.',
+                        desc: 'Fuatilia matokeo ya livescore, mkeka wa siku, na habari za soka kwa Kiswahili ndani ya portal.',
                         img: ''
                     }
                 ];
@@ -1624,7 +1671,8 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             renderProfileView();
-            watchChannels();
+            renderHomeFeaturedMatch();
+            renderHomeSlipSummary();
             loadSlides();
             loadLivescores(false);
             loadSlipFromApi(false);
