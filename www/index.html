@@ -400,24 +400,10 @@
 
         <div class="drawer-footer">BOXFY • Live Portal</div>
     </aside>
-
-    <div id="news-detail-modal" class="hidden">
-        <div class="news-reader-bar">
-            <div style="display:flex; align-items:center; gap:9px;">
-                <div class="boxfy-icon" style="width:28px; height:28px; font-size:11px;">B</div>
-                <span style="color:var(--green); font-size:13px; font-weight:800;">BOXFY NEWS</span>
-            </div>
-            <button type="button" onclick="closeNewsDetail()" style="background:var(--input); border:1px solid rgba(255,255,255,0.12); color:white; width:34px; height:34px; border-radius:9px; cursor:pointer;">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-        <div id="news-detail-body" class="news-reader-content"></div>
-    </div>
-
-    <div id="video-modal" class="hidden">
+<div id="video-modal" class="hidden">
         <div class="player-bar">
             <h3 id="playing-now" style="color:var(--green); font-size:13px; text-transform:uppercase;">BOXFY LIVE</h3>
-            <i class="fa-solid fa-xmark" onclick="closePlayer()" style="font-size:22px; cursor:pointer; color:white;"></i>
+            <i class="fa-solid fa-xmark" onclick="closePlayer()" style="font-size:22px;  color:white;"></i>
         </div>
         <div style="flex:1; width:100%; display:flex; align-items:center; justify-content:center; background:#000; position:relative;">
             <div id="video-container" class="hidden" style="width:100%; height:100%;">
@@ -486,7 +472,7 @@
 
             <div class="section-title">
                 <span>NEWS</span>
-                <span style="font-size:11px; color:var(--green); cursor:pointer;" onclick="switchTab('news')">Zote &gt;</span>
+                <span style="font-size:11px; color:var(--green); " onclick="switchTab('news')">Zote &gt;</span>
             </div>
             <div class="list-stack" id="home-some-news">
                 <div class="box-card" style="font-size:12px; color:var(--text-grey); text-align:center;">Inapakia habari za soka...</div>
@@ -791,43 +777,6 @@
             localStorage.setItem('boxfy_last_match_snap', JSON.stringify(lastMatchSnapshot));
         }
 
-        function findNewsById(id) {
-            return allTranslatedNewsPool.find(n => String(n.id) === String(id))
-                || newsData.find(n => String(n.id) === String(id))
-                || null;
-        }
-
-        window.openNewsDetail = function openNewsDetail(id) {
-            const item = findNewsById(id);
-            if (!item) return;
-
-            const fullText = String(item.fullContent || item.desc || item.title || '').trim();
-            const modal = document.getElementById('news-detail-modal');
-            const bodyEl = document.getElementById('news-detail-body');
-
-            bodyEl.innerHTML = `
-                <img src="${escapeHtml(item.img || DEFAULT_NEWS_IMG)}" alt="${escapeHtml(item.title)}" class="news-reader-img">
-                <div class="news-reader-meta">${escapeHtml(item.time)}</div>
-                <h2 class="news-reader-title">${escapeHtml(item.title)}</h2>
-                <div class="news-deep-box">
-                    <p class="news-deep-p">${escapeHtml(fullText)}</p>
-                </div>
-            `;
-
-            modal.classList.remove('hidden');
-            modal.scrollTop = 0;
-            try { history.pushState({ boxfyOverlay: 'news' }, '', ''); } catch (_) {}
-        };
-
-        window.closeNewsDetail = function closeNewsDetail(fromPopState = false) {
-            const modal = document.getElementById('news-detail-modal');
-            if (modal.classList.contains('hidden')) return;
-            modal.classList.add('hidden');
-            if (!fromPopState) {
-                try { history.back(); } catch (_) {}
-            }
-        };
-
         function renderHomeNewsSlider() {
             const box = document.getElementById('home-news-slider');
             if (!box) return;
@@ -837,7 +786,7 @@
             box.innerHTML = slides.map((n, i) => {
                 const safeId = String(n.id).replace(/'/g, "\\'");
                 return `
-                    <div class="news-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${escapeHtml(n.img || DEFAULT_NEWS_IMG)}');" onclick="openNewsDetail('${safeId}')">
+                    <div class="news-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${escapeHtml(n.img || DEFAULT_NEWS_IMG)}');">
                         <div class="news-slide-overlay">
                             <span class="news-slide-tag">News Slide</span>
                             <div class="news-slide-title">${escapeHtml(n.title)}</div>
@@ -869,7 +818,7 @@
             box.innerHTML = homeItems.map(item => {
                 const safeId = String(item.id).replace(/'/g, "\\'");
                 return `
-                    <article class="home-news-card" onclick="openNewsDetail('${safeId}')">
+                    <article class="home-news-card">
                         <img src="${escapeHtml(item.img || DEFAULT_NEWS_IMG)}" alt="${escapeHtml(item.title)}" loading="lazy" class="home-news-cover">
                         <div class="home-news-body">
                             <div class="home-news-meta">${escapeHtml(item.time)}</div>
@@ -1516,11 +1465,13 @@
                         return { ...item, title: swTitle, desc: swDesc, fullContent: swFull || swDesc };
                     }));
 
-                    const freshNews = allTranslatedNewsPool.find(n => !notifiedNewsIds.includes(n.id));
-                    if (freshNews) {
-                        notifiedNewsIds.push(freshNews.id);
-                        localStorage.setItem('boxfy_notified_news', JSON.stringify(notifiedNewsIds.slice(-30)));
-                        triggerSystemNotif(freshNews.title, freshNews.desc, freshNews.img || DEFAULT_NEWS_IMG);
+                    const freshNewsList = allTranslatedNewsPool.filter(n => !notifiedNewsIds.includes(n.id));
+                    if (freshNewsList.length) {
+                        freshNewsList.slice(0, 3).forEach(fn => {
+                            notifiedNewsIds.push(fn.id);
+                            triggerSystemNotif(fn.title, fn.desc, fn.img || DEFAULT_NEWS_IMG);
+                        });
+                        localStorage.setItem('boxfy_notified_news', JSON.stringify(notifiedNewsIds.slice(-40)));
                     }
 
                     shownNewsCount = Math.min(5, allTranslatedNewsPool.length);
@@ -1587,11 +1538,11 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="fb-body" onclick="openNewsDetail('${safeId}')">
+                        <div class="fb-body">
                             <div class="fb-title">${escapeHtml(n.title)}</div>
                             <p class="fb-desc">${escapeHtml(n.desc)}</p>
                         </div>
-                        <img src="${escapeHtml(n.img || DEFAULT_NEWS_IMG)}" alt="${escapeHtml(n.title)}" loading="lazy" class="fb-img" onclick="openNewsDetail('${safeId}')">
+                        <img src="${escapeHtml(n.img || DEFAULT_NEWS_IMG)}" alt="${escapeHtml(n.title)}" loading="lazy" class="fb-img">
                         <div class="fb-actions">
                             <button class="fb-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikeNews('${safeId}')">
                                 <i class="fa-${isLiked ? 'solid' : 'regular'} fa-thumbs-up"></i>
@@ -1728,10 +1679,7 @@
             if (isHandlingPopState) return;
             isHandlingPopState = true;
             try {
-                if (!document.getElementById('news-detail-modal').classList.contains('hidden')) {
-                    window.closeNewsDetail(true);
-                    return;
-                }
+
                 if (!document.getElementById('video-modal').classList.contains('hidden')) {
                     window.closePlayer(true);
                     return;
