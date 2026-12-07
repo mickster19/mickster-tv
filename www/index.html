@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MICKSTER TV | Live Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
+    <link href="https://unpkg.com/@videojs/themes@1.0.1/dist/city/index.css" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+    <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/videojs-contrib-eme@5.0.1/dist/videojs-contrib-eme.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --green: #00E676;
+            --bg: #05080a;
+            --card: #0f141a;
+            --input: #161d24;
+            --text-grey: #94a3b8;
+            --accent: #ff3b30;
+            --ease-slide: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--bg); color: white; overflow-x: hidden; padding-bottom: 78px; }
+        .hidden { display: none !important; }
+
+        /* --- HEADER --- */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 15px; position: sticky; top: 0; background: rgba(5, 8, 10, 0.94);
+            backdrop-filter: blur(8px); z-index: 1000; border-bottom: 1px solid rgba(0, 230, 118, 0.14);
+        }
+        .header-left { display: flex; align-items: center; gap: 11px; }
+        .menu-trigger {
+            width: 38px; height: 38px; border-radius: 10px; background: var(--input);
+            border: 1px solid rgba(0, 230, 118, 0.25); color: var(--green);
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: transform 0.22s var(--ease-slide);
+        }
+        .menu-trigger:active { transform: scale(0.92); }
+        .brand { color: var(--green); font-weight: 800; font-size: 17px; text-transform: uppercase; letter-spacing: 0.8px; }
+        .top-icons { display: flex; align-items: center; gap: 12px; }
+        .yt-link { color: #ff0000; font-size: 19px; text-decoration: none; }
+        .wa-link { color: #25D366; font-size: 19px; text-decoration: none; }
+        .tt-link { color: #e2e8f0; font-size: 18px; text-decoration: none; }
+        .game-link { color: var(--green); font-size: 19px; text-decoration: none; }
+
+        /* --- SLIDE SIDEBAR MENU & ANIMATION --- */
+        .drawer-backdrop {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px); z-index: 3900;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.34s var(--ease-slide);
+        }
+        .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+        .side-drawer {
+            position: fixed; top: 0; left: 0; bottom: 0; width: 275px; max-width: 82vw;
+            background: linear-gradient(180deg, #0b1016 0%, #05080a 100%);
+            border-right: 1px solid rgba(0, 230, 118, 0.22);
+            z-index: 4000; padding: 20px 16px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            transform: translateX(-105%);
+            transition: transform 0.38s var(--ease-slide);
+            box-shadow: 16px 0 40px rgba(0, 0, 0, 0.7);
+        }
+        .side-drawer.open { transform: translateX(0); }
+
+        .drawer-head {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .drawer-close {
+            width: 34px; height: 34px; border-radius: 9px; background: var(--input);
+            border: 1px solid rgba(255,255,255,0.08); color: white; cursor: pointer;
+            transition: transform 0.25s ease, color 0.25s ease;
+        }
+        .drawer-close:hover { color: var(--green); transform: rotate(90deg); }
+
+        .drawer-nav { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+        .drawer-link {
+            display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+            border-radius: 12px; color: var(--text-grey); font-size: 14px; font-weight: 600;
+            cursor: pointer; border: 1px solid transparent;
+            opacity: 0; transform: translateX(-16px);
+            transition: transform 0.32s var(--ease-slide), opacity 0.32s ease, background 0.22s ease, color 0.22s ease;
+        }
+        .side-drawer.open .drawer-link { opacity: 1; transform: translateX(0); }
+        .side-drawer.open .drawer-link:nth-child(1) { transition-delay: 0.05s; }
+        .side-drawer.open .drawer-link:nth-child(2) { transition-delay: 0.09s; }
+        .side-drawer.open .drawer-link:nth-child(3) { transition-delay: 0.13s; }
+        .side-drawer.open .drawer-link:nth-child(4) { transition-delay: 0.17s; }
+
+        .drawer-link:hover { background: rgba(255,255,255,0.05); color: white; }
+        .drawer-link.active {
+            background: rgba(0, 230, 118, 0.14); color: var(--green);
+            border-color: rgba(0, 230, 118, 0.35);
+        }
+        .drawer-link i { width: 20px; text-align: center; font-size: 16px; }
+
+        .drawer-footer {
+            font-size: 11px; color: var(--text-grey); padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.07); text-align: center;
+        }
+
+        /* --- SLIDER --- */
+        .slider-container { width: 92%; height: 175px; margin: 14px auto; border-radius: 18px; overflow: hidden; position: relative; background: #111; }
+        .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; background-size: cover; background-position: center; }
+        .slide.active { opacity: 1; }
+        .slide-overlay { position: absolute; inset: 0; background: linear-gradient(transparent, rgba(0,0,0,0.85)); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; }
+
+        /* --- VIDEO MODAL --- */
+        #video-modal { position: fixed; inset: 0; background: black; display: flex; flex-direction: column; z-index: 8000; }
+        .player-bar {
+            width: 100%; padding: 13px 15px; display: flex; justify-content: space-between; align-items: center;
+            background: #0d1117; z-index: 8001; border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        /* --- GRID & CARDS --- */
+        .section-title { padding: 10px 15px; font-weight: 700; font-size: 14px; border-left: 4px solid var(--green); margin: 10px 15px; display: flex; justify-content: space-between; align-items: center; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 15px 18px; }
+        .card { background: var(--card); border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06); cursor: pointer; }
+        .thumb { width: 100%; height: 105px; background-size: cover; background-position: center; position: relative; background-color: #1b222c; }
+        .live-tag { position: absolute; top: 8px; left: 8px; background: var(--accent); font-size: 9px; padding: 3px 8px; border-radius: 5px; font-weight: bold; }
+
+        /* --- SCORES, MODERN SLIP & SOCCER NEWS --- */
+        .list-stack { padding: 0 15px 18px; display: flex; flex-direction: column; gap: 12px; }
+        .box-card { background: var(--card); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 14px; }
+        .box-card.pinned-card { border-color: rgba(0, 230, 118, 0.45); background: linear-gradient(160deg, #101922 0%, #0b1015 100%); }
+        .score-controls { display: flex; flex-direction: column; gap: 8px; padding: 0 15px 12px; }
+        .score-search {
+            width: 100%; background: var(--input); border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 11px; padding: 9px 12px; color: white; font-size: 12px; outline: none;
+        }
+        .score-search:focus { border-color: var(--green); }
+        .score-select {
+            width: 100%; background: var(--input); border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 11px; padding: 9px 12px; color: #e2e8f0; font-size: 12px; outline: none;
+        }
+        .pin-btn {
+            background: transparent; border: 1px solid rgba(255,255,255,0.12); color: var(--text-grey);
+            border-radius: 8px; padding: 3px 8px; font-size: 11px; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+        .pin-btn.active { border-color: rgba(0, 230, 118, 0.45); color: var(--green); background: rgba(0, 230, 118, 0.12); }
+        .chip-row { display: flex; gap: 8px; padding: 0 15px 12px; flex-wrap: wrap; }
+        .chip { background: var(--input); color: var(--text-grey); border: 1px solid rgba(255,255,255,0.08); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .chip.active { background: var(--green); color: black; }
+
+        .read-more-wrap { padding: 4px 15px 22px; }
+        .read-more-btn {
+            width: 100%; padding: 12px 14px; background: var(--input);
+            border: 1px solid rgba(0, 230, 118, 0.35); border-radius: 12px;
+            color: var(--green); font-weight: 800; font-size: 13px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .read-more-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* --- PROFILE & AUTH (LOGIN / REGISTER) --- */
+        .profile-hero {
+            background: linear-gradient(160deg, #111822 0%, #090d12 100%);
+            border: 1px solid rgba(0, 230, 118, 0.28);
+            border-radius: 16px; padding: 18px 15px; text-align: center; margin-bottom: 14px;
+        }
+        .auth-switch {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+            background: var(--input); padding: 5px; border-radius: 12px; margin-bottom: 14px;
+        }
+        .auth-tab {
+            border: none; background: transparent; color: var(--text-grey);
+            padding: 9px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer;
+        }
+        .auth-tab.active { background: var(--green); color: #05080a; }
+        .auth-field { margin-bottom: 11px; text-align: left; }
+        .auth-label { display: block; font-size: 11px; font-weight: 700; color: var(--text-grey); margin-bottom: 5px; }
+        .auth-input {
+            width: 100%; background: var(--input); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 11px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none;
+        }
+        .auth-input:focus { border-color: var(--green); }
+        .auth-submit {
+            width: 100%; background: var(--green); color: #05080a; border: none;
+            border-radius: 11px; padding: 11px 14px; font-size: 13px; font-weight: 900;
+            cursor: pointer; margin-top: 4px;
+        }
+        .logout-btn {
+            width: 100%; background: rgba(255, 59, 48, 0.16); color: #fca5a5;
+            border: 1px solid rgba(255, 59, 48, 0.4); border-radius: 11px;
+            padding: 10px 14px; font-size: 12px; font-weight: 800; cursor: pointer; margin-top: 12px;
+        }
+        .profile-meta-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;
+        }
+        .profile-meta-row:last-child { border-bottom: none; }
+
+        /* Modern Ticket Slip */
+        .slip-ticket {
+            background: linear-gradient(160deg, #111822 0%, #090d12 100%);
+            border: 1px solid rgba(0, 230, 118, 0.28);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+        }
+        .slip-top {
+            background: linear-gradient(90deg, rgba(0, 230, 118, 0.18), rgba(0, 230, 118, 0.04));
+            padding: 13px 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .slip-brand { display: flex; align-items: center; gap: 9px; }
+        .slip-brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.6px; color: white; }
+        .slip-brand-sub { font-size: 10px; color: var(--green); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+        .slip-legs-wrap { padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+        .slip-leg {
+            background: rgba(22, 29, 36, 0.9);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-left: 3px solid var(--green);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .slip-idx { font-size: 10px; font-weight: 800; color: var(--text-grey); letter-spacing: 0.6px; margin-bottom: 2px; }
+        .slip-match { font-size: 13px; font-weight: 700; color: #f8fafc; }
+        .slip-pick { font-size: 11px; color: #94a3b8; margin-top: 2px; font-weight: 600; }
+        .slip-odd-box {
+            background: rgba(0, 230, 118, 0.14);
+            border: 1px solid rgba(0, 230, 118, 0.35);
+            color: var(--green);
+            font-weight: 900; font-size: 13px;
+            padding: 6px 10px; border-radius: 10px;
+            white-space: nowrap;
+        }
+        .slip-divider { border-top: 1.5px dashed rgba(255,255,255,0.14); margin: 0 14px; }
+        .slip-bottom {
+            padding: 13px 15px 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0, 0, 0, 0.25);
+        }
+        .slip-total-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-grey); font-weight: 700; }
+        .slip-total-val { font-size: 20px; font-weight: 900; color: var(--green); letter-spacing: 0.3px; }
+
+        .slip-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+        .btn-dark {
+            width: 100%; padding: 12px 14px; background: var(--card); border: 1px solid rgba(0, 230, 118, 0.35);
+            border-radius: 12px; color: var(--green); font-weight: 800; font-size: 13px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+        }
+
+        /* Soccer News & Community Card with Mickster Icon */
+        .fb-post { background: var(--card); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; overflow: hidden; }
+        .fb-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; }
+        .fb-author { display: flex; align-items: center; gap: 10px; }
+        .mickster-icon {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--green), #009e52);
+            color: #05080a; font-weight: 900; font-size: 14px;
+            display: flex; align-items: center; justify-content: center;
+            border: 1.5px solid rgba(255,255,255,0.2); flex-shrink: 0;
+        }
+        .fb-name { font-size: 13px; font-weight: 800; color: white; display: flex; align-items: center; gap: 5px; }
+        .fb-sub { font-size: 11px; color: var(--text-grey); }
+        .fb-body { padding: 0 14px 12px; }
+        .fb-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: white; }
+        .fb-desc { font-size: 12px; color: #cbd5e1; line-height: 1.48; }
+        .fb-img { width: 100%; max-height: 230px; object-fit: cover; display: block; background: #121820; }
+        .fb-actions {
+            display: flex; border-top: 1px solid rgba(255,255,255,0.06);
+            padding: 8px 12px; justify-content: space-around; align-items: center;
+        }
+        .fb-btn {
+            background: transparent; border: none; color: var(--text-grey);
+            font-size: 12px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px;
+        }
+        .fb-btn.liked { color: var(--green); }
+
+        .comment-box {
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding: 10px 14px 13px; background: rgba(0, 0, 0, 0.22);
+        }
+        .comment-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+        .comment-item {
+            background: var(--input); border-radius: 9px; padding: 7px 10px;
+            font-size: 12px; color: #e2e8f0;
+        }
+        .comment-form { display: flex; gap: 8px; }
+        .comment-input {
+            flex: 1; background: var(--input); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 9px; padding: 8px 10px; color: white; font-size: 12px; outline: none;
+        }
+        .comment-send {
+            background: var(--green); color: #05080a; border: none; border-radius: 9px;
+            padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+        }
+
+        /* --- BOTTOM NAV (HOME & PROFILE ONLY) --- */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: #070a0d; display: flex; padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.08); z-index: 2000; }
+        .nav-item { flex: 1; text-align: center; color: var(--text-grey); font-size: 11px; cursor: pointer; font-weight: 700; transition: color 0.2s ease; }
+        .nav-item.active { color: var(--green); }
+        .nav-item i { font-size: 18px; display: block; margin-bottom: 3px; }
+
+        #custom-alert { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); width: 88%; max-width: 400px; background: var(--green); color: black; padding: 11px; border-radius: 10px; font-weight: bold; z-index: 9000; transition: top 0.35s var(--ease-slide); text-align: center; font-size: 13px; }
+        #custom-alert.show { top: 18px; }
+
+        .video-js { width: 100%; height: 100%; }
+        .vjs-big-play-button { background-color: var(--green) !important; border-color: var(--green) !important; color: black !important; }
+    </style>
+</head>
+<body>
+
+    <div id="custom-alert">MICKSTER TV ⚡</div>
+
+    <!-- SLIDE SIDEBAR BACKDROP & DRAWER -->
+    <div id="drawer-backdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+    <aside id="side-drawer" class="side-drawer" aria-label="Slide Menu">
+        <div>
+            <div class="drawer-head">
+                <div style="display:flex; align-items:center; gap:9px;">
+                    <div class="mickster-icon" style="width:32px; height:32px; font-size:12px;">M</div>
+                    <div class="brand" style="font-size:16px;">MICKSTER TV</div>
+                </div>
+                <button class="drawer-close" onclick="toggleDrawer(false)" aria-label="Funga Menu">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="drawer-nav">
+                <div class="drawer-link" data-tab="scores" onclick="selectMenuTab('scores')">
+                    <i class="fa-solid fa-futbol"></i><span>Livescore</span>
+                </div>
+                <div class="drawer-link" data-tab="betting" onclick="selectMenuTab('betting')">
+                    <i class="fa-solid fa-ticket"></i><span>Betting Slip</span>
+                </div>
+                <div class="drawer-link" data-tab="news" onclick="selectMenuTab('news')">
+                    <i class="fa-solid fa-newspaper"></i><span>Soccer News</span>
+                </div>
+                <div class="drawer-link" data-tab="community" onclick="selectMenuTab('community')">
+                    <i class="fa-solid fa-users"></i><span>Community</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="drawer-footer">MICKSTER TV • Live Portal</div>
+    </aside>
+
+    <!-- VIDEO PLAYER MODAL (IN-APP ONLY) -->
+    <div id="video-modal" class="hidden">
+        <div class="player-bar">
+            <h3 id="playing-now" style="color:var(--green); font-size:13px; text-transform:uppercase;">MICKSTER TV LIVE</h3>
+            <i class="fa-solid fa-xmark" onclick="closePlayer()" style="font-size:22px; cursor:pointer; color:white;"></i>
+        </div>
+        <div style="flex:1; width:100%; display:flex; align-items:center; justify-content:center; background:#000; position:relative;">
+            <div id="video-container" class="hidden" style="width:100%; height:100%;">
+                <video id="mickster-video" class="video-js vjs-theme-city vjs-big-play-centered" controls preload="auto" playsinline crossorigin="anonymous"></video>
+            </div>
+            <iframe id="mickster-iframe" class="hidden" style="width:100%; height:100%; border:none;" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+        </div>
+    </div>
+
+    <!-- TOP HEADER -->
+    <header>
+        <div class="header-left">
+            <button class="menu-trigger" onclick="toggleDrawer(true)" aria-label="Fungua Menu">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+            <div class="brand">MICKSTER TV</div>
+        </div>
+        <div class="top-icons">
+            <a href="https://whatsapp.com/channel/0029Vb6MUtB6hENv28MTkw35" target="_blank" rel="noopener noreferrer" class="wa-link" title="WhatsApp Channel">
+                <i class="fa-brands fa-whatsapp"></i>
+            </a>
+            <a href="https://youtube.com/@mickstertz?si=Fc3U3acdmtyWea1W" target="_blank" rel="noopener noreferrer" class="yt-link" title="YouTube Channel">
+                <i class="fa-brands fa-youtube"></i>
+            </a>
+            <a href="https://www.tiktok.com/@mickster_5?_r=1&_t=ZS-9C1gJTH23SX" target="_blank" rel="noopener noreferrer" class="tt-link" title="TikTok">
+                <i class="fa-brands fa-tiktok"></i>
+            </a>
+            <a href="https://mickster19.github.io/Mickster-vault-/" target="_blank" rel="noopener noreferrer" class="game-link" title="Vault">
+                <i class="fa-solid fa-gamepad"></i>
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <!-- HOME -->
+        <section id="sec-home">
+            <div class="slider-container" id="slider-box"></div>
+            <div class="section-title">
+                <span>LIVE CHANNELS</span>
+                <span style="font-size:11px; color:var(--green);">LIVE SYNC</span>
+            </div>
+            <div class="grid" id="main-grid"></div>
+        </section>
+
+        <!-- PROFILE (WITH REGISTER & LOG IN) -->
+        <section id="sec-profile" class="hidden" style="padding:18px 15px;">
+            <div class="profile-hero">
+                <div class="mickster-icon" style="width:66px; height:66px; font-size:24px; margin:0 auto 10px;" id="profile-avatar">M</div>
+                <h3 id="profile-display-name" style="font-size:18px;">MICKSTER TV</h3>
+                <p id="profile-display-sub" style="font-size:12px; color:var(--text-grey); margin-top:4px;">Ingia au jisajili ili kuhifadhi akaunti yako</p>
+            </div>
+
+            <div id="logged-in-card" class="box-card hidden" style="margin-bottom:14px;">
+                <div class="profile-meta-row">
+                    <span style="color:var(--text-grey);">Jina</span>
+                    <strong id="info-name">-</strong>
+                </div>
+                <div class="profile-meta-row">
+                    <span style="color:var(--text-grey);">Barua Pepe / Simu</span>
+                    <strong id="info-contact">-</strong>
+                </div>
+                <div class="profile-meta-row">
+                    <span style="color:var(--text-grey);">Hali</span>
+                    <strong style="color:var(--green);">Active Member</strong>
+                </div>
+                <button type="button" class="logout-btn" onclick="logoutUser()">
+                    <i class="fa-solid fa-right-from-bracket"></i> Log Out
+                </button>
+            </div>
+
+            <div id="auth-box" class="box-card">
+                <div class="auth-switch">
+                    <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuthMode('login')">Log In</button>
+                    <button type="button" id="tab-register" class="auth-tab" onclick="switchAuthMode('register')">Register</button>
+                </div>
+
+                <!-- LOG IN FORM -->
+                <form id="login-form" onsubmit="handleLogin(event)">
+                    <div class="auth-field">
+                        <label class="auth-label" for="login-contact">Barua Pepe au Namba ya Simu</label>
+                        <input id="login-contact" type="text" class="auth-input" placeholder="Mf. mickster@example.com au 07..." required>
+                    </div>
+                    <div class="auth-field">
+                        <label class="auth-label" for="login-password">Neno la Siri</label>
+                        <input id="login-password" type="password" class="auth-input" placeholder="Weka neno la siri" required>
+                    </div>
+                    <button type="submit" class="auth-submit">Log In</button>
+                </form>
+
+                <!-- REGISTER FORM -->
+                <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
+                    <div class="auth-field">
+                        <label class="auth-label" for="reg-name">Jina Kamili</label>
+                        <input id="reg-name" type="text" class="auth-input" placeholder="Mf. Mickster Developer" required>
+                    </div>
+                    <div class="auth-field">
+                        <label class="auth-label" for="reg-contact">Barua Pepe au Namba ya Simu</label>
+                        <input id="reg-contact" type="text" class="auth-input" placeholder="Mf. mickster@example.com au 07..." required>
+                    </div>
+                    <div class="auth-field">
+                        <label class="auth-label" for="reg-password">Neno la Siri</label>
+                        <input id="reg-password" type="password" class="auth-input" placeholder="Unda neno la siri (angalau herufi 4)" minlength="4" required>
+                    </div>
+                    <button type="submit" class="auth-submit">Register</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- LIVESCORE (SLIDE MENU) -->
+        <section id="sec-scores" class="hidden">
+            <div class="section-title">
+                <span>LIVESCORE</span>
+                <button class="chip" onclick="loadLivescores(true)">Refresh</button>
+            </div>
+            <div class="score-controls">
+                <input id="score-search-input" type="text" class="score-search" placeholder="Tafuta timu au ligi..." oninput="applyScoreFilters()">
+                <select id="score-league-select" class="score-select" onchange="applyScoreFilters()">
+                    <option value="ALL">Ligi Zote</option>
+                </select>
+            </div>
+            <div class="chip-row">
+                <button class="chip active" onclick="filterScores('ALL', this)">Zote</button>
+                <button class="chip" onclick="filterScores('LIVE', this)">Live</button>
+                <button class="chip" onclick="filterScores('UPCOMING', this)">Zijazo</button>
+            </div>
+            <div class="list-stack" id="scores-list"></div>
+        </section>
+
+        <!-- BETTING SLIP (MULTI-MARKET + MODERN TICKET + SCREENSHOT) -->
+        <section id="sec-betting" class="hidden">
+            <div class="section-title">
+                <span>BETTING SLIP</span>
+                <button class="chip" onclick="loadSlipFromApi(true)">Refresh</button>
+            </div>
+
+            <div style="margin:0 15px 14px;">
+                <div id="slip-capture-area" class="slip-ticket">
+                    <div class="slip-top">
+                        <div class="slip-brand">
+                            <div class="mickster-icon" style="width:30px; height:30px; font-size:12px;">M</div>
+                            <div>
+                                <div class="slip-brand-title">MICKSTER TV</div>
+                                <div class="slip-brand-sub">Match Ticket</div>
+                            </div>
+                        </div>
+                        <span id="slip-badge" class="slip-odd-box">0.00</span>
+                    </div>
+
+                    <div id="daily-slip-legs" class="slip-legs-wrap">
+                        <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">Inapakia odds za mechi...</div>
+                    </div>
+
+                    <div class="slip-divider"></div>
+
+                    <div class="slip-bottom">
+                        <div>
+                            <div class="slip-total-label">Combined Odds</div>
+                            <div style="font-size:11px; color:var(--text-grey); margin-top:2px;">Live Match Slip</div>
+                        </div>
+                        <div id="bet-total-odds" class="slip-total-val">0.00</div>
+                    </div>
+                </div>
+
+                <div class="slip-actions">
+                    <button class="btn-dark" onclick="saveSlipScreenshot()">
+                        <i class="fa-solid fa-camera"></i> Save Image
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SOCCER NEWS ONLY -->
+        <section id="sec-news" class="hidden">
+            <div class="section-title">
+                <span>SOCCER NEWS</span>
+                <span style="font-size:11px; color:var(--green);">EPL • BUNDESLIGA • LALIGA</span>
+            </div>
+            <div class="list-stack" id="news-list"></div>
+            <div class="read-more-wrap">
+                <button id="read-more-news-btn" type="button" class="read-more-btn" onclick="loadMoreSoccerNews()">
+                    <span>Read more</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- COMMUNITY INFO -->
+        <section id="sec-community" class="hidden">
+            <div class="section-title">
+                <span>TAARIFA ZA COMMUNITY</span>
+                <span style="font-size:11px; color:var(--green);">MICKSTER</span>
+            </div>
+            <div class="list-stack" id="community-list"></div>
+        </section>
+    </main>
+
+    <!-- BOTTOM NAV: HOME & PROFILE ONLY -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="switchTab('home')"><i class="fa-solid fa-house"></i>Home</div>
+        <div class="nav-item" id="nav-profile" onclick="switchTab('profile')"><i class="fa-solid fa-user"></i>Profile</div>
+    </nav>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+        import { getDatabase, ref, get, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        const dbConfig = {
+            apiKey: "AIzaSyBXLW5Vq7dbpxh750DGCIia-camkIiJ1S8",
+            authDomain: "moby-42aca.firebaseapp.com",
+            databaseURL: "https://moby-42aca-default-rtdb.firebaseio.com",
+            projectId: "moby-42aca",
+            storageBucket: "moby-42aca.firebasestorage.app",
+            messagingSenderId: "170893692184",
+            appId: "1:170893692184:web:1ea7276b746260789da26d",
+            measurementId: "G-8VQR2W9EGM"
+        };
+
+        const app = initializeApp(dbConfig);
+        try { getAnalytics(app); } catch (_) {}
+        const db = getDatabase(app);
+
+        const ODDS_KEY = '5dacfa9e32458a9bb918d11f811d88cc';
+        const SOCCER_NEWS_API_KEY = 'pub_c76f41a58e954c7cb2718fb6099bec72';
+        const SPORTSDB_LIVESCORE_URL = 'https://www.thesportsdb.com/api/v1/json/3/livescore.php?s=Soccer';
+
+        const LIVESCORE_API_ENDPOINTS = [
+            { provider: 'TheSportsDB Live', url: SPORTSDB_LIVESCORE_URL, kind: 'sportsdb' },
+            { provider: 'TheOddsAPI EPL', url: `https://api.the-odds-api.com/v4/sports/soccer_epl/odds/?regions=uk,eu&markets=h2h&oddsFormat=decimal&apiKey=${ODDS_KEY}`, kind: 'odds_epl' },
+            { provider: 'TheOddsAPI Upcoming', url: `https://api.the-odds-api.com/v4/sports/upcoming/odds/?regions=uk,eu&markets=h2h&oddsFormat=decimal&apiKey=${ODDS_KEY}`, kind: 'odds_upcoming' },
+            { provider: 'ESPN Soccer Feed', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard', kind: 'espn_soccer', fallbackLeague: 'Premier League (EPL)' },
+            { provider: 'ESPN UCL Feed', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard', kind: 'espn_soccer', fallbackLeague: 'Champions League (UCL)' },
+            { provider: 'ESPN La Liga Feed', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard', kind: 'espn_soccer', fallbackLeague: 'La Liga' }
+        ];
+
+        const FEED_CFG = {
+            SOCCER_NEWS_SOURCES: [
+                { label: 'Premier League (EPL)', url: `https://newsdata.io/api/1/latest?apikey=${SOCCER_NEWS_API_KEY}&q=(%22Premier%20League%22%20OR%20EPL%20OR%20Arsenal%20OR%20Liverpool%20OR%20%22Manchester%20City%22%20OR%20Chelsea)%20AND%20(football%20OR%20soccer%20OR%20goal%20OR%20match)` },
+                { label: 'Bundesliga', url: `https://newsdata.io/api/1/latest?apikey=${SOCCER_NEWS_API_KEY}&q=(Bundesliga%20OR%20%22Bayern%20Munich%22%20OR%20Dortmund%20OR%20Leverkusen)%20AND%20(football%20OR%20soccer%20OR%20match)` },
+                { label: 'La Liga', url: `https://newsdata.io/api/1/latest?apikey=${SOCCER_NEWS_API_KEY}&q=(%22La%20Liga%22%20OR%20Laliga%20OR%20%22Real%20Madrid%22%20OR%20Barcelona%20OR%20Atletico)%20AND%20(football%20OR%20soccer%20OR%20match)` },
+                { label: 'Serie A • Ligue 1 • UCL', url: `https://newsdata.io/api/1/latest?apikey=${SOCCER_NEWS_API_KEY}&q=(%22Serie%20A%22%20OR%20%22Ligue%201%22%20OR%20%22Champions%20League%22%20OR%20%22Europa%20League%22)%20AND%20(football%20OR%20soccer%20OR%20match)` },
+                { label: 'Soka la Afrika (CAF)', url: `https://newsdata.io/api/1/latest?apikey=${SOCCER_NEWS_API_KEY}&q=(CAF%20OR%20AFCON%20OR%20Simba%20OR%20Yanga)%20AND%20(football%20OR%20soccer%20OR%20match)` }
+            ]
+        };
+
+        const SCORE_FALLBACK_MATCHES = [
+            { id: 'sc-1', league: 'Premier League (EPL)', status: 'LIVE', time: "64'", home: 'Arsenal', away: 'Liverpool', hs: 2, as: 1 },
+            { id: 'sc-2', league: 'NBC Premier League', status: 'LIVE', time: "77'", home: 'Yanga SC', away: 'Simba SC', hs: 1, as: 1 },
+            { id: 'sc-3', league: 'Champions League (UCL)', status: 'UPCOMING', time: '23:00 --- Today...', home: 'Real Madrid', away: 'Inter Milan', hs: '-', as: '-' },
+            { id: 'sc-4', league: 'La Liga', status: 'UPCOMING', time: '20:30 --- Today...', home: 'Barcelona', away: 'Atletico Madrid', hs: '-', as: '-' }
+        ];
+
+        let scoresData = [...SCORE_FALLBACK_MATCHES];
+        let activeScoreStatusMode = 'ALL';
+        let pinnedMatchIds = JSON.parse(localStorage.getItem('mickster_pinned_matches') || '[]');
+        let allTranslatedNewsPool = [];
+        let shownNewsCount = 5;
+        let newsData = [];
+        let communityData = [];
+        let likedNews = JSON.parse(localStorage.getItem('mickster_liked_news') || '[]');
+        let newsComments = JSON.parse(localStorage.getItem('mickster_news_comments') || '{"s1":["Mechi ya leo itakuwa moto sana!"],"s2":[]}');
+        let swahiliCache = JSON.parse(localStorage.getItem('mickster_sw_cache') || '{}');
+        let openCommentPostId = null;
+        let currentSlipLegs = [];
+        let hlsInstance = null;
+
+        const vjsPlayer = videojs('mickster-video', {
+            autoplay: true, controls: true, responsive: true, fluid: true, preload: 'metadata',
+            html5: { vhs: { overrideNative: true }, nativeAudioTracks: false, nativeVideoTracks: false }
+        });
+        vjsPlayer.eme();
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function showAlert(msg) {
+            const a = document.getElementById('custom-alert');
+            a.innerText = msg;
+            a.classList.add('show');
+            setTimeout(() => a.classList.remove('show'), 2600);
+        }
+
+        // --- PROFILE: REGISTER & LOG IN ---
+        function getSavedUsers() {
+            try { return JSON.parse(localStorage.getItem('mickster_users') || '[]'); }
+            catch (_) { return []; }
+        }
+
+        function getActiveUser() {
+            try { return JSON.parse(localStorage.getItem('mickster_active_user') || 'null'); }
+            catch (_) { return null; }
+        }
+
+        window.switchAuthMode = function switchAuthMode(mode) {
+            const isLogin = mode === 'login';
+            document.getElementById('tab-login').classList.toggle('active', isLogin);
+            document.getElementById('tab-register').classList.toggle('active', !isLogin);
+            document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+            document.getElementById('register-form').classList.toggle('hidden', isLogin);
+        };
+
+        window.handleRegister = function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const contact = document.getElementById('reg-contact').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+
+            if (!name || !contact || password.length < 4) {
+                return showAlert("Kamilisha taarifa zako vizuri!");
+            }
+
+            const users = getSavedUsers();
+            if (users.some(u => u.contact === contact)) {
+                return showAlert("Akaunti hii tayari ipo. Tumia Log In!");
+            }
+
+            const newUser = { name, contact, password };
+            users.push(newUser);
+            localStorage.setItem('mickster_users', JSON.stringify(users));
+            localStorage.setItem('mickster_active_user', JSON.stringify({ name, contact }));
+
+            document.getElementById('register-form').reset();
+            renderProfileView();
+            showAlert("Usajili umekamilika! Karibu MICKSTER TV");
+        };
+
+        window.handleLogin = function handleLogin(e) {
+            e.preventDefault();
+            const contact = document.getElementById('login-contact').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const users = getSavedUsers();
+            const found = users.find(u => u.contact === contact && u.password === password);
+            if (!found) {
+                return showAlert("Taarifa za kuingia si sahihi!");
+            }
+
+            localStorage.setItem('mickster_active_user', JSON.stringify({ name: found.name, contact: found.contact }));
+            document.getElementById('login-form').reset();
+            renderProfileView();
+            showAlert(`Karibu tena, ${found.name}!`);
+        };
+
+        window.logoutUser = function logoutUser() {
+            localStorage.removeItem('mickster_active_user');
+            renderProfileView();
+            showAlert("Umetoka kwenye akaunti.");
+        };
+
+        function renderProfileView() {
+            const active = getActiveUser();
+            const avatarEl = document.getElementById('profile-avatar');
+            const nameEl = document.getElementById('profile-display-name');
+            const subEl = document.getElementById('profile-display-sub');
+            const loggedCard = document.getElementById('logged-in-card');
+            const authBox = document.getElementById('auth-box');
+
+            if (active && active.name) {
+                const initial = active.name.trim().charAt(0).toUpperCase() || 'M';
+                avatarEl.innerText = initial;
+                nameEl.innerText = active.name;
+                subEl.innerText = active.contact || 'Akaunti imeingia';
+                document.getElementById('info-name').innerText = active.name;
+                document.getElementById('info-contact').innerText = active.contact || '-';
+                loggedCard.classList.remove('hidden');
+                authBox.classList.add('hidden');
+            } else {
+                avatarEl.innerText = 'M';
+                nameEl.innerText = 'MICKSTER TV';
+                subEl.innerText = 'Ingia au jisajili ili kuhifadhi akaunti yako';
+                loggedCard.classList.add('hidden');
+                authBox.classList.remove('hidden');
+            }
+        }
+
+        // --- SLIDE MENU ---
+        window.toggleDrawer = function toggleDrawer(open) {
+            const drawer = document.getElementById('side-drawer');
+            const backdrop = document.getElementById('drawer-backdrop');
+            if (open) {
+                backdrop.classList.add('open');
+                drawer.classList.add('open');
+            } else {
+                drawer.classList.remove('open');
+                backdrop.classList.remove('open');
+            }
+        };
+
+        window.selectMenuTab = function selectMenuTab(tabName) {
+            toggleDrawer(false);
+            setTimeout(() => switchTab(tabName), 120);
+        };
+
+        // --- PLAYER (IN-APP ONLY: .M3U8 / .MAU8 / .MPD / LIVE.PHP / EXTENSION=TS) ---
+        function cleanupPlayerSources() {
+            if (hlsInstance) {
+                try { hlsInstance.destroy(); } catch (_) {}
+                hlsInstance = null;
+            }
+            try { vjsPlayer.pause(); } catch (_) {}
+            try { vjsPlayer.src(""); } catch (_) {}
+            const nativeVideo = document.getElementById('mickster-video')?.querySelector('video');
+            if (nativeVideo) {
+                try {
+                    nativeVideo.pause();
+                    nativeVideo.removeAttribute('src');
+                    nativeVideo.load();
+                } catch (_) {}
+            }
+            const iframe = document.getElementById('mickster-iframe');
+            if (iframe) iframe.src = "";
+        }
+
+        function isPortalOrEmbedLink(urlStr) {
+            const lower = String(urlStr || '').toLowerCase();
+            return (
+                lower.includes('.php') ||
+                lower.includes('/play/') ||
+                lower.includes('/embed') ||
+                lower.includes('extension=ts') ||
+                lower.includes('play_token=')
+            );
+        }
+
+        window.playStream = function playStream(url, name, kid = null, key = null) {
+            const cleanUrl = String(url || '').trim();
+            if (!cleanUrl) return showAlert("Kiungo cha stream hakipo!");
+
+            const videoContainer = document.getElementById('video-container');
+            const iframe = document.getElementById('mickster-iframe');
+            const modal = document.getElementById('video-modal');
+
+            document.getElementById('playing-now').innerText = name || 'MICKSTER TV LIVE';
+            modal.classList.remove('hidden');
+            videoContainer.classList.add('hidden');
+            iframe.classList.add('hidden');
+
+            cleanupPlayerSources();
+
+            if (isPortalOrEmbedLink(cleanUrl)) {
+                iframe.classList.remove('hidden');
+                iframe.src = cleanUrl;
+                return;
+            }
+
+            videoContainer.classList.remove('hidden');
+            const lower = cleanUrl.toLowerCase();
+            const isHls = lower.includes('.m3u8') || lower.includes('.mau8') || lower.includes('m3u8');
+            const isDash = lower.includes('.mpd');
+            const nativeVideo = document.getElementById('mickster-video')?.querySelector('video');
+
+            if (isHls && window.Hls && window.Hls.isSupported() && nativeVideo) {
+                hlsInstance = new window.Hls({
+                    enableWorker: true,
+                    lowLatencyMode: true
+                });
+                hlsInstance.loadSource(cleanUrl);
+                hlsInstance.attachMedia(nativeVideo);
+                hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
+                    nativeVideo.play().catch(() => {});
+                });
+                return;
+            }
+
+            const mimeType = isDash
+                ? 'application/dash+xml'
+                : (isHls ? 'application/x-mpegURL' : 'application/x-mpegURL');
+
+            const sourceData = { src: cleanUrl, type: mimeType, handleManifestRedirects: true };
+            if (kid && key && isDash) {
+                sourceData.keySystems = { 'org.w3.clearkey': { clearkeys: { [kid]: key } } };
+            }
+            vjsPlayer.src(sourceData);
+            vjsPlayer.load();
+            vjsPlayer.play().catch(() => {});
+        };
+
+        window.closePlayer = function closePlayer() {
+            cleanupPlayerSources();
+            document.getElementById('video-modal').classList.add('hidden');
+        };
+
+        function renderChannelsList(items) {
+            const grid = document.getElementById('main-grid');
+            if (!Array.isArray(items) || !items.length) {
+                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-grey); font-size:12px;">Hakuna channels zilizopatikana bado.</div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map(c => {
+                const safeName = String(c.channel_name || 'Channel').replace(/'/g, "\\'");
+                const safeUrl = String(c.stream_url || '').replace(/'/g, "\\'");
+                const icon = c.icon_url || 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=600&q=80';
+                return `<div class="card" onclick="playStream('${safeUrl}', '${safeName}', '${c.kid || ''}', '${c.key || ''}')">
+                    <div class="thumb" style="background-image:url('${escapeHtml(icon)}')">
+                        <div class="live-tag">LIVE</div>
+                    </div>
+                    <div style="padding:11px; font-size:13px; font-weight:600;">${escapeHtml(c.channel_name || 'Channel')}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function watchChannels() {
+            let localList = [];
+            try { localList = JSON.parse(localStorage.getItem('mickster_channels') || '[]'); }
+            catch (_) { localList = []; }
+
+            renderChannelsList(localList);
+
+            onValue(ref(db, 'channels'), snap => {
+                const remoteList = [];
+                if (snap.exists()) {
+                    const raw = snap.val() || {};
+                    Object.entries(raw).forEach(([id, item]) => {
+                        if (item && (item.stream_url || item.url)) {
+                            remoteList.push({
+                                id,
+                                channel_name: item.channel_name || item.name || 'Channel',
+                                stream_url: item.stream_url || item.url || '',
+                                icon_url: item.icon_url || item.icon || '',
+                                kid: item.kid || null,
+                                key: item.key || null
+                            });
+                        }
+                    });
+                }
+
+                const merged = [...remoteList, ...localList];
+                const seen = new Set();
+                const unique = merged.filter(ch => {
+                    const key = `${String(ch.channel_name || '').toLowerCase()}__${String(ch.stream_url || '').trim()}`;
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+
+                renderChannelsList(unique);
+            }, () => {
+                renderChannelsList(localList);
+            });
+        }
+
+        // --- LIVESCORE ---
+        function formatUpcomingLabel(rawTime = 'NS') {
+            const cleanTime = String(rawTime || 'NS').trim();
+            if (!cleanTime || cleanTime === 'NS') return '--- Today...';
+            return `${cleanTime} --- Today...`;
+        }
+
+        function formatLocalKickoff(isoOrStr) {
+            if (!isoOrStr) return '--- Today...';
+            const dt = new Date(isoOrStr);
+            if (!Number.isNaN(dt.getTime())) {
+                const hh = String(dt.getHours()).padStart(2, '0');
+                const mm = String(dt.getMinutes()).padStart(2, '0');
+                return `${hh}:${mm} --- Today...`;
+            }
+            return formatUpcomingLabel(isoOrStr);
+        }
+
+        function normalizeLiveMatch(ev, idx) {
+            const rawStatus = String(ev.strStatus || ev.strProgress || '').trim();
+            const upper = rawStatus.toUpperCase();
+            let status = 'UPCOMING';
+            if (upper === 'FT' || upper === 'AET' || upper === 'PEN' || upper.includes('FINISHED')) {
+                status = 'FINISHED';
+            } else if (
+                rawStatus.includes("'") ||
+                ['1H', '2H', 'HT', 'LIVE', 'IN PROGRESS', 'ET', 'PENALTIES'].some(tag => upper.includes(tag))
+            ) {
+                status = 'LIVE';
+            }
+
+            const timeLabel = status === 'UPCOMING'
+                ? formatUpcomingLabel(ev.strTime || ev.strTimestamp || 'NS')
+                : (rawStatus || "LIVE'");
+
+            return {
+                id: String(ev.idEvent || ev.id || `live-${idx}`),
+                league: String(ev.strLeague || 'Soccer Match').trim(),
+                status,
+                time: timeLabel,
+                home: String(ev.strHomeTeam || 'Home').trim(),
+                away: String(ev.strAwayTeam || 'Away').trim(),
+                hs: status === 'UPCOMING' ? '-' : (ev.intHomeScore ?? '-'),
+                as: status === 'UPCOMING' ? '-' : (ev.intAwayScore ?? '-')
+            };
+        }
+
+        function parseEspnScoreboard(json, fallbackLeague, idxOffset = 0) {
+            const events = Array.isArray(json?.events) ? json.events : [];
+            const leagueName = String(json?.leagues?.[0]?.name || fallbackLeague || 'Soccer').trim();
+            return events.map((ev, i) => {
+                const comp = ev?.competitions?.[0] || {};
+                const competitors = Array.isArray(comp.competitors) ? comp.competitors : [];
+                const homeComp = competitors.find(c => c.homeAway === 'home') || competitors[0] || {};
+                const awayComp = competitors.find(c => c.homeAway === 'away') || competitors[1] || {};
+                const stateName = String(comp?.status?.type?.state || ev?.status?.type?.state || '').toLowerCase();
+                const shortDetail = String(comp?.status?.type?.shortDetail || ev?.status?.type?.detail || '').trim();
+
+                let status = 'UPCOMING';
+                if (stateName === 'in') status = 'LIVE';
+                else if (stateName === 'post') status = 'FINISHED';
+
+                const timeLabel = status === 'UPCOMING'
+                    ? formatLocalKickoff(ev.date || comp.date)
+                    : (shortDetail || (status === 'LIVE' ? "LIVE'" : 'FT'));
+
+                return {
+                    id: String(ev.id || `espn-${fallbackLeague}-${idxOffset}-${i}`),
+                    league: leagueName,
+                    status,
+                    time: timeLabel,
+                    home: String(homeComp?.team?.shortDisplayName || homeComp?.team?.displayName || 'Home').trim(),
+                    away: String(awayComp?.team?.shortDisplayName || awayComp?.team?.displayName || 'Away').trim(),
+                    hs: status === 'UPCOMING' ? '-' : (homeComp.score ?? '-'),
+                    as: status === 'UPCOMING' ? '-' : (awayComp.score ?? '-')
+                };
+            });
+        }
+
+        function parseOddsEventsAsUpcoming(list, idxOffset = 0) {
+            if (!Array.isArray(list)) return [];
+            return list.slice(0, 8).map((ev, i) => ({
+                id: String(ev.id || `odds-${idxOffset}-${i}`),
+                league: String(ev.sport_title || 'Premier League (EPL)').trim(),
+                status: 'UPCOMING',
+                time: formatLocalKickoff(ev.commence_time),
+                home: String(ev.home_team || 'Home').trim(),
+                away: String(ev.away_team || 'Away').trim(),
+                hs: '-',
+                as: '-'
+            }));
+        }
+
+        async function fetchJsonWithTimeout(url, timeoutMs = 6500) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { signal: controller.signal });
+                if (!res.ok) return null;
+                return await res.json();
+            } catch (_) {
+                return null;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        window.loadLivescores = async function loadLivescores(notifyUser = false) {
+            const results = await Promise.allSettled(
+                LIVESCORE_API_ENDPOINTS.map(async (ep, idx) => {
+                    const json = await fetchJsonWithTimeout(ep.url);
+                    if (!json) return [];
+                    if (ep.kind === 'sportsdb') {
+                        const rawEvents = Array.isArray(json.events) ? json.events : [];
+                        return rawEvents.map((ev, i) => normalizeLiveMatch(ev, i));
+                    }
+                    if (ep.kind === 'espn_soccer') {
+                        return parseEspnScoreboard(json, ep.fallbackLeague, idx * 20);
+                    }
+                    if (ep.kind === 'odds_epl' || ep.kind === 'odds_upcoming') {
+                        return parseOddsEventsAsUpcoming(json, idx * 20);
+                    }
+                    return [];
+                })
+            );
+
+            const merged = [];
+            const seenKeys = new Set();
+
+            results.forEach(r => {
+                if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+                    r.value.forEach(m => {
+                        const dedupeKey = `${String(m.home).toLowerCase()}__${String(m.away).toLowerCase()}`;
+                        if (!seenKeys.has(dedupeKey)) {
+                            seenKeys.add(dedupeKey);
+                            merged.push(m);
+                        }
+                    });
+                }
+            });
+
+            if (merged.length > 0) {
+                scoresData = merged;
+                populateScoreLeagues();
+                renderScores();
+                if (notifyUser) showAlert(`Livescore ya API imesasishwa (${merged.length} mechi)!`);
+                return;
+            }
+
+            scoresData = SCORE_FALLBACK_MATCHES.map(m => ({ ...m }));
+            populateScoreLeagues();
+            renderScores();
+            if (notifyUser) showAlert("Livescore imesasishwa!");
+        };
+
+        function populateScoreLeagues() {
+            const select = document.getElementById('score-league-select');
+            if (!select) return;
+            const currentVal = select.value || 'ALL';
+            const leagues = [...new Set(scoresData.map(m => m.league).filter(Boolean))];
+            select.innerHTML = `<option value="ALL">Ligi Zote</option>` +
+                leagues.map(lg => `<option value="${escapeHtml(lg)}">${escapeHtml(lg)}</option>`).join('');
+            if ([...select.options].some(o => o.value === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        window.togglePinMatch = function togglePinMatch(matchId) {
+            if (pinnedMatchIds.includes(matchId)) {
+                pinnedMatchIds = pinnedMatchIds.filter(id => id !== matchId);
+                showAlert("Mechi imeondolewa kwenye pin.");
+            } else {
+                pinnedMatchIds.push(matchId);
+                showAlert("Mechi imewekwa kwenye pin!");
+            }
+            localStorage.setItem('mickster_pinned_matches', JSON.stringify(pinnedMatchIds));
+            renderScores();
+        };
+
+        function renderScores() {
+            const mode = activeScoreStatusMode;
+            const query = (document.getElementById('score-search-input')?.value || '').trim().toLowerCase();
+            const leagueVal = document.getElementById('score-league-select')?.value || 'ALL';
+
+            const rows = scoresData
+                .filter(x => {
+                    const matchStatus = mode === 'ALL' || x.status === mode;
+                    const matchLeague = leagueVal === 'ALL' || x.league === leagueVal;
+                    const matchQuery = !query ||
+                        String(x.home).toLowerCase().includes(query) ||
+                        String(x.away).toLowerCase().includes(query) ||
+                        String(x.league).toLowerCase().includes(query);
+                    return matchStatus && matchLeague && matchQuery;
+                })
+                .sort((a, b) => {
+                    const aPin = pinnedMatchIds.includes(a.id) ? 0 : 1;
+                    const bPin = pinnedMatchIds.includes(b.id) ? 0 : 1;
+                    return aPin - bPin;
+                });
+
+            const container = document.getElementById('scores-list');
+            if (!rows.length) {
+                container.innerHTML = `<div class="box-card" style="font-size:12px; color:var(--text-grey); text-align:center;">Hakuna mechi zinazolingana na chaguo lako.</div>`;
+                return;
+            }
+
+            container.innerHTML = rows.map(m => {
+                const isPinned = pinnedMatchIds.includes(m.id);
+                const safeId = String(m.id).replace(/'/g, "\\'");
+                const isUpcoming = m.status === 'UPCOMING';
+                const displayTime = isUpcoming
+                    ? (String(m.time).includes('--- Today...') ? m.time : formatUpcomingLabel(m.time))
+                    : m.time;
+                const displayHomeScore = isUpcoming ? '-' : m.hs;
+                const displayAwayScore = isUpcoming ? '-' : m.as;
+                const statusBadgeText = m.status === 'FINISHED' ? 'FT' : m.status;
+
+                return `
+                    <div class="box-card ${isPinned ? 'pinned-card' : ''}">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px; color:var(--green); font-weight:700; margin-bottom:6px;">
+                            <span>${escapeHtml(m.league)}</span>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="color:${m.status === 'LIVE' ? 'var(--accent)' : 'var(--text-grey)'}">${statusBadgeText} • ${escapeHtml(displayTime)}</span>
+                                <button type="button" class="pin-btn ${isPinned ? 'active' : ''}" onclick="togglePinMatch('${safeId}')" title="Pin Mechi">
+                                    <i class="fa-solid fa-thumbtack"></i>
+                                    <span>${isPinned ? 'Pinned' : 'Pin'}</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; margin-bottom:4px;">
+                            <span>${escapeHtml(m.home)}</span><span>${displayHomeScore}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700;">
+                            <span>${escapeHtml(m.away)}</span><span>${displayAwayScore}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.applyScoreFilters = function applyScoreFilters() {
+            renderScores();
+        };
+
+        window.filterScores = function filterScores(mode, btn) {
+            activeScoreStatusMode = mode;
+            document.querySelectorAll('#sec-scores .chip').forEach(c => c.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderScores();
+        };
+
+        // --- BETTING SLIP ---
+        function pickMultiMarketOption(ev, preferMarketIndex) {
+            const markets = ev.bookmakers?.[0]?.markets || [];
+            if (!markets.length) return null;
+
+            const orderedMarkets = [...markets];
+            if (preferMarketIndex > 0 && orderedMarkets[preferMarketIndex]) {
+                const [target] = orderedMarkets.splice(preferMarketIndex, 1);
+                orderedMarkets.unshift(target);
+            }
+
+            for (const mkt of orderedMarkets) {
+                const outcomes = mkt.outcomes || [];
+                if (!outcomes.length) continue;
+
+                if (mkt.key === 'totals') {
+                    const overOption = outcomes.find(o => o.name === 'Over' && o.point === 2.5 && o.price >= 1.20 && o.price <= 2.8)
+                        || outcomes.find(o => o.name === 'Over' && o.price >= 1.20 && o.price <= 2.8);
+                    if (overOption) {
+                        return { pick: `Over ${overOption.point ?? ''} Goals`.replace(/\s+/g, ' ').trim(), odd: Number(overOption.price) };
+                    }
+                }
+
+                if (mkt.key === 'h2h') {
+                    const choice = outcomes.find(o => o.price >= 1.20 && o.price <= 2.6) || outcomes[0];
+                    if (choice?.price) {
+                        const label = choice.name === ev.home_team
+                            ? `${choice.name} (1)`
+                            : choice.name === ev.away_team
+                                ? `${choice.name} (2)`
+                                : `${choice.name} (X)`;
+                        return { pick: label, odd: Number(choice.price) };
+                    }
+                }
+            }
+
+            const fallback = markets[0]?.outcomes?.[0];
+            return fallback?.price ? { pick: fallback.name, odd: Number(fallback.price) } : null;
+        }
+
+        window.loadSlipFromApi = async function loadSlipFromApi(notifyUser = false) {
+            const slipSources = [
+                `https://api.the-odds-api.com/v4/sports/soccer_epl/odds/?regions=uk,eu&markets=h2h,totals&oddsFormat=decimal&apiKey=${ODDS_KEY}`,
+                `https://api.the-odds-api.com/v4/sports/upcoming/odds/?regions=uk,eu&markets=h2h,totals&oddsFormat=decimal&apiKey=${ODDS_KEY}`
+            ];
+
+            document.getElementById('daily-slip-legs').innerHTML = `
+                <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">Inapakia odds za mechi...</div>
+            `;
+
+            let lastErrorReason = "Hakuna mechi zilizopatikana kwa sasa.";
+
+            for (const url of slipSources) {
+                try {
+                    const res = await fetch(url);
+                    if (!res.ok) {
+                        const errJson = await res.json().catch(() => ({}));
+                        lastErrorReason = errJson.message || `Imeshindwa kupakia (${res.status}).`;
+                        continue;
+                    }
+                    const events = await res.json();
+                    if (!Array.isArray(events) || !events.length) {
+                        lastErrorReason = "Hakuna mechi za mkeka kwa sasa.";
+                        continue;
+                    }
+
+                    const legs = [];
+                    for (let i = 0; i < events.length && legs.length < 4; i++) {
+                        const ev = events[i];
+                        const option = pickMultiMarketOption(ev, legs.length);
+                        if (option) {
+                            legs.push({
+                                match: `${ev.home_team} vs ${ev.away_team}`,
+                                pick: option.pick,
+                                odd: option.odd
+                            });
+                        }
+                    }
+
+                    if (legs.length >= 1) {
+                        currentSlipLegs = legs;
+                        renderSlip(null);
+                        if (notifyUser) showAlert("Mkeka umesawazishwa!");
+                        return;
+                    }
+                } catch (err) {
+                    lastErrorReason = err?.message || "Tatizo la mtandao wakati wa kupakia mkeka.";
+                }
+            }
+
+            currentSlipLegs = [];
+            renderSlip(`${lastErrorReason} Bonyeza Refresh kujaribu tena.`);
+            if (notifyUser) showAlert(lastErrorReason);
+        };
+
+        function getTotalOdds() {
+            if (!currentSlipLegs.length) return 0;
+            return currentSlipLegs.reduce((acc, leg) => acc * Number(leg.odd), 1);
+        }
+
+        function renderSlip(emptyMessage = null) {
+            const total = currentSlipLegs.length ? getTotalOdds().toFixed(2) : '0.00';
+            if (!currentSlipLegs.length) {
+                document.getElementById('daily-slip-legs').innerHTML = `
+                    <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">${emptyMessage || 'Hakuna mkeka kwa sasa.'}</div>
+                `;
+            } else {
+                document.getElementById('daily-slip-legs').innerHTML = currentSlipLegs.map((leg, i) => `
+                    <div class="slip-leg">
+                        <div>
+                            <div class="slip-idx">SELECTION #0${i + 1}</div>
+                            <div class="slip-match">${escapeHtml(leg.match)}</div>
+                            <div class="slip-pick">${escapeHtml(leg.pick)}</div>
+                        </div>
+                        <span class="slip-odd-box">${Number(leg.odd).toFixed(2)}</span>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('bet-total-odds').innerText = total;
+            document.getElementById('slip-badge').innerText = total;
+        }
+
+        window.saveSlipScreenshot = async function saveSlipScreenshot() {
+            if (!currentSlipLegs.length) return showAlert("Hakuna mkeka wa kupiga picha!");
+            const target = document.getElementById('slip-capture-area');
+            if (!target || typeof html2canvas === 'undefined') {
+                return showAlert("Imeshindwa kupiga screenshot.");
+            }
+            try {
+                const canvas = await html2canvas(target, { backgroundColor: '#090d12', scale: 2, useCORS: true });
+                const link = document.createElement('a');
+                link.download = `mickster-slip-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showAlert("Screenshot ya mkeka imehifadhiwa!");
+            } catch (_) {
+                showAlert("Hitilafu wakati wa kuhifadhi picha.");
+            }
+        };
+
+        // --- SWAHILI TRANSLATION & SOCCER NEWS ---
+        async function translateToSwahili(text) {
+            const clean = String(text || '').trim();
+            if (!clean) return '';
+            if (swahiliCache[clean]) return swahiliCache[clean];
+
+            try {
+                const sentences = clean.match(/[^.!?]+[.!?]*|.+$/g) || [clean];
+                const chunks = [];
+                let currentChunk = '';
+                const maxLen = 420;
+
+                for (const s of sentences) {
+                    const piece = s.trim();
+                    if (!piece) continue;
+                    if ((currentChunk + ' ' + piece).trim().length > maxLen) {
+                        if (currentChunk) chunks.push(currentChunk.trim());
+                        currentChunk = piece;
+                    } else {
+                        currentChunk = `${currentChunk} ${piece}`.trim();
+                    }
+                }
+                if (currentChunk) chunks.push(currentChunk.trim());
+
+                const translatedChunks = await Promise.all(chunks.map(async part => {
+                    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=sw&dt=t&q=${encodeURIComponent(part)}`;
+                    const res = await fetch(url);
+                    if (!res.ok) return part;
+                    const data = await res.json();
+                    if (!Array.isArray(data?.[0])) return part;
+                    return data[0].map(seg => seg?.[0] || '').join('').trim() || part;
+                }));
+
+                const result = translatedChunks.join(' ').replace(/\s+/g, ' ').trim() || clean;
+                swahiliCache[clean] = result;
+                localStorage.setItem('mickster_sw_cache', JSON.stringify(swahiliCache));
+                return result;
+            } catch (_) {
+                return clean;
+            }
+        }
+
+        function isPureFootballArticle(article) {
+            const blob = `${article?.title || ''} ${article?.description || ''} ${article?.content || ''}`.toLowerCase();
+            const nonFootballKeywords = [
+                'nfl', 'nba', 'nhl', 'mlb', 'cricket', 'tennis', 'golf', 'formula 1', 'f1',
+                'ufc', 'mma', 'boxing', 'rugby', 'baseball', 'basketball', 'hockey', 'nascar',
+                'super bowl', 'quarterback', 'touchdown', 'wicket', 'grand slam'
+            ];
+            if (nonFootballKeywords.some(k => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(blob))) {
+                return false;
+            }
+            const footballKeywords = [
+                'football', 'soccer', 'premier league', 'epl', 'bundesliga', 'la liga', 'laliga',
+                'serie a', 'ligue 1', 'champions league', 'europa league', 'caf', 'afcon',
+                'arsenal', 'liverpool', 'manchester city', 'manchester united', 'chelsea',
+                'real madrid', 'barcelona', 'atletico', 'bayern', 'dortmund', 'juventus',
+                'inter milan', 'ac milan', 'napoli', 'psg', 'paris saint-germain',
+                'simba', 'yanga', 'goal', 'striker', 'midfielder', 'goalkeeper', 'transfer', 'fixture'
+            ];
+            return footballKeywords.some(k => blob.includes(k));
+        }
+
+        async function loadSoccerNews() {
+            const sources = FEED_CFG.SOCCER_NEWS_SOURCES || [];
+            try {
+                const responses = await Promise.allSettled(
+                    sources.map(async src => {
+                        const json = await fetchJsonWithTimeout(src.url, 6500);
+                        if (!json) return [];
+                        const list = Array.isArray(json.results || json.articles) ? (json.results || json.articles) : [];
+                        return list.filter(isPureFootballArticle).map(a => ({ ...a, _sourceLabel: src.label }));
+                    })
+                );
+
+                const merged = [];
+                const seenTitles = new Set();
+
+                responses.forEach(r => {
+                    if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+                        r.value.forEach(a => {
+                            const rawTitle = String(a.title || '').trim();
+                            if (!rawTitle) return;
+                            const key = rawTitle.toLowerCase();
+                            if (!seenTitles.has(key)) {
+                                seenTitles.add(key);
+                                merged.push(a);
+                            }
+                        });
+                    }
+                });
+
+                if (merged.length) {
+                    const rawItems = merged.slice(0, 20).map((a, i) => {
+                        const rawDesc = String(a.description || a.content || '').trim();
+                        const leagueLabel = a._sourceLabel || 'Premier League (EPL)';
+                        return {
+                            id: a.article_id || `s-${i}`,
+                            time: a.pubDate ? `${a.pubDate.slice(0, 16)} • ${leagueLabel}` : leagueLabel,
+                            title: String(a.title || 'Habari ya Soka').trim(),
+                            desc: rawDesc || `Taarifa kamili ya soka kwenye ${leagueLabel}.`,
+                            img: a.image_url || a.image || 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=80'
+                        };
+                    });
+
+                    allTranslatedNewsPool = await Promise.all(rawItems.map(async item => {
+                        const [swTitle, swDesc] = await Promise.all([
+                            translateToSwahili(item.title),
+                            translateToSwahili(item.desc)
+                        ]);
+                        return { ...item, title: swTitle, desc: swDesc };
+                    }));
+
+                    shownNewsCount = Math.min(5, allTranslatedNewsPool.length);
+                    newsData = allTranslatedNewsPool.slice(0, shownNewsCount);
+                    renderSoccerNews();
+                    updateReadMoreButtonState();
+                    return;
+                }
+            } catch (_) {}
+
+            allTranslatedNewsPool = [];
+            newsData = [];
+            renderSoccerNews();
+            updateReadMoreButtonState();
+        }
+
+        function updateReadMoreButtonState() {
+            const btn = document.getElementById('read-more-news-btn');
+            if (!btn) return;
+            if (!allTranslatedNewsPool.length || shownNewsCount >= allTranslatedNewsPool.length) {
+                btn.innerHTML = `<span>Hakuna habari zaidi kwa sasa</span>`;
+                btn.disabled = true;
+            } else {
+                btn.innerHTML = `<span>Read more</span>`;
+                btn.disabled = false;
+            }
+        }
+
+        window.loadMoreSoccerNews = function loadMoreSoccerNews() {
+            if (shownNewsCount < allTranslatedNewsPool.length) {
+                shownNewsCount = Math.min(shownNewsCount + 5, allTranslatedNewsPool.length);
+                newsData = allTranslatedNewsPool.slice(0, shownNewsCount);
+                renderSoccerNews();
+                updateReadMoreButtonState();
+                showAlert("Habari zingine za soka zimeongezwa!");
+            } else {
+                updateReadMoreButtonState();
+            }
+        };
+
+        function renderSoccerNews() {
+            const listEl = document.getElementById('news-list');
+            if (!newsData.length) {
+                listEl.innerHTML = `<div class="box-card" style="font-size:12px; color:var(--text-grey); text-align:center;">Inavuta habari za EPL, Bundesliga, La Liga, Serie A, Ligue 1 na CAF...</div>`;
+                return;
+            }
+
+            listEl.innerHTML = newsData.map(n => {
+                const isLiked = likedNews.includes(n.id);
+                const comments = newsComments[n.id] || [];
+                const isOpen = openCommentPostId === n.id;
+
+                return `
+                    <article class="fb-post">
+                        <div class="fb-head">
+                            <div class="fb-author">
+                                <div class="mickster-icon">M</div>
+                                <div>
+                                    <div class="fb-name">MICKSTER <i class="fa-solid fa-circle-check" style="color:var(--green); font-size:12px;"></i></div>
+                                    <div class="fb-sub">${escapeHtml(n.time)}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fb-body">
+                            <div class="fb-title">${escapeHtml(n.title)}</div>
+                            <p class="fb-desc">${escapeHtml(n.desc)}</p>
+                        </div>
+                        <img src="${escapeHtml(n.img)}" alt="${escapeHtml(n.title)}" loading="lazy" class="fb-img">
+                        <div class="fb-actions">
+                            <button class="fb-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikeNews('${n.id}')">
+                                <i class="fa-${isLiked ? 'solid' : 'regular'} fa-thumbs-up"></i>
+                                <span>${isLiked ? 'Liked' : 'Like'}</span>
+                            </button>
+                            <button class="fb-btn" onclick="toggleCommentBox('${n.id}')">
+                                <i class="fa-regular fa-comment"></i>
+                                <span>Comment (${comments.length})</span>
+                            </button>
+                        </div>
+                        <div class="comment-box ${isOpen ? '' : 'hidden'}">
+                            <div class="comment-list">
+                                ${comments.length
+                                    ? comments.map(c => `<div class="comment-item">${escapeHtml(c)}</div>`).join('')
+                                    : `<div style="font-size:11px; color:var(--text-grey); margin-bottom:4px;">Bado hakuna comment. Kuwa wa kwanza!</div>`
+                                }
+                            </div>
+                            <form class="comment-form" onsubmit="addNewsComment(event, '${n.id}')">
+                                <input type="text" class="comment-input" placeholder="Andika comment yako..." required>
+                                <button type="submit" class="comment-send">Tuma</button>
+                            </form>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // --- LIKE & COMMENT WORK WITHOUT REQUIRING LOG IN ---
+        window.toggleLikeNews = function toggleLikeNews(id) {
+            if (likedNews.includes(id)) {
+                likedNews = likedNews.filter(x => x !== id);
+            } else {
+                likedNews.push(id);
+            }
+            localStorage.setItem('mickster_liked_news', JSON.stringify(likedNews));
+            renderSoccerNews();
+        };
+
+        window.toggleCommentBox = function toggleCommentBox(id) {
+            openCommentPostId = openCommentPostId === id ? null : id;
+            renderSoccerNews();
+        };
+
+        window.addNewsComment = function addNewsComment(e, id) {
+            e.preventDefault();
+            const input = e.target.querySelector('.comment-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const active = getActiveUser();
+            const authorPrefix = active?.name ? `${active.name}: ` : 'Guest: ';
+            if (!newsComments[id]) newsComments[id] = [];
+            newsComments[id].push(`${authorPrefix}${text}`);
+            localStorage.setItem('mickster_news_comments', JSON.stringify(newsComments));
+            openCommentPostId = id;
+            renderSoccerNews();
+            showAlert("Comment imetumwa!");
+        };
+
+        // --- COMMUNITY ---
+        async function loadCommunity() {
+            try {
+                const snap = await get(ref(db, 'community_posts'));
+                if (snap.exists()) {
+                    const raw = snap.val() || {};
+                    communityData = Object.values(raw).map(p => ({
+                        title: p.title || 'Taarifa ya Community',
+                        time: p.tag || 'Community',
+                        desc: p.body || p.message || '',
+                        img: p.image_url || ''
+                    }));
+                }
+            } catch (_) {}
+
+            if (!communityData.length) {
+                communityData = [
+                    {
+                        title: 'Karibu Kwenye Community ya MICKSTER TV',
+                        time: 'Community Update',
+                        desc: 'Hapa tunashirikiana matangazo ya mechi kubwa, maboresho ya streams, na miongozo ya jamii yetu.',
+                        img: ''
+                    },
+                    {
+                        title: 'Muda wa Matangazo & Ratiba ya Wiki',
+                        time: 'Announcement',
+                        desc: 'Fuatilia channels za moja kwa moja, matokeo ya livescore, na mkeka wa siku ndani ya portal.',
+                        img: ''
+                    }
+                ];
+            }
+
+            document.getElementById('community-list').innerHTML = communityData.map(item => `
+                <article class="fb-post">
+                    <div class="fb-head">
+                        <div class="fb-author">
+                            <div class="mickster-icon">M</div>
+                            <div>
+                                <div class="fb-name">MICKSTER COMMUNITY</div>
+                                <div class="fb-sub">${escapeHtml(item.time)}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fb-body">
+                        <div class="fb-title">${escapeHtml(item.title)}</div>
+                        <p class="fb-desc">${escapeHtml(item.desc)}</p>
+                    </div>
+                    ${item.img ? `<img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" loading="lazy" class="fb-img">` : ''}
+                </article>
+            `).join('');
+        }
+
+        // --- NAVIGATION & SLIDER ---
+        window.switchTab = function switchTab(t) {
+            const targetSec = document.getElementById('sec-' + t);
+            if (!targetSec) return;
+            document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+            targetSec.classList.remove('hidden');
+
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(n => n.classList.remove('active'));
+            const navEl = document.getElementById('nav-' + t);
+            if (navEl) navEl.classList.add('active');
+
+            document.querySelectorAll('.drawer-link').forEach(d => {
+                d.classList.toggle('active', d.dataset.tab === t);
+            });
+
+            if (t === 'profile') renderProfileView();
+        };
+
+        async function loadSlides() {
+            try {
+                const snap = await get(ref(db, 'slides'));
+                if (snap.exists()) {
+                    const raw = snap.val() || {};
+                    const slidesArr = Object.values(raw).filter(s => s && s.url);
+                    if (slidesArr.length > 0) {
+                        const slider = document.getElementById('slider-box');
+                        slider.innerHTML = slidesArr.map((s, i) => `
+                            <div class="slide ${i === 0 ? 'active' : ''}" style="background-image:url('${escapeHtml(s.url)}');">
+                                <div class="slide-overlay"><h3>${escapeHtml(s.caption || '')}</h3></div>
+                            </div>
+                        `).join('');
+                        let current = 0;
+                        setInterval(() => {
+                            const slides = document.querySelectorAll('.slide');
+                            if (slides.length > 1) {
+                                slides[current].classList.remove('active');
+                                current = (current + 1) % slides.length;
+                                slides[current].classList.add('active');
+                            }
+                        }, 5000);
+                    }
+                }
+            } catch (_) {}
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProfileView();
+            watchChannels();
+            loadSlides();
+            loadLivescores(false);
+            loadSlipFromApi(false);
+            loadSoccerNews();
+            loadCommunity();
+        });
+    </script>
+</body>
+</html>
