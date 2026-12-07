@@ -29,7 +29,6 @@
         body { background-color: var(--bg); color: white; overflow-x: hidden; padding-bottom: 82px; }
         .hidden { display: none !important; }
 
-        /* --- APP SCREEN TRANSITION --- */
         main section:not(.hidden) {
             animation: appScreenIn 0.28s var(--ease-slide);
         }
@@ -38,7 +37,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* --- HEADER --- */
         header {
             display: flex; justify-content: space-between; align-items: center;
             padding: 13px 15px; position: sticky; top: 0; background: rgba(5, 8, 10, 0.95);
@@ -59,7 +57,6 @@
         .tt-link { color: #e2e8f0; font-size: 18px; text-decoration: none; }
         .game-link { color: var(--green); font-size: 19px; text-decoration: none; }
 
-        /* --- SLIDE SIDEBAR MENU & ANIMATION --- */
         .drawer-backdrop {
             position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
             backdrop-filter: blur(4px); z-index: 3900;
@@ -117,7 +114,6 @@
             border-top: 1px solid rgba(255,255,255,0.07); text-align: center;
         }
 
-        /* --- AUTO SLIDE NEWS ABOVE BETTING ICONS --- */
         .news-auto-slider {
             width: 92%; height: 186px; margin: 14px auto 12px;
             border-radius: 18px; overflow: hidden; position: relative;
@@ -145,7 +141,6 @@
             display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
         }
 
-        /* --- BETTING BRAND SHORTCUTS --- */
         .brand-shortcuts-grid {
             display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
             padding: 0 15px 14px;
@@ -178,12 +173,7 @@
             font-size: 12px; color: #cbd5e1; line-height: 1.45;
             display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
         }
-        .home-news-cta {
-            margin-top: 8px; display: inline-flex; align-items: center; gap: 5px;
-            font-size: 11px; font-weight: 800; color: var(--green);
-        }
 
-        /* --- DEEP NEWS DETAIL MODAL --- */
         #news-detail-modal {
             position: fixed; inset: 0; background: rgba(5, 8, 10, 0.96);
             backdrop-filter: blur(8px); z-index: 8200;
@@ -217,29 +207,15 @@
             font-size: 13.5px; color: #e2e8f0; line-height: 1.68; margin-bottom: 12px;
         }
         .news-deep-p:last-child { margin-bottom: 0; }
-        .news-bullets {
-            list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 8px;
-        }
-        .news-bullets li {
-            font-size: 12.5px; color: #cbd5e1; line-height: 1.45;
-            padding-left: 16px; position: relative;
-        }
-        .news-bullets li::before {
-            content: "•"; color: var(--green); font-weight: 900;
-            position: absolute; left: 2px; top: -1px; font-size: 15px;
-        }
 
-        /* --- VIDEO MODAL --- */
         #video-modal { position: fixed; inset: 0; background: black; display: flex; flex-direction: column; z-index: 8000; }
         .player-bar {
             width: 100%; padding: 13px 15px; display: flex; justify-content: space-between; align-items: center;
             background: #0d1117; z-index: 8001; border-bottom: 1px solid rgba(255,255,255,0.08);
         }
 
-        /* --- GRID & CARDS --- */
         .section-title { padding: 10px 15px; font-weight: 700; font-size: 14px; border-left: 4px solid var(--green); margin: 10px 15px; display: flex; justify-content: space-between; align-items: center; }
 
-        /* --- SCORES, MODERN SLIP & SOCCER NEWS --- */
         .list-stack { padding: 0 15px 18px; display: flex; flex-direction: column; gap: 12px; }
         .box-card { background: var(--card); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 14px; }
         .box-card.pinned-card { border-color: rgba(0, 230, 118, 0.45); background: linear-gradient(160deg, #101922 0%, #0b1015 100%); }
@@ -272,7 +248,6 @@
         }
         .read-more-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        /* Modern Ticket Slip */
         .slip-ticket {
             background: linear-gradient(160deg, #111822 0%, #090d12 100%);
             border: 1px solid rgba(0, 230, 118, 0.28);
@@ -324,7 +299,6 @@
             display: flex; align-items: center; justify-content: center; gap: 7px;
         }
 
-        /* Soccer News & Community Card with Boxfy Icon */
         .fb-post { background: var(--card); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; overflow: hidden; }
         .fb-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; }
         .fb-author { display: flex; align-items: center; gap: 10px; }
@@ -371,7 +345,6 @@
             padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
         }
 
-        /* --- APP BOTTOM NAVIGATION BAR --- */
         .bottom-nav {
             position: fixed; bottom: 0; left: 0; right: 0;
             background: rgba(7, 10, 13, 0.97); backdrop-filter: blur(12px);
@@ -390,7 +363,6 @@
         .nav-item.active { color: var(--green); background: rgba(0, 230, 118, 0.1); }
         .nav-item i { font-size: 17px; display: block; margin-bottom: 3px; }
 
-        /* --- TOP NOTIFICATION BANNER WITH APP ICON + PHOTO --- */
         #custom-alert {
             position: fixed; top: -150px; left: 50%; transform: translateX(-50%);
             width: 94%; max-width: 440px; background: #0f1720; color: #f8fafc;
@@ -430,7 +402,6 @@
         </div>
     </div>
 
-    <!-- SLIDE SIDEBAR BACKDROP & DRAWER -->
     <div id="drawer-backdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
     <aside id="side-drawer" class="side-drawer" aria-label="Slide Menu">
         <div>
@@ -463,7 +434,6 @@
         <div class="drawer-footer">BOXFY • Live Portal</div>
     </aside>
 
-    <!-- DEEP NEWS DETAIL MODAL -->
     <div id="news-detail-modal" class="hidden">
         <div class="news-reader-bar">
             <div style="display:flex; align-items:center; gap:9px;">
@@ -477,7 +447,6 @@
         <div id="news-detail-body" class="news-reader-content"></div>
     </div>
 
-    <!-- VIDEO PLAYER MODAL (IN-APP ONLY) -->
     <div id="video-modal" class="hidden">
         <div class="player-bar">
             <h3 id="playing-now" style="color:var(--green); font-size:13px; text-transform:uppercase;">BOXFY LIVE</h3>
@@ -491,7 +460,6 @@
         </div>
     </div>
 
-    <!-- TOP HEADER -->
     <header>
         <div class="header-left">
             <button class="menu-trigger" onclick="toggleDrawer(true)" aria-label="Fungua Menu">
@@ -516,7 +484,6 @@
     </header>
 
     <main>
-        <!-- HOME (NEWS ONLY + BETTING ICONS) -->
         <section id="sec-home">
             <div class="news-auto-slider" id="home-news-slider">
                 <div class="news-slide active" style="background-image:url('https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=80');">
@@ -559,10 +526,10 @@
             </div>
         </section>
 
-        <!-- LIVESCORE (MECHI ZA LEO PEKEE) -->
+        <!-- LIVESCORE (KAMA MWANZO) -->
         <section id="sec-scores" class="hidden">
             <div class="section-title">
-                <span>LIVESCORE • LEO</span>
+                <span>LIVESCORE</span>
                 <button class="chip" onclick="loadLivescores(true)">Refresh</button>
             </div>
             <div class="score-controls">
@@ -579,11 +546,11 @@
             <div class="list-stack" id="scores-list"></div>
         </section>
 
-        <!-- BETTING SLIP (MECHI ZA SIKU HUSIKA • 1X2, BTTS, OV/UN, CORNERS, BOOKINGS) -->
+        <!-- BETTING SLIP (FIXED KWA WOTE MMOJA, BILA REFRESH) -->
         <section id="sec-betting" class="hidden">
             <div class="section-title">
-                <span>BETTING SLIP • LEO</span>
-                <button class="chip" onclick="loadSlipFromApi(true)">Refresh</button>
+                <span>BETTING SLIP</span>
+                <span style="font-size:11px; color:var(--green);">BOXFY FIXED</span>
             </div>
 
             <div style="margin:0 15px 14px;">
@@ -600,7 +567,7 @@
                     </div>
 
                     <div id="daily-slip-legs" class="slip-legs-wrap">
-                        <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">Inapakia mechi za leo na odds...</div>
+                        <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">Inapakia mkeka wa leo...</div>
                     </div>
 
                     <div class="slip-divider"></div>
@@ -608,7 +575,7 @@
                     <div class="slip-bottom">
                         <div>
                             <div class="slip-total-label">Combined Odds</div>
-                            <div style="font-size:11px; color:var(--text-grey); margin-top:2px;">Mechi za Siku Husika</div>
+                            <div style="font-size:11px; color:var(--text-grey); margin-top:2px;">Mkeka Mmoja wa Leo</div>
                         </div>
                         <div id="bet-total-odds" class="slip-total-val">0.00</div>
                     </div>
@@ -620,7 +587,7 @@
             </div>
         </section>
 
-        <!-- SOCCER NEWS ONLY -->
+        <!-- SOCCER NEWS -->
         <section id="sec-news" class="hidden">
             <div class="section-title">
                 <span>SOCCER NEWS</span>
@@ -634,7 +601,7 @@
             </div>
         </section>
 
-        <!-- COMMUNITY INFO -->
+        <!-- COMMUNITY -->
         <section id="sec-community" class="hidden">
             <div class="section-title">
                 <span>TAARIFA ZA COMMUNITY</span>
@@ -644,7 +611,6 @@
         </section>
     </main>
 
-    <!-- APP STYLE BOTTOM NAVIGATION BAR -->
     <nav class="bottom-nav">
         <div class="nav-item active" id="nav-home" onclick="switchTab('home')"><i class="fa-solid fa-house"></i>Home</div>
         <div class="nav-item" id="nav-scores" onclick="switchTab('scores')"><i class="fa-solid fa-futbol"></i>Scores</div>
@@ -746,9 +712,7 @@
             if (!Number.isNaN(dt.getTime())) {
                 return getLocalDateKey(dt) === getLocalDateKey(new Date());
             }
-            const raw = String(dateInput);
-            const todayKey = getLocalDateKey(new Date());
-            return raw.startsWith(todayKey);
+            return String(dateInput).startsWith(getLocalDateKey(new Date()));
         }
 
         function triggerSystemNotif(title, body, imageUrl = DEFAULT_NEWS_IMG) {
@@ -791,7 +755,6 @@
             }
         };
 
-        // Win sends device notification; Lose sends no notification
         window.triggerWinNotification = function triggerWinNotification(customOdds = null) {
             const oddsText = customOdds || (currentSlipLegs.length ? getTotalOdds().toFixed(2) : '0.00');
             const title = 'BOXFY • MKEKA UMEWIN';
@@ -881,17 +844,6 @@
             if (!item) return showAlert("Habari haijapatikana.");
 
             const fullText = String(item.fullContent || item.desc || item.title || '').trim();
-            const sentences = fullText.split(/(?<=[.!?])\s+/).filter(Boolean);
-            const p1 = sentences.slice(0, 2).join(' ') || fullText;
-            const p2 = sentences.slice(2, 5).join(' ') || `Habari hii inaangazia mwenendo wa hivi karibuni katika ${item.time}. Wachambuzi na mashabiki wanafuatilia kwa karibu athari zake kwenye msimamo, kikosi, na ratiba zijazo.`;
-            const p3 = `Muhtasari wa kina: Taarifa hii imechujwa na kutafsiriwa kwa Kiswahili kupitia BOXFY ili usome maelezo yote moja kwa moja ndani ya app.`;
-
-            const keyPoints = [
-                `Mashindano / Sehemu: ${item.time}`,
-                `Mada kuu: ${item.title}`,
-                `Uchambuzi: Fuatilia matokeo na mabadiliko ya vikosi kadri mechi zinavyoendelea.`
-            ];
-
             const modal = document.getElementById('news-detail-modal');
             const bodyEl = document.getElementById('news-detail-body');
 
@@ -899,19 +851,8 @@
                 <img src="${escapeHtml(item.img || DEFAULT_NEWS_IMG)}" alt="${escapeHtml(item.title)}" class="news-reader-img">
                 <div class="news-reader-meta">${escapeHtml(item.time)}</div>
                 <h2 class="news-reader-title">${escapeHtml(item.title)}</h2>
-
                 <div class="news-deep-box">
-                    <div style="font-size:12px; font-weight:800; color:var(--green); margin-bottom:8px; text-transform:uppercase;">Maelezo Kamili</div>
-                    <p class="news-deep-p">${escapeHtml(p1)}</p>
-                    <p class="news-deep-p">${escapeHtml(p2)}</p>
-                    <p class="news-deep-p">${escapeHtml(p3)}</p>
-                </div>
-
-                <div class="news-deep-box">
-                    <div style="font-size:12px; font-weight:800; color:var(--green); margin-bottom:6px; text-transform:uppercase;">Mambo Muhimu</div>
-                    <ul class="news-bullets">
-                        ${keyPoints.map(pt => `<li>${escapeHtml(pt)}</li>`).join('')}
-                    </ul>
+                    <p class="news-deep-p">${escapeHtml(fullText)}</p>
                 </div>
             `;
 
@@ -975,15 +916,13 @@
                         <div class="home-news-body">
                             <div class="home-news-meta">${escapeHtml(item.time)}</div>
                             <div class="home-news-title">${escapeHtml(item.title)}</div>
-                            <p class="home-news-excerpt">${escapeHtml(item.fullContent || item.desc)}</p>
-                            <div class="home-news-cta"><span>Soma maelezo kamili</span> <i class="fa-solid fa-arrow-right"></i></div>
+                            <p class="home-news-excerpt">${escapeHtml(item.desc)}</p>
                         </div>
                     </article>
                 `;
             }).join('');
         }
 
-        // --- SLIDE MENU ---
         window.toggleDrawer = function toggleDrawer(open, fromPopState = false) {
             const drawer = document.getElementById('side-drawer');
             const backdrop = document.getElementById('drawer-backdrop');
@@ -1005,7 +944,6 @@
             setTimeout(() => switchTab(tabName), 120);
         };
 
-        // --- PLAYER (IN-APP ONLY) ---
         function cleanupPlayerSources() {
             if (hlsInstance) {
                 try { hlsInstance.destroy(); } catch (_) {}
@@ -1101,7 +1039,7 @@
             }
         };
 
-        // --- LIVESCORE (TODAY ONLY) ---
+        // --- LIVESCORE (KAMA MWANZO) ---
         function formatUpcomingLabel(rawTime = 'NS') {
             const cleanTime = String(rawTime || 'NS').trim();
             if (!cleanTime || cleanTime === 'NS') return 'Leo';
@@ -1346,7 +1284,7 @@
             renderScores();
         };
 
-        // --- BETTING SLIP (MECHI ZA SIKU HUSIKA • 1X2, BTTS, OV/UN, CORNERS, BOOKINGS) ---
+        // --- FIXED SINGLE BETTING SLIP FOR ALL USERS (NO REFRESH BUTTON) ---
         function formatKickoffClock(isoTime) {
             if (!isoTime) return 'Leo';
             const dt = new Date(isoTime);
@@ -1361,7 +1299,6 @@
             const h2hMarket = markets.find(m => m.key === 'h2h');
             const totalsMarket = markets.find(m => m.key === 'totals');
 
-            // Leg 0: 1X2 (Home / Draw / Away with sensible odds <= 2.50)
             if (legIndex === 0 && h2hMarket?.outcomes?.length) {
                 const sensible = h2hMarket.outcomes
                     .filter(o => Number(o.price) >= 1.25 && Number(o.price) <= 2.45)
@@ -1377,7 +1314,6 @@
                 }
             }
 
-            // Leg 1: BTTS (Both Teams To Score)
             if (legIndex === 1) {
                 const rawTotal = totalsMarket?.outcomes?.find(o => o.name === 'Over' && o.point === 2.5);
                 const odd = rawTotal && Number(rawTotal.price) >= 1.45 && Number(rawTotal.price) <= 2.10
@@ -1386,7 +1322,6 @@
                 return { pick: 'BTTS • Yes (GG)', odd };
             }
 
-            // Leg 2: Over / Under Goals
             if (legIndex === 2) {
                 const over25 = totalsMarket?.outcomes?.find(o => o.name === 'Over' && o.point === 2.5);
                 if (over25 && Number(over25.price) >= 1.40 && Number(over25.price) <= 2.30) {
@@ -1395,7 +1330,6 @@
                 return { pick: 'Over/Under • Over 1.5 Goals', odd: 1.32 };
             }
 
-            // Leg 3: Corners or Bookings
             if (legIndex === 3) {
                 return { pick: 'Corners • Over 8.5 Corners', odd: 1.65 };
             }
@@ -1403,37 +1337,34 @@
             return { pick: 'Bookings • Over 2.5 Cards', odd: 1.55 };
         }
 
-        window.loadSlipFromApi = async function loadSlipFromApi(notifyUser = false) {
+        async function loadFixedDailySlip() {
+            const cacheKey = `boxfy_fixed_slip_${getLocalDateKey()}`;
+            const cachedSlip = localStorage.getItem(cacheKey);
+            if (cachedSlip) {
+                try {
+                    const parsed = JSON.parse(cachedSlip);
+                    if (Array.isArray(parsed) && parsed.length) {
+                        currentSlipLegs = parsed;
+                        renderSlip();
+                        return;
+                    }
+                } catch (_) {}
+            }
+
             const slipSources = [
                 `https://api.the-odds-api.com/v4/sports/soccer_epl/odds/?regions=uk,eu&markets=h2h,totals&oddsFormat=decimal&apiKey=${ODDS_KEY}`,
                 `https://api.the-odds-api.com/v4/sports/upcoming/odds/?regions=uk,eu&markets=h2h,totals&oddsFormat=decimal&apiKey=${ODDS_KEY}`
             ];
 
-            document.getElementById('daily-slip-legs').innerHTML = `
-                <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">Inapakia mechi za leo na odds...</div>
-            `;
-
-            let lastErrorReason = "Hakuna mechi za siku ya leo kwenye API kwa sasa.";
-
             for (const url of slipSources) {
                 try {
                     const res = await fetch(url);
-                    if (!res.ok) {
-                        const errJson = await res.json().catch(() => ({}));
-                        lastErrorReason = errJson.message || `Imeshindwa kupakia (${res.status}).`;
-                        continue;
-                    }
+                    if (!res.ok) continue;
                     const events = await res.json();
-                    if (!Array.isArray(events) || !events.length) {
-                        lastErrorReason = "Hakuna mechi za leo kwa sasa.";
-                        continue;
-                    }
+                    if (!Array.isArray(events) || !events.length) continue;
 
                     const todayEvents = events.filter(ev => isMatchToday(ev?.commence_time, ''));
-                    if (!todayEvents.length) {
-                        lastErrorReason = "Hakuna mechi za siku ya leo kwenye mkeka.";
-                        continue;
-                    }
+                    if (!todayEvents.length) continue;
 
                     const legs = [];
                     for (let i = 0; i < todayEvents.length && legs.length < 4; i++) {
@@ -1451,10 +1382,11 @@
 
                     if (legs.length >= 1) {
                         currentSlipLegs = legs;
-                        renderSlip(null);
+                        localStorage.setItem(cacheKey, JSON.stringify(legs));
+                        renderSlip();
                         const totalOdds = getTotalOdds().toFixed(2);
                         const slipKey = `${getLocalDateKey()}_${totalOdds}_${legs.length}`;
-                        if (notifyUser || lastNotifiedSlipKey !== slipKey) {
+                        if (lastNotifiedSlipKey !== slipKey) {
                             lastNotifiedSlipKey = slipKey;
                             const slipTitle = `BOXFY • MKEKA WA LEO (ODDS ${totalOdds})`;
                             const slipBody = legs.map(l => `${l.match} [${l.pick} @ ${Number(l.odd).toFixed(2)}]`).join(' • ');
@@ -1463,15 +1395,12 @@
                         }
                         return;
                     }
-                } catch (err) {
-                    lastErrorReason = err?.message || "Tatizo la mtandao wakati wa kupakia mkeka.";
-                }
+                } catch (_) {}
             }
 
             currentSlipLegs = [];
-            renderSlip(`${lastErrorReason} Bonyeza Refresh kujaribu tena.`);
-            if (notifyUser) showAlert(lastErrorReason);
-        };
+            renderSlip("Mkeka wa siku husika unasubiri mechi za leo.");
+        }
 
         function getTotalOdds() {
             if (!currentSlipLegs.length) return 0;
@@ -1521,7 +1450,7 @@
             }
         };
 
-        // --- SWAHILI TRANSLATION & SOCCER NEWS (FREE ONLY) ---
+        // --- SWAHILI TRANSLATION & SOCCER NEWS ---
         async function translateToSwahili(text) {
             const clean = String(text || '').trim();
             if (!clean) return '';
@@ -1622,8 +1551,8 @@
                             id: a.article_id || `s-${i}`,
                             time: a.pubDate ? `${a.pubDate.slice(0, 16)} • ${leagueLabel}` : leagueLabel,
                             title: String(a.title || 'Habari ya Soka').trim(),
-                            desc: rawDesc || `Habari hii inaangazia mwenendo wa hivi karibuni katika ${leagueLabel}. Wachambuzi na mashabiki wanafuatilia kwa karibu athari zake kwenye msimamo, kikosi, na ratiba zijazo.`,
-                            fullContent: rawBody || rawDesc || `Habari hii inaangazia mwenendo wa hivi karibuni katika ${leagueLabel}. Wachambuzi na mashabiki wanafuatilia kwa karibu athari zake kwenye msimamo, kikosi, na ratiba zijazo.`,
+                            desc: rawDesc || `Habari hii inaangazia mwenendo wa hivi karibuni katika ${leagueLabel}.`,
+                            fullContent: rawBody || rawDesc || `Habari hii inaangazia mwenendo wa hivi karibuni katika ${leagueLabel}.`,
                             img: a.image_url || a.image || DEFAULT_NEWS_IMG
                         };
                     });
@@ -1713,7 +1642,6 @@
                         <div class="fb-body" onclick="openNewsDetail('${safeId}')">
                             <div class="fb-title">${escapeHtml(n.title)}</div>
                             <p class="fb-desc">${escapeHtml(n.desc)}</p>
-                            <div class="home-news-cta"><span>Soma maelezo kamili</span> <i class="fa-solid fa-arrow-right"></i></div>
                         </div>
                         <img src="${escapeHtml(n.img || DEFAULT_NEWS_IMG)}" alt="${escapeHtml(n.title)}" loading="lazy" class="fb-img" onclick="openNewsDetail('${safeId}')">
                         <div class="fb-actions">
@@ -1743,7 +1671,6 @@
             }).join('');
         }
 
-        // --- LIKE & COMMENT WORK WITHOUT REQUIRING LOG IN ---
         window.toggleLikeNews = function toggleLikeNews(id) {
             if (likedNews.includes(id)) {
                 likedNews = likedNews.filter(x => x !== id);
@@ -1772,7 +1699,6 @@
             showAlert("Comment imetumwa.");
         };
 
-        // --- COMMUNITY ---
         async function loadCommunity() {
             try {
                 const snap = await get(ref(db, 'community_posts'));
@@ -1824,7 +1750,6 @@
             `).join('');
         }
 
-        // --- APP NAVIGATION WITH BACK STACK ---
         function applyTabVisuals(t) {
             const targetSec = document.getElementById('sec-' + t);
             if (!targetSec) return;
@@ -1887,7 +1812,7 @@
             }
             loadLivescores(false);
             setInterval(() => loadLivescores(false), 60000);
-            loadSlipFromApi(false);
+            loadFixedDailySlip();
             loadSoccerNews();
             loadCommunity();
         });
