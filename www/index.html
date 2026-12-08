@@ -3262,5 +3262,166 @@
 </script>
 <!-- ==== /MICKSTER VAULT: GUARANTEED MATCH CENTER CLICK HANDLER ==== -->
 
+<!-- ==== MICKSTER VAULT: MORE BTN, HOME SOCIALS & PERMS ==== -->
+<style>
+  .mv-more-btn {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 4px 10px; border-radius: 9px;
+    background: rgba(0, 230, 118, 0.14);
+    border: 1px solid rgba(0, 230, 118, 0.45);
+    color: #00e676; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+  .mv-home-socials-side {
+    margin: 10px 15px 14px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .mv-home-socials-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+
+<script>
+(function(){
+  function requestNotifPerms(){
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.requestNotificationPermission === "function") {
+        window.AndroidBridge.requestNotificationPermission();
+      }
+    } catch (_) {}
+    try {
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(function(){});
+      }
+    } catch (_) {}
+  }
+
+  // 1. Ondoa icon za social zilizo juu kwenye header na ziweke vizuri pembeni ndani ya Home page
+  function moveTopSocialsToHomeSide(){
+    const header = document.querySelector("header, .top-bar, .topbar, .app-header, .nav-top");
+    const homeSec = document.querySelector("#home-section, #homeView, [data-page='home'], [data-tab='home']") || document.body;
+    if(!header || !homeSec) return;
+
+    const links = Array.from(header.querySelectorAll("a[href]")).filter(a => {
+      const h = (a.getAttribute("href") || "").toLowerCase();
+      return /whatsapp|wa\.me|youtube|youtu\.be|tiktok|instagram|telegram|facebook/.test(h) || a.querySelector("i, svg, img");
+    });
+    if(!links.length) return;
+
+    let sideBox = document.getElementById("mvHomeSideSocials");
+    if(!sideBox){
+      sideBox = document.createElement("div");
+      sideBox.id = "mvHomeSideSocials";
+      sideBox.className = "mv-home-socials-side";
+      sideBox.innerHTML = `<div style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:.4px;">CHANNEL &amp; SOCIALS</div><div class="mv-home-socials-row" id="mvHomeSideSocialsRow"></div>`;
+      const firstChild = homeSec.firstElementChild;
+      if(firstChild && firstChild.nextSibling){
+        homeSec.insertBefore(sideBox, firstChild.nextSibling);
+      } else {
+        homeSec.appendChild(sideBox);
+      }
+    }
+    const row = document.getElementById("mvHomeSideSocialsRow");
+    if(row){
+      links.forEach(a => {
+        if(!row.contains(a)){
+          a.style.display = "inline-flex";
+          row.appendChild(a);
+        }
+      });
+    }
+  }
+
+  // 2. Weka kitufe cha "More >" kwenye kila kadi ya mechi na kufungua ndani kikiguswa
+  function attachMoreButtons(){
+    const cards = document.querySelectorAll(".box-card, .mv-pro-card, .mv-ls-item");
+    cards.forEach(card => {
+      if(card.closest("#mvMcModal, #mvScoreCenter, #mvProModal, #mvVaultView")) return;
+      if(card.querySelector(".mv-more-btn")) return;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mv-more-btn";
+      btn.innerHTML = "More &rsaquo;";
+      btn.addEventListener("click", function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        if(typeof window.mvOpenMc === "function"){
+          window.mvOpenMc(card);
+        } else if(typeof window.mvOpenMatchFromEl === "function"){
+          window.mvOpenMatchFromEl(card);
+        }
+
+        // Hakikisha Watch Live inaonekana tu kama mechi ina stream
+        const pools = [window.scoresData, window.matchesData, window.allMatches, window.liveMatches];
+        const txt = (card.innerText || "").toLowerCase();
+        let mObj = null;
+        for(const arr of pools){
+          if(!Array.isArray(arr)) continue;
+          mObj = arr.find(m => {
+            const h = String(m.homeName || m.home || m.strHomeTeam || "").trim().toLowerCase();
+            const a = String(m.awayName || m.away || m.strAwayTeam || "").trim().toLowerCase();
+            return (h && txt.includes(h)) || (a && txt.includes(a));
+          });
+          if(mObj) break;
+        }
+        const streamUrl = mObj ? String(mObj.streamUrl || mObj.liveUrl || mObj.videoUrl || mObj.tvUrl || "").trim() : "";
+        const hasStream = /^https?:\/\//i.test(streamUrl);
+        ["mv-mctab-live", "mv-stab-live", "mv-ptab-live"].forEach(id => {
+          const el = document.getElementById(id);
+          if(el) el.style.display = hasStream ? "" : "none";
+        });
+        ["mv-mcpanel-live", "mv-spanel-live", "mv-ppanel-live"].forEach(id => {
+          const el = document.getElementById(id);
+          if(!el) return;
+          if(!hasStream){
+            el.style.display = "none";
+            el.innerHTML = "";
+          } else if(/\.m3u8(\?|$)/i.test(streamUrl)){
+            el.innerHTML = `<div class="mv-mc-box" style="text-align:center;"><video id="mvMoreLiveVid" controls autoplay playsinline style="width:100%;max-height:240px;border-radius:10px;background:#000;"></video></div>`;
+            const v = document.getElementById("mvMoreLiveVid");
+            if(v){
+              if(window.Hls && window.Hls.isSupported()){ const h = new window.Hls(); h.loadSource(streamUrl); h.attachMedia(v); }
+              else { v.src = streamUrl; }
+            }
+          } else {
+            el.innerHTML = `<div class="mv-mc-box" style="padding:0;overflow:hidden;"><iframe src="${streamUrl}" allowfullscreen style="width:100%;height:240px;border:none;"></iframe></div>`;
+          }
+        });
+      });
+
+      const bell = card.querySelector(".pin-btn, .mv-bell, .mv-bell-btn, .mv-pro-bell");
+      if(bell && bell.parentNode){
+        bell.parentNode.appendChild(btn);
+      } else {
+        card.appendChild(btn);
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    requestNotifPerms();
+    moveTopSocialsToHomeSide();
+    attachMoreButtons();
+    new MutationObserver(function(){
+      moveTopSocialsToHomeSide();
+      attachMoreButtons();
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+<!-- ==== /MICKSTER VAULT: MORE BTN, HOME SOCIALS & PERMS ==== -->
+
 </body>
 </html>
