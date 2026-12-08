@@ -3423,57 +3423,77 @@
 </script>
 <!-- ==== /MICKSTER VAULT: MORE BTN, HOME SOCIALS & PERMS ==== -->
 
-<!-- ==== MICKSTER VAULT FINAL POLISH ==== -->
+<!-- ==== MICKSTER VAULT CLEAN FINAL ==== -->
 <style>
   /* Ondoa kabisa menu ya vistari vitatu / drawer */
   .hamburger, .menu-btn, .nav-toggle, .sidebar-toggle, #menuBtn, #hamburgerBtn,
-  [class*="hamburger"], [class*="drawer"], [id*="drawer"], .side-menu, #sideMenu {
+  [class*="hamburger"], [class*="drawer"], [id*="drawer"], .side-menu, #sideMenu,
+  button[onclick*="toggleMenu"], button[onclick*="openMenu"], button[onclick*="openDrawer"] {
     display: none !important;
     visibility: hidden !important;
     pointer-events: none !important;
   }
 
-  /* Jina kubwa zuri MICKSTER VAULT kwenye nafasi ya kushoto juu */
-  .mv-brand-hero-left {
+  /* Jina kubwa zuri MICKSTER VAULT kushoto juu */
+  .mv-top-brand-lg {
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.7px !important;
+    color: #ffffff !important;
+    text-transform: uppercase !important;
+    line-height: 1.1 !important;
     display: inline-flex !important;
     align-items: center !important;
-    font-size: 19px !important;
-    font-weight: 900 !important;
-    letter-spacing: 0.6px !important;
-    color: #ffffff !important;
-    line-height: 1.1 !important;
-    text-transform: uppercase !important;
-    white-space: nowrap !important;
+    gap: 5px !important;
   }
-  .mv-brand-hero-left span.mv-accent {
+  .mv-top-brand-lg span {
     color: #00e676 !important;
-    margin-left: 5px;
   }
 
-  /* Panga vizuri sehemu ya betting (betPawa, 1Win, SportyBet, Fansport, n.k.) */
-  .mv-bet-grid {
+  /* Panga vizuri kadi za betting (betPawa, 1Win, SportyBet, Fansport) */
+  .mv-bet-clean-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
     padding: 0 15px 14px !important;
   }
-  .mv-bet-grid .brand-tile,
-  .mv-bet-grid a {
+  .mv-bet-clean-grid .brand-tile {
     display: flex !important;
     align-items: center !important;
     gap: 10px !important;
     padding: 11px 12px !important;
+    margin: 0 !important;
     border-radius: 13px !important;
     background: #121823 !important;
-    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
     text-decoration: none !important;
     color: #f8fafc !important;
-    font-weight: 700 !important;
+  }
+  .mv-bet-clean-grid .brand-img-icon {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 8px !important;
+    object-fit: contain !important;
+    flex-shrink: 0 !important;
+  }
+  .mv-bet-clean-grid .brand-name {
     font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #f8fafc !important;
   }
 
-  /* Modal ya ndani ukigusa More > */
-  #mvMatchDetailModal {
+  /* Kitufe cha More > */
+  .mv-more-action {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 4px 10px; border-radius: 9px;
+    background: rgba(0, 230, 118, 0.15);
+    border: 1px solid rgba(0, 230, 118, 0.45);
+    color: #00e676; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+
+  /* Modal ya ndani ya mechi (More >) */
+  #mvDetailSheetModal {
     position: fixed; inset: 0;
     background: rgba(3, 6, 12, 0.92);
     backdrop-filter: blur(8px);
@@ -3482,132 +3502,134 @@
     align-items: flex-end;
     justify-content: center;
   }
-  #mvMatchDetailModal.show { display: flex !important; }
-  .mv-md-sheet {
+  #mvDetailSheetModal.open { display: flex !important; }
+  .mv-ds-box {
     width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
     background: #0c1119;
     border-top-left-radius: 22px; border-top-right-radius: 22px;
-    border-top: 1px solid rgba(0, 230, 118, 0.35);
+    border-top: 1px solid rgba(0, 230, 118, 0.4);
     padding: 16px 16px 34px; color: #f1f5f9;
   }
-  .mv-md-top {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 12px;
-  }
-  .mv-md-close {
+  .mv-ds-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .mv-ds-close {
     width: 34px; height: 34px; border-radius: 50%;
     background: #182232; color: #fff; font-size: 18px;
-    border: 1px solid rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.14);
     display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
-  .mv-md-scorebox {
+  .mv-ds-score {
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
     background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
     border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 12px;
   }
-  .mv-md-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-  .mv-md-tab {
+  .mv-ds-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .mv-ds-tab {
     flex: 1; padding: 8px 6px; border-radius: 10px;
     font-size: 12px; font-weight: 700;
     background: #151e2c; color: #94a3b8;
     border: 1px solid rgba(255,255,255,0.08); cursor: pointer;
   }
-  .mv-md-tab.active { background: #00e676; color: #041008; border-color: #00e676; font-weight: 800; }
-  .mv-md-card {
+  .mv-ds-tab.active { background: #00e676; color: #041008; border-color: #00e676; font-weight: 800; }
+  .mv-ds-item {
     padding: 10px 12px; border-radius: 12px;
     background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
     margin-bottom: 8px; font-size: 12.5px;
   }
-  .mv-md-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .mv-md-col {
+  .mv-ds-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mv-ds-col {
     background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
     border-radius: 14px; padding: 10px;
   }
-  .mv-md-player { font-size: 12px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
-  .mv-md-player:last-child { border-bottom: none; }
+  .mv-ds-pl { font-size: 12px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .mv-ds-pl:last-child { border-bottom: none; }
 </style>
 
-<div id="mvMatchDetailModal" onclick="if(event.target.id==='mvMatchDetailModal')window.mvCloseMatchDetail()">
-  <div class="mv-md-sheet">
-    <div class="mv-md-top">
-      <div id="mvMdLeague" style="font-weight:800;font-size:13.5px;color:#00e676;">MATCH CENTER</div>
-      <button type="button" class="mv-md-close" onclick="window.mvCloseMatchDetail()">&times;</button>
+<div id="mvDetailSheetModal" onclick="if(event.target.id==='mvDetailSheetModal')window.mvHideDetailSheet()">
+  <div class="mv-ds-box">
+    <div class="mv-ds-head">
+      <div id="mvDsLeague" style="font-weight:800;font-size:13.5px;color:#00e676;">MATCH CENTER</div>
+      <button type="button" class="mv-ds-close" onclick="window.mvHideDetailSheet()">&times;</button>
     </div>
-    <div class="mv-md-scorebox" id="mvMdScorebox"></div>
-    <div class="mv-md-tabs">
-      <button type="button" class="mv-md-tab active" id="mv-mdtab-stats" onclick="window.mvSwitchMdTab('stats')">Stats</button>
-      <button type="button" class="mv-md-tab" id="mv-mdtab-lineups" onclick="window.mvSwitchMdTab('lineups')">Lineups</button>
-      <button type="button" class="mv-md-tab" id="mv-mdtab-events" onclick="window.mvSwitchMdTab('events')">Events</button>
-      <button type="button" class="mv-md-tab" id="mv-mdtab-live" onclick="window.mvSwitchMdTab('live')">Watch Live</button>
+    <div class="mv-ds-score" id="mvDsScore"></div>
+    <div class="mv-ds-tabs">
+      <button type="button" class="mv-ds-tab active" id="mv-dstab-stats" onclick="window.mvShowDsTab('stats')">Stats</button>
+      <button type="button" class="mv-ds-tab" id="mv-dstab-lineups" onclick="window.mvShowDsTab('lineups')">Lineups</button>
+      <button type="button" class="mv-ds-tab" id="mv-dstab-events" onclick="window.mvShowDsTab('events')">Events</button>
+      <button type="button" class="mv-ds-tab" id="mv-dstab-live" onclick="window.mvShowDsTab('live')">Watch Live</button>
     </div>
-    <div id="mv-mdpanel-stats"></div>
-    <div id="mv-mdpanel-lineups" style="display:none;"></div>
-    <div id="mv-mdpanel-events" style="display:none;"></div>
-    <div id="mv-mdpanel-live" style="display:none;"></div>
+    <div id="mv-dspanel-stats"></div>
+    <div id="mv-dspanel-lineups" style="display:none;"></div>
+    <div id="mv-dspanel-events" style="display:none;"></div>
+    <div id="mv-dspanel-live" style="display:none;"></div>
   </div>
 </div>
 
 <script>
 (function(){
-  function removeThreeLineMenu(){
+  function applyCleanLayout(){
+    // 1. Panga kadi za betting (.brand-tile) kwenye grid safi
+    const tiles = Array.from(document.querySelectorAll("a.brand-tile"));
+    if(tiles.length){
+      const betGrid = tiles[0].parentElement;
+      if(betGrid && !betGrid.classList.contains("mv-bet-clean-grid")){
+        betGrid.classList.add("mv-bet-clean-grid");
+      }
+    }
+
+    // 2. Ondoa vistari vitatu pembeni na weka MICKSTER VAULT kubwa kushoto juu
     document.querySelectorAll("button, a, div, span").forEach(el => {
-      if(el.closest("#mvMatchDetailModal")) return;
-      const txt = (el.textContent || "").trim();
-      const aria = ((el.getAttribute("aria-label") || "") + " " + (el.className || "")).toLowerCase();
-      if(txt === "☰" || txt === "≡" || /hamburger|menu-icon|nav-menu|sidebar|drawer/.test(aria)){
-        if(el.tagName === "BODY" || el.tagName === "HTML") return;
+      if(el.closest("#mvDetailSheetModal")) return;
+      const t = (el.textContent || "").trim();
+      if(t === "☰" || t === "≡"){
         el.style.setProperty("display", "none", "important");
       }
     });
-  }
 
-  function placeBigVaultTitleLeft(){
-    const header = document.querySelector("header, .top-bar, .topbar, .app-header, .nav-top");
-    if(!header) return;
-    let hero = document.getElementById("mvHeroTitleLeft");
-    if(!hero){
-      hero = document.createElement("div");
-      hero.id = "mvHeroTitleLeft";
-      hero.className = "mv-brand-hero-left";
-      hero.innerHTML = 'MICKSTER <span class="mv-accent">VAULT</span>';
+    const topBar = document.querySelector("header, .top-bar, .topbar, .app-header, .nav-top");
+    if(topBar && !document.getElementById("mvBigLeftTitle")){
+      const titleEl = document.createElement("div");
+      titleEl.id = "mvBigLeftTitle";
+      titleEl.className = "mv-top-brand-lg";
+      titleEl.innerHTML = 'MICKSTER <span>VAULT</span>';
+      const firstChild = topBar.firstElementChild;
+      if(firstChild){
+        firstChild.innerHTML = "";
+        firstChild.appendChild(titleEl);
+      } else {
+        topBar.prepend(titleEl);
+      }
     }
-    const firstSlot = header.firstElementChild;
-    if(firstSlot && firstSlot !== hero){
-      firstSlot.innerHTML = "";
-      firstSlot.style.display = "inline-flex";
-      firstSlot.style.alignItems = "center";
-      firstSlot.appendChild(hero);
-    } else if(!header.contains(hero)){
-      header.prepend(hero);
-    }
-  }
 
-  function arrangeBettingSections(){
-    const links = Array.from(document.querySelectorAll("a[href]"));
-    const betLinks = links.filter(a => {
-      const h = ((a.getAttribute("href") || "") + " " + (a.innerText || "")).toLowerCase();
-      return /betpawa|1win|sportybet|fansport|paripesa|betway|mozzart/.test(h);
+    // 3. Hakikisha kila .box-card ya mechi ina kitufe cha More >
+    document.querySelectorAll(".box-card").forEach(card => {
+      if(card.querySelector(".mv-more-action")) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mv-more-action";
+      btn.textContent = "More >";
+      btn.addEventListener("click", function(ev){
+        ev.preventDefault();
+        ev.stopPropagation();
+        window.mvOpenDetailSheet(card);
+      });
+      const pin = card.querySelector(".pin-btn, .mv-bell");
+      if(pin && pin.parentNode) pin.parentNode.appendChild(btn);
+      else card.appendChild(btn);
     });
-    if(!betLinks.length) return;
-    const parent = betLinks[0].parentElement;
-    if(parent && !parent.classList.contains("mv-bet-grid")){
-      parent.classList.add("mv-bet-grid");
-    }
   }
 
-  function extractMatchFromCard(card){
-    const rawLines = (card && card.innerText || "").split("
-").map(s => s.trim()).filter(Boolean);
-    const league = rawLines[0] || "Football";
-    const status = rawLines.find(l => /LIVE|HT|FT|\d+'/i.test(l) && l.length <= 16) || "LIVE";
+  window.mvOpenDetailSheet = function(card){
+    const lines = (card && card.innerText || "").split("\n").map(x => x.trim()).filter(Boolean);
+    const league = lines[0] || "Football";
+    const status = lines.find(l => /^(LIVE|HT|FT|\d+')/i.test(l) && l.length <= 16) || "LIVE";
     const teams = [];
-    rawLines.forEach(l => {
-      if(l === league || l === status || /^pin$/i.test(l) || /^🔔/i.test(l) || /^more/i.test(l)) return;
+    lines.forEach(l => {
+      if(l === league || l === status || /^pin$/i.test(l) || /^🔔/i.test(l) || /^more\s*>/i.test(l)) return;
       const m = l.match(/^(.+?)\s+(\d+|-)$/);
       if(m && m[1].trim().length >= 2) teams.push({ name: m[1].trim(), score: m[2].trim() });
     });
-    const home = teams[0] || { name: rawLines[1] || "Home Team", score: "0" };
-    const away = teams[1] || { name: rawLines[2] || "Away Team", score: "0" };
+    const home = teams[0] || { name: lines[1] || "Home Team", score: "0" };
+    const away = teams[1] || { name: lines[2] || "Away Team", score: "0" };
 
     const pools = [window.scoresData, window.matchesData, window.allMatches, window.liveMatches];
     let matched = null;
@@ -3621,42 +3643,25 @@
       if(matched) break;
     }
 
-    const streamUrl = matched ? String(matched.streamUrl || matched.liveUrl || matched.videoUrl || matched.tvUrl || "").trim() : "";
-    return {
-      league,
-      status,
-      homeName: home.name,
-      awayName: away.name,
-      homeScore: home.score,
-      awayScore: away.score,
-      streamUrl: /^https?:\/\//i.test(streamUrl) ? streamUrl : "",
-      stats: (matched && matched.stats) || null,
-      lineups: (matched && matched.lineups) || null,
-      events: (matched && Array.isArray(matched.events)) ? matched.events : null
-    };
-  }
-
-  window.mvOpenMatchDetail = function(card){
-    const d = extractMatchFromCard(card);
-    document.getElementById("mvMdLeague").textContent = d.league;
-    document.getElementById("mvMdScorebox").innerHTML = `
-      <div style="font-size:13px;font-weight:800;">${d.homeName}</div>
+    document.getElementById("mvDsLeague").textContent = league;
+    document.getElementById("mvDsScore").innerHTML = `
+      <div style="font-size:13px;font-weight:800;">${home.name}</div>
       <div>
-        <div style="font-size:22px;font-weight:900;color:#00e676;">${d.homeScore} - ${d.awayScore}</div>
-        <div style="font-size:11px;color:#94a3b8;font-weight:700;">${d.status}</div>
+        <div style="font-size:22px;font-weight:900;color:#00e676;">${home.score} - ${away.score}</div>
+        <div style="font-size:11px;color:#94a3b8;font-weight:700;">${status}</div>
       </div>
-      <div style="font-size:13px;font-weight:800;">${d.awayName}</div>
+      <div style="font-size:13px;font-weight:800;">${away.name}</div>
     `;
 
-    const st = d.stats || {};
-    const statRows = [
+    const st = (matched && matched.stats) || {};
+    const statsList = [
       ["Possession (%)", Number(st.possessionHome ?? 52), Number(st.possessionAway ?? 48)],
       ["Total Shots", Number(st.shotsHome ?? 9), Number(st.shotsAway ?? 7)],
       ["Shots on Target", Number(st.onTargetHome ?? 4), Number(st.onTargetAway ?? 3)],
       ["Corners", Number(st.cornersHome ?? 5), Number(st.cornersAway ?? 4)],
       ["Fouls", Number(st.foulsHome ?? 8), Number(st.foulsAway ?? 10)]
     ];
-    document.getElementById("mv-mdpanel-stats").innerHTML = statRows.map(([lbl, hv, av]) => {
+    document.getElementById("mv-dspanel-stats").innerHTML = statsList.map(([lbl, hv, av]) => {
       const tot = Math.max(1, hv + av);
       const hp = Math.round((hv / tot) * 100);
       return `<div style="margin-bottom:10px;">
@@ -3668,37 +3673,39 @@
       </div>`;
     }).join("");
 
-    const hXi = (d.lineups && d.lineups.home) || ["1. GK", "2. RB", "4. CB", "6. CM", "9. ST"];
-    const aXi = (d.lineups && d.lineups.away) || ["1. GK", "3. LB", "5. CB", "8. CM", "10. FW"];
-    document.getElementById("mv-mdpanel-lineups").innerHTML = `
-      <div class="mv-md-grid2">
-        <div class="mv-md-col"><div style="font-size:12px;font-weight:800;color:#00e676;margin-bottom:6px;">${d.homeName}</div>${hXi.map(p => `<div class="mv-md-player">${p}</div>`).join("")}</div>
-        <div class="mv-md-col"><div style="font-size:12px;font-weight:800;color:#4A63F0;margin-bottom:6px;">${d.awayName}</div>${aXi.map(p => `<div class="mv-md-player">${p}</div>`).join("")}</div>
+    const hLine = (matched && matched.lineups && matched.lineups.home) || ["1. GK", "2. RB", "4. CB", "6. CM", "9. ST"];
+    const aLine = (matched && matched.lineups && matched.lineups.away) || ["1. GK", "3. LB", "5. CB", "8. CM", "10. FW"];
+    document.getElementById("mv-dspanel-lineups").innerHTML = `
+      <div class="mv-ds-2col">
+        <div class="mv-ds-col"><div style="font-size:12px;font-weight:800;color:#00e676;margin-bottom:6px;">${home.name}</div>${hLine.map(p => `<div class="mv-ds-pl">${p}</div>`).join("")}</div>
+        <div class="mv-ds-col"><div style="font-size:12px;font-weight:800;color:#4A63F0;margin-bottom:6px;">${away.name}</div>${aLine.map(p => `<div class="mv-ds-pl">${p}</div>`).join("")}</div>
       </div>
     `;
 
-    const evs = d.events || [
+    const evs = (matched && Array.isArray(matched.events) && matched.events.length) ? matched.events : [
       { minute: "0'", label: "Kick Off", detail: "Mechi imeanza" },
-      { minute: "45'", label: "Half Time", detail: `Mapumziko (${d.homeScore} - ${d.awayScore})` },
+      { minute: "45'", label: "Half Time", detail: `Mapumziko (${home.score} - ${away.score})` },
       { minute: "90'", label: "Full Time", detail: "Matokeo ya mwisho" }
     ];
-    document.getElementById("mv-mdpanel-events").innerHTML = evs.map(ev => `
-      <div class="mv-md-card"><strong style="color:#00e676;">${ev.minute || ""}</strong> <strong style="margin-left:6px;">${ev.type || ev.label || "Event"}</strong><div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">${ev.player || ev.detail || ""}</div></div>
+    document.getElementById("mv-dspanel-events").innerHTML = evs.map(e => `
+      <div class="mv-ds-item"><strong style="color:#00e676;">${e.minute || ""}</strong> <strong style="margin-left:6px;">${e.type || e.label || "Event"}</strong><div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">${e.player || e.detail || ""}</div></div>
     `).join("");
 
-    const liveTab = document.getElementById("mv-mdtab-live");
-    const livePanel = document.getElementById("mv-mdpanel-live");
-    if(d.streamUrl){
+    const rawStream = matched ? String(matched.streamUrl || matched.liveUrl || matched.videoUrl || matched.tvUrl || "").trim() : "";
+    const hasStream = /^https?:\/\//i.test(rawStream);
+    const liveTab = document.getElementById("mv-dstab-live");
+    const livePanel = document.getElementById("mv-dspanel-live");
+    if(hasStream){
       liveTab.style.display = "";
-      if(/\.m3u8(\?|$)/i.test(d.streamUrl)){
-        livePanel.innerHTML = `<div class="mv-md-card" style="text-align:center;"><video id="mvMdVideo" controls autoplay playsinline style="width:100%;max-height:240px;border-radius:10px;background:#000;"></video></div>`;
-        const v = document.getElementById("mvMdVideo");
+      if(/\.m3u8(\?|$)/i.test(rawStream)){
+        livePanel.innerHTML = `<div class="mv-ds-item" style="text-align:center;"><video id="mvDsVid" controls autoplay playsinline style="width:100%;max-height:240px;border-radius:10px;background:#000;"></video></div>`;
+        const v = document.getElementById("mvDsVid");
         if(v){
-          if(window.Hls && window.Hls.isSupported()){ const h = new window.Hls(); h.loadSource(d.streamUrl); h.attachMedia(v); }
-          else { v.src = d.streamUrl; }
+          if(window.Hls && window.Hls.isSupported()){ const h = new window.Hls(); h.loadSource(rawStream); h.attachMedia(v); }
+          else { v.src = rawStream; }
         }
       } else {
-        livePanel.innerHTML = `<div class="mv-md-card" style="padding:0;overflow:hidden;"><iframe src="${d.streamUrl}" allowfullscreen style="width:100%;height:240px;border:none;"></iframe></div>`;
+        livePanel.innerHTML = `<div class="mv-ds-item" style="padding:0;overflow:hidden;"><iframe src="${rawStream}" allowfullscreen style="width:100%;height:240px;border:none;"></iframe></div>`;
       }
     } else {
       liveTab.style.display = "none";
@@ -3706,52 +3713,38 @@
       livePanel.innerHTML = "";
     }
 
-    window.mvSwitchMdTab("stats");
-    document.getElementById("mvMatchDetailModal").classList.add("show");
+    window.mvShowDsTab("stats");
+    document.getElementById("mvDetailSheetModal").classList.add("open");
   };
 
-  window.mvCloseMatchDetail = function(){
-    document.getElementById("mvMatchDetailModal").classList.remove("show");
+  window.mvHideDetailSheet = function(){
+    document.getElementById("mvDetailSheetModal").classList.remove("open");
   };
 
-  window.mvSwitchMdTab = function(tab){
+  window.mvShowDsTab = function(tab){
     ["stats", "lineups", "events", "live"].forEach(t => {
-      const b = document.getElementById("mv-mdtab-" + t);
-      const p = document.getElementById("mv-mdpanel-" + t);
+      const b = document.getElementById("mv-dstab-" + t);
+      const p = document.getElementById("mv-dspanel-" + t);
       if(b) b.classList.toggle("active", t === tab);
       if(p) p.style.display = (t === tab) ? "block" : "none";
     });
   };
 
-  // Fungua modal ukigusa kitufe cha More > (au More)
-  document.addEventListener("click", function(e){
-    const moreEl = e.target.closest(".mv-more-btn, button, a, span");
-    if(moreEl && !moreEl.closest("#mvMatchDetailModal")){
-      const t = (moreEl.innerText || "").trim().toLowerCase();
-      if(moreEl.classList.contains("mv-more-btn") || t === "more" || t === "more >" || t === "more ›"){
-        const card = moreEl.closest(".box-card, .mv-pro-card, .mv-ls-item, div, li, article");
-        if(card){
-          e.preventDefault();
-          e.stopPropagation();
-          window.mvOpenMatchDetail(card);
-        }
-      }
+  // Omba ruhusa ya notification
+  try {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(function(){});
     }
-  }, true);
+  } catch (_) {}
 
   document.addEventListener("DOMContentLoaded", function(){
-    removeThreeLineMenu();
-    placeBigVaultTitleLeft();
-    arrangeBettingSections();
-    new MutationObserver(function(){
-      removeThreeLineMenu();
-      placeBigVaultTitleLeft();
-      arrangeBettingSections();
-    }).observe(document.body, { childList: true, subtree: true });
+    applyCleanLayout();
+    new MutationObserver(applyCleanLayout).observe(document.body, { childList: true, subtree: true });
   });
+  setInterval(applyCleanLayout, 1500);
 })();
 </script>
-<!-- ==== /MICKSTER VAULT FINAL POLISH ==== -->
+<!-- ==== /MICKSTER VAULT CLEAN FINAL ==== -->
 
 </body>
 </html>
