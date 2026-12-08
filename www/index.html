@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BOXFY</title>
+    <title>MICKSTER VAULT</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
@@ -375,7 +375,7 @@
             <div class="drawer-head">
                 <div style="display:flex; align-items:center; gap:9px;">
                     <div class="boxfy-icon" style="width:32px; height:32px; font-size:12px;">B</div>
-                    <div class="brand" style="font-size:16px;">BOXFY</div>
+                    <div class="brand" style="font-size:16px;">MICKSTER VAULT</div>
                 </div>
                 <button class="drawer-close" onclick="toggleDrawer(false)" aria-label="Funga Menu">
                     <i class="fa-solid fa-xmark"></i>
@@ -393,16 +393,16 @@
                     <i class="fa-solid fa-newspaper"></i><span>Soccer News</span>
                 </div>
                 <div class="drawer-link" data-tab="community" onclick="selectMenuTab('community')">
-                    <i class="fa-solid fa-users"></i><span>Community</span>
+                    <i class="fa-solid fa-users"></i><span>Notifications</span>
                 </div>
             </div>
         </div>
 
-        <div class="drawer-footer">BOXFY • Live Portal</div>
+        <div class="drawer-footer">MICKSTER VAULT • Live Portal</div>
     </aside>
 <div id="video-modal" class="hidden">
         <div class="player-bar">
-            <h3 id="playing-now" style="color:var(--green); font-size:13px; text-transform:uppercase;">BOXFY LIVE</h3>
+            <h3 id="playing-now" style="color:var(--green); font-size:13px; text-transform:uppercase;">MICKSTER VAULT LIVE</h3>
             <i class="fa-solid fa-xmark" onclick="closePlayer()" style="font-size:22px;  color:white;"></i>
         </div>
         <div style="flex:1; width:100%; display:flex; align-items:center; justify-content:center; background:#000; position:relative;">
@@ -418,7 +418,7 @@
             <button class="menu-trigger" onclick="toggleDrawer(true)" aria-label="Fungua Menu">
                 <i class="fa-solid fa-bars-staggered"></i>
             </button>
-            <div class="brand">BOXFY</div>
+            <div class="brand">MICKSTER VAULT</div>
         </div>
         <div class="top-icons">
             <a href="https://whatsapp.com/channel/0029Vb6MUtB6hENv28MTkw35" target="_blank" rel="noopener noreferrer" class="wa-link" title="WhatsApp Channel">
@@ -430,7 +430,7 @@
             <a href="https://www.tiktok.com/@mickster_5?_r=1&_t=ZS-9C1gJTH23SX" target="_blank" rel="noopener noreferrer" class="tt-link" title="TikTok">
                 <i class="fa-brands fa-tiktok"></i>
             </a>
-            <a href="https://mickster19.github.io/Mickster-vault-/" target="_blank" rel="noopener noreferrer" class="game-link" title="Vault">
+            <a href=\"vault.html\" target="_blank" rel="noopener noreferrer" class="game-link" title="Vault">
                 <i class="fa-solid fa-gamepad"></i>
             </a>
         </div>
@@ -442,7 +442,7 @@
                 <div class="news-slide active" style="background-image:url('https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=80');">
                     <div class="news-slide-overlay">
                         <span class="news-slide-tag">News Slide</span>
-                        <div class="news-slide-title">Habari za Soka za Leo • BOXFY</div>
+                        <div class="news-slide-title">Habari za Soka za Leo • MICKSTER VAULT</div>
                     </div>
                 </div>
             </div>
@@ -511,8 +511,8 @@
                         <div class="slip-brand">
                             <div class="boxfy-icon" style="width:30px; height:30px; font-size:12px;">B</div>
                             <div>
-                                <div class="slip-brand-title">BOXFY</div>
-                                <div class="slip-brand-sub">Mkeka wa Leo • 1X2 / BTTS / OV-UN</div>
+                                <div class="slip-brand-title">MICKSTER VAULT</div>
+                                <div class="slip-brand-sub">PRIME GOAT TIPS • Mkeka wa Leo • 1X2 / BTTS / OV-UN</div>
                             </div>
                         </div>
                         <span id="slip-badge" class="slip-odd-box">0.00</span>
@@ -556,7 +556,7 @@
         <section id="sec-community" class="hidden">
             <div class="section-title">
                 <span>TAARIFA ZA COMMUNITY</span>
-                <span style="font-size:11px; color:var(--green);">BOXFY</span>
+                <span style="font-size:11px; color:var(--green);">MICKSTER VAULT</span>
             </div>
             <div class="list-stack" id="community-list"></div>
         </section>
@@ -567,7 +567,7 @@
         <div class="nav-item" id="nav-scores" onclick="switchTab('scores')"><i class="fa-solid fa-futbol"></i>Scores</div>
         <div class="nav-item" id="nav-betting" onclick="switchTab('betting')"><i class="fa-solid fa-ticket"></i>Slip</div>
         <div class="nav-item" id="nav-news" onclick="switchTab('news')"><i class="fa-solid fa-newspaper"></i>News</div>
-        <div class="nav-item" id="nav-community" onclick="switchTab('community')"><i class="fa-solid fa-users"></i>Community</div>
+        <div class="nav-item" id="nav-community" onclick="switchTab('community')"><i class="fa-solid fa-users"></i>Notifications</div>
     </nav>
 
     <script type="module">
@@ -667,7 +667,7 @@
 
         // Device top notification bar (like WhatsApp) with image
         function triggerSystemNotif(title, body, imageUrl = DEFAULT_NEWS_IMG) {
-            const cleanTitle = String(title || 'BOXFY');
+            const cleanTitle = String(title || 'MICKSTER VAULT');
             const cleanBody = String(body || '');
             const cleanImg = imageUrl || DEFAULT_NEWS_IMG;
 
@@ -701,13 +701,13 @@
             }
         }
 
-        function showAlert(msg, title = 'BOXFY', imageUrl = DEFAULT_NEWS_IMG) {
+        function showAlert(msg, title = 'MICKSTER VAULT', imageUrl = DEFAULT_NEWS_IMG) {
             triggerSystemNotif(title, msg, imageUrl);
         }
 
         window.triggerWinNotification = function triggerWinNotification(customOdds = null) {
             const oddsText = customOdds || (currentSlipLegs.length ? getTotalOdds().toFixed(2) : '0.00');
-            const title = 'BOXFY • MKEKA UMEWIN';
+            const title = 'MICKSTER VAULT • MKEKA UMEWIN';
             const body = `Hongera, mkeka wako wa leo wa odds ${oddsText} umeshinda.`;
             triggerSystemNotif(title, body, DEFAULT_NEWS_IMG);
         };
@@ -731,7 +731,7 @@
                 if (isPinned) {
                     if (!prev) {
                         if (m.status === 'LIVE') {
-                            const t = `BOXFY • LIVE: ${m.home} vs ${m.away}`;
+                            const t = `MICKSTER VAULT • LIVE: ${m.home} vs ${m.away}`;
                             const b = `Mechi ipo LIVE (${m.time}) • ${m.hs}-${m.as}`;
                             triggerSystemNotif(t, b, DEFAULT_NEWS_IMG);
                         }
@@ -743,27 +743,27 @@
                         if (!Number.isNaN(prevHs) && !Number.isNaN(prevAs) && !Number.isNaN(curHs) && !Number.isNaN(curAs)) {
                             if (curHs > prevHs || curAs > prevAs) {
                                 const scorer = curHs > prevHs ? m.home : m.away;
-                                const t = `BOXFY • GOAL: ${scorer}`;
+                                const t = `MICKSTER VAULT • GOAL: ${scorer}`;
                                 const b = `${m.home} ${m.hs} - ${m.as} ${m.away} (${m.time})`;
                                 triggerSystemNotif(t, b, DEFAULT_NEWS_IMG);
                             }
                         }
 
                         if (prev.status !== 'LIVE' && m.status === 'LIVE') {
-                            const t = `BOXFY • MECHI IPO LIVE`;
+                            const t = `MICKSTER VAULT • MECHI IPO LIVE`;
                             const b = `${m.home} vs ${m.away} imeanza (${m.time})`;
                             triggerSystemNotif(t, b, DEFAULT_NEWS_IMG);
                         }
 
                         const prevUpper = String(prev.time || '').toUpperCase();
                         if ((curTimeUpper.includes('HT') || curTimeUpper.includes('1H')) && !(prevUpper.includes('HT') || prevUpper.includes('1H'))) {
-                            const t = `BOXFY • FIRST HALF`;
+                            const t = `MICKSTER VAULT • FIRST HALF`;
                             const b = `${m.home} ${m.hs} - ${m.as} ${m.away} (${m.time})`;
                             triggerSystemNotif(t, b, DEFAULT_NEWS_IMG);
                         }
 
                         if ((m.status === 'FINISHED' || curTimeUpper.includes('FT')) && prev.status !== 'FINISHED') {
-                            const t = `BOXFY • FT FULL TIME`;
+                            const t = `MICKSTER VAULT • FT FULL TIME`;
                             const b = `${m.home} ${m.hs} - ${m.as} ${m.away}`;
                             triggerSystemNotif(t, b, DEFAULT_NEWS_IMG);
                         }
@@ -889,7 +889,7 @@
             const iframe = document.getElementById('boxfy-iframe');
             const modal = document.getElementById('video-modal');
 
-            document.getElementById('playing-now').innerText = name || 'BOXFY LIVE';
+            document.getElementById('playing-now').innerText = name || 'MICKSTER VAULT LIVE';
             modal.classList.remove('hidden');
             videoContainer.classList.add('hidden');
             iframe.classList.add('hidden');
@@ -1085,7 +1085,7 @@
             populateScoreLeagues();
             renderScores();
             if (notifyUser) {
-                triggerSystemNotif("BOXFY • LIVESCORE", scoresData.length ? `Mechi za leo: ${scoresData.length}` : "Hakuna mechi za leo kwenye API.", DEFAULT_NEWS_IMG);
+                triggerSystemNotif("MICKSTER VAULT • LIVESCORE", scoresData.length ? `Mechi za leo: ${scoresData.length}` : "Hakuna mechi za leo kwenye API.", DEFAULT_NEWS_IMG);
             }
         };
 
@@ -1104,16 +1104,16 @@
         window.togglePinMatch = function togglePinMatch(matchId) {
             if (pinnedMatchIds.includes(matchId)) {
                 pinnedMatchIds = pinnedMatchIds.filter(id => id !== matchId);
-                triggerSystemNotif("BOXFY", "Mechi imeondolewa kwenye pin.", DEFAULT_NEWS_IMG);
+                triggerSystemNotif("MICKSTER VAULT", "Mechi imeondolewa kwenye pin.", DEFAULT_NEWS_IMG);
             } else {
                 pinnedMatchIds.push(matchId);
                 const m = scoresData.find(x => x.id === matchId);
                 if (m) {
                     const statusLabel = m.status === 'LIVE' ? `LIVE (${m.time})` : (m.status === 'FINISHED' ? 'FT' : m.time);
                     const msg = `${m.home} vs ${m.away} • ${statusLabel} (${m.hs}-${m.as})`;
-                    triggerSystemNotif("BOXFY • PINNED MATCH", msg, DEFAULT_NEWS_IMG);
+                    triggerSystemNotif("MICKSTER VAULT • PINNED MATCH", msg, DEFAULT_NEWS_IMG);
                 } else {
-                    triggerSystemNotif("BOXFY", "Mechi imewekwa kwenye pin.", DEFAULT_NEWS_IMG);
+                    triggerSystemNotif("MICKSTER VAULT", "Mechi imewekwa kwenye pin.", DEFAULT_NEWS_IMG);
                 }
             }
             localStorage.setItem('boxfy_pinned_matches', JSON.stringify(pinnedMatchIds));
@@ -1294,7 +1294,7 @@
                         const slipKey = `${getLocalDateKey()}_${totalOdds}_${legs.length}`;
                         if (lastNotifiedSlipKey !== slipKey) {
                             lastNotifiedSlipKey = slipKey;
-                            const slipTitle = `BOXFY • MKEKA WA LEO (ODDS ${totalOdds})`;
+                            const slipTitle = `MICKSTER VAULT • MKEKA WA LEO (ODDS ${totalOdds})`;
                             const slipBody = legs.map(l => `${l.match} [${l.pick} @ ${Number(l.odd).toFixed(2)}]`).join(' • ');
                             triggerSystemNotif(slipTitle, slipBody, DEFAULT_NEWS_IMG);
                         }
@@ -1346,7 +1346,7 @@
                 link.href = canvas.toDataURL('image/png');
                 link.click();
                 const total = getTotalOdds().toFixed(2);
-                triggerSystemNotif(`BOXFY • MKEKA (ODDS ${total})`, "Picha ya mkeka wa leo imehifadhiwa.", DEFAULT_NEWS_IMG);
+                triggerSystemNotif(`MICKSTER VAULT • MKEKA (ODDS ${total})`, "Picha ya mkeka wa leo imehifadhiwa.", DEFAULT_NEWS_IMG);
             } catch (_) {}
         };
 
@@ -1533,7 +1533,7 @@
                             <div class="fb-author">
                                 <div class="boxfy-icon">B</div>
                                 <div>
-                                    <div class="fb-name">BOXFY <i class="fa-solid fa-circle-check" style="color:var(--green); font-size:12px;"></i></div>
+                                    <div class="fb-name">MICKSTER VAULT <i class="fa-solid fa-circle-check" style="color:var(--green); font-size:12px;"></i></div>
                                     <div class="fb-sub">${escapeHtml(n.time)}</div>
                                 </div>
                             </div>
@@ -1598,55 +1598,54 @@
         };
 
         async function loadCommunity() {
+            const container = document.getElementById('community-list') || document.getElementById('communityList');
+            let items = [];
             try {
-                const snap = await get(ref(db, 'community_posts'));
-                if (snap.exists()) {
-                    const raw = snap.val() || {};
-                    communityData = Object.values(raw).map(p => ({
-                        title: p.title || 'Taarifa ya Community',
-                        time: p.tag || 'Community',
-                        desc: p.body || p.message || '',
-                        img: p.image_url || ''
-                    }));
-                }
-            } catch (_) {}
-
-            if (!communityData.length) {
-                communityData = [
-                    {
-                        title: 'Karibu Kwenye Community ya BOXFY',
-                        time: 'Community Update',
-                        desc: 'Hapa tunashirikiana matangazo ya mechi kubwa, matokeo ya livescore, mkeka wa leo, na miongozo ya jamii yetu.',
-                        img: ''
-                    },
-                    {
-                        title: 'Muda wa Matangazo & Ratiba ya Wiki',
-                        time: 'Announcement',
-                        desc: 'Fuatilia matokeo ya livescore, mkeka wa leo, na habari za soka kwa Kiswahili ndani ya app.',
-                        img: ''
+                const [updSnap, adminNotifSnap, notifGlobalSnap] = await Promise.all([
+                    get(ref(db, 'app_update')),
+                    get(ref(db, 'mv_admin_notifications')),
+                    get(ref(db, 'mv_notifications/all'))
+                ]);
+                if (updSnap.exists()) {
+                    const u = updSnap.val() || {};
+                    if (u.active !== false && (u.title || u.message)) {
+                        items.push({
+                            title: u.title || 'Taarifa Mpya',
+                            time: 'MICKSTER VAULT',
+                            desc: u.message || '',
+                            ts: Number(u.createdAt || Date.now())
+                        });
                     }
-                ];
+                }
+                [adminNotifSnap, notifGlobalSnap].forEach(s => {
+                    if (s && s.exists()) {
+                        const val = s.val() || {};
+                        Object.keys(val).forEach(k => {
+                            const n = val[k] || {};
+                            if (n.title || n.body || n.message) {
+                                items.push({
+                                    title: n.title || 'Notification',
+                                    time: n.tag || 'Admin • MICKSTER VAULT',
+                                    desc: n.body || n.message || '',
+                                    ts: Number(n.createdAt || n.ts || 0)
+                                });
+                            }
+                        });
+                    }
+                });
+            } catch (_) {}
+            items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            communityData = items;
+            if (typeof renderCommunity === 'function') {
+                renderCommunity();
+            } else if (container) {
+                container.innerHTML = items.length
+                    ? items.map(n => `<div class="card" style="padding:14px;margin-bottom:10px;border:1px solid rgba(255,255,255,0.08);border-radius:14px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><i class="ri-notification-3-fill" style="color:var(--green);"></i><strong style="font-size:14px;">${n.title}</strong></div><p style="font-size:13px;opacity:0.88;line-height:1.5;">${n.desc}</p></div>`).join('')
+                    : `<div style="text-align:center;padding:30px;opacity:0.65;">Hakuna notifications mpya kutoka kwa admin kwa sasa.</div>`;
             }
-
-            document.getElementById('community-list').innerHTML = communityData.map(item => `
-                <article class="fb-post">
-                    <div class="fb-head">
-                        <div class="fb-author">
-                            <div class="boxfy-icon">B</div>
-                            <div>
-                                <div class="fb-name">BOXFY COMMUNITY</div>
-                                <div class="fb-sub">${escapeHtml(item.time)}</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="fb-body">
-                        <div class="fb-title">${escapeHtml(item.title)}</div>
-                        <p class="fb-desc">${escapeHtml(item.desc)}</p>
-                    </div>
-                    ${item.img ? `<img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" loading="lazy" class="fb-img">` : ''}
-                </article>
-            `).join('');
         }
+
+        
 
         function applyTabVisuals(t) {
             const targetSec = document.getElementById('sec-' + t);
