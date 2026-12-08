@@ -3160,5 +3160,348 @@
 </script>
 <!-- ==== /MICKSTER VAULT: LIVESCORE PRO ==== -->
 
+<!-- ==== MV SCORES LIVE PATCH ==== -->
+<style>
+  .mv-team-crest {
+    width: 20px; height: 20px; border-radius: 50%; object-fit: contain;
+    background: #101722; border: 1px solid rgba(255,255,255,0.14);
+    display: inline-block; vertical-align: middle; margin-right: 7px; flex-shrink: 0;
+  }
+  .mv-bell-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 700;
+    background: rgba(255,255,255,0.06); color: #cbd5e1;
+    border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
+  }
+  .mv-bell-btn.active {
+    background: rgba(0,230,118,0.18); color: #00e676; border-color: #00e676;
+  }
+  #mvScoreCenter {
+    position: fixed; inset: 0; background: rgba(3,6,11,0.9);
+    backdrop-filter: blur(8px); z-index: 99999; display: none;
+    align-items: flex-end; justify-content: center;
+  }
+  #mvScoreCenter.show { display: flex; }
+  .mv-sc-sheet {
+    width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    background: #0c1118; border-top-left-radius: 22px; border-top-right-radius: 22px;
+    border-top: 1px solid rgba(255,255,255,0.14); padding: 16px 16px 32px; color: #f3f4f6;
+  }
+  .mv-sc-board {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 12px;
+  }
+  .mv-sc-bigcrest {
+    width: 42px; height: 42px; border-radius: 50%; object-fit: contain;
+    background: #141d2b; border: 1px solid rgba(255,255,255,0.14); padding: 3px; margin: 0 auto 6px;
+  }
+  .mv-sc-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+  .mv-sc-tab {
+    flex: 1; padding: 8px 6px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    background: #151d29; color: #94a3b8; border: 1px solid rgba(255,255,255,0.08);
+    white-space: nowrap; cursor: pointer;
+  }
+  .mv-sc-tab.active { background: #00e676; color: #050a07; border-color: #00e676; font-weight: 800; }
+  .mv-sc-box {
+    padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07); margin-bottom: 8px; font-size: 12.5px;
+  }
+  .mv-sc-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mv-sc-col {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 10px;
+  }
+  .mv-sc-pl { font-size: 12px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .mv-sc-pl:last-child { border-bottom: none; }
+</style>
+
+<div id="mvScoreCenter" onclick="if(event.target.id==='mvScoreCenter')closeMvScoreCenter()">
+  <div class="mv-sc-sheet">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div id="mvScLeague" style="font-weight:800;font-size:13.5px;">MATCH CENTER</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" id="mvScBellModal" class="mv-bell-btn">🔔 Alert</button>
+        <button type="button" onclick="closeMvScoreCenter()" style="width:32px;height:32px;border-radius:50%;background:#182130;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;">&times;</button>
+      </div>
+    </div>
+    <div class="mv-sc-board" id="mvScBoard"></div>
+    <div class="mv-sc-tabs">
+      <button type="button" class="mv-sc-tab active" id="mv-stab-stats" onclick="setMvSTab('stats')">Stats</button>
+      <button type="button" class="mv-sc-tab" id="mv-stab-lineups" onclick="setMvSTab('lineups')">Lineups</button>
+      <button type="button" class="mv-sc-tab" id="mv-stab-events" onclick="setMvSTab('events')">Events</button>
+      <button type="button" class="mv-sc-tab" id="mv-stab-live" onclick="setMvSTab('live')">Watch Live</button>
+    </div>
+    <div id="mv-spanel-stats"></div>
+    <div id="mv-spanel-lineups" style="display:none;"></div>
+    <div id="mv-spanel-events" style="display:none;"></div>
+    <div id="mv-spanel-live" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const BELL_KEY = "mv_scores_bell_v3";
+  const SEEN_KEY = "mv_scores_seen_v3";
+  let activeMatchKey = "";
+
+  const TEAM_LOGOS = {
+    "aek athens": "https://upload.wikimedia.org/wikipedia/en/2/26/AEK_Athens_F.C._logo.svg",
+    "galatasaray": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Galatasaray_Sports_Club_Logo.png",
+    "as roma": "https://upload.wikimedia.org/wikipedia/en/f/f7/AS_Roma_logo_%282017%29.svg",
+    "roma": "https://upload.wikimedia.org/wikipedia/en/f/f7/AS_Roma_logo_%282017%29.svg",
+    "sporting": "https://upload.wikimedia.org/wikipedia/en/e/e1/Sporting_Clube_de_Portugal_%28Logo%29.svg",
+    "aston villa": "https://upload.wikimedia.org/wikipedia/en/9/9f/Aston_Villa_logo.svg",
+    "psg": "https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg",
+    "paris sg": "https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg",
+    "barcelona": "https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg",
+    "man city": "https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg",
+    "manchester city": "https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg",
+    "real madrid": "https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg",
+    "arsenal": "https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg",
+    "liverpool": "https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg",
+    "chelsea": "https://upload.wikimedia.org/wikipedia/en/c/cc/Chelsea_FC.svg",
+    "bayern": "https://upload.wikimedia.org/wikipedia/commons/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg",
+    "inter": "https://upload.wikimedia.org/wikipedia/commons/0/05/FC_Internazionale_Milano_2021.svg",
+    "juventus": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Juventus_FC_-_logo_black_%28Italy%29.svg"
+  };
+
+  function getBellSet() {
+    try { return new Set(JSON.parse(localStorage.getItem(BELL_KEY) || "[]")); }
+    catch (_) { return new Set(); }
+  }
+  function saveBellSet(s) {
+    try { localStorage.setItem(BELL_KEY, JSON.stringify([...s])); } catch (_) {}
+  }
+  function getSeenMap() {
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}"); }
+    catch (_) { return {}; }
+  }
+  function saveSeenMap(o) {
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(o)); } catch (_) {}
+  }
+
+  function getCrestSrc(teamName) {
+    const clean = String(teamName || "").trim().toLowerCase();
+    for (const k of Object.keys(TEAM_LOGOS)) {
+      if (clean.includes(k)) return TEAM_LOGOS[k];
+    }
+    const initials = (teamName || "FC").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "FC";
+    const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="32" fill="#172131"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#00e676" font-family="sans-serif" font-size="22" font-weight="800">${initials}</text></svg>`);
+    return "data:image/svg+xml," + svg;
+  }
+
+  async function askNotifPerm() {
+    try {
+      if ("Notification" in window && Notification.permission === "default") {
+        await Notification.requestPermission();
+      }
+    } catch (_) {}
+  }
+
+  function fireAlert(title, body) {
+    try {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body });
+      }
+    } catch (_) {}
+    if (typeof showToast === "function") showToast("info", "🔔", `${title} — ${body}`);
+    else {
+      const t = document.createElement("div");
+      t.textContent = `🔔 ${title}: ${body}`;
+      t.style.cssText = "position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;border:1px solid #00e676;padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:700;z-index:100000;max-width:92%;";
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 3200);
+    }
+  }
+
+  function extractMatchInfo(card) {
+    const text = (card.innerText || "").trim();
+    const lines = text.split("
+").map(s => s.trim()).filter(Boolean);
+    const league = lines[0] || "Football";
+    const status = (lines.find(l => /LIVE|HT|FT|'/i.test(l) && l.length <= 16) || "LIVE");
+
+    // Tafuta mistari yenye jina la timu na score mwishoni
+    const teamRows = [];
+    lines.forEach(line => {
+      if (line === league || line === status || /^pin$/i.test(line) || /^🔔/.test(line)) return;
+      const m = line.match(/^(.+?)\s+(\d+|-)$/);
+      if (m && m[1].length >= 2) {
+        teamRows.push({ name: m[1].trim(), score: m[2].trim() });
+      }
+    });
+
+    const home = teamRows[0] || { name: lines[1] || "Home", score: "0" };
+    const away = teamRows[1] || { name: lines[2] || "Away", score: "0" };
+    const key = `${home.name}__${away.name}`.toLowerCase();
+    return { key, league, status, home, away };
+  }
+
+  window.toggleMatchBellByKey = async function(key, labelTitle, ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    await askNotifPerm();
+    const set = getBellSet();
+    if (set.has(key)) {
+      set.delete(key);
+      saveBellSet(set);
+      fireAlert("Notification Imezimwa", labelTitle);
+    } else {
+      set.add(key);
+      saveBellSet(set);
+      fireAlert("Notification Imewashwa", `${labelTitle} (Kick Off, Goal, HT, FT)`);
+    }
+    upgradeVisibleMatchCards();
+    syncModalBellBtn();
+  };
+
+  function syncModalBellBtn() {
+    const btn = document.getElementById("mvScBellModal");
+    if (!btn || !activeMatchKey) return;
+    const on = getBellSet().has(activeMatchKey);
+    btn.classList.toggle("active", on);
+    btn.textContent = on ? "🔔 Alert ON" : "🔔 Alert OFF";
+    btn.onclick = (e) => toggleMatchBellByKey(activeMatchKey, activeMatchKey.replace("__", " vs "), e);
+  }
+
+  window.openMatchFromCard = function(card) {
+    const info = extractMatchInfo(card);
+    activeMatchKey = info.key;
+    const hLogo = getCrestSrc(info.home.name);
+    const aLogo = getCrestSrc(info.away.name);
+
+    document.getElementById("mvScLeague").textContent = info.league;
+    document.getElementById("mvScBoard").innerHTML = `
+      <div><img class="mv-sc-bigcrest" src="${hLogo}" alt=""><div style="font-size:12.5px;font-weight:800;">${info.home.name}</div></div>
+      <div><div style="font-size:22px;font-weight:900;color:#00e676;">${info.home.score} - ${info.away.score}</div><div style="font-size:11px;color:#94a3b8;font-weight:700;">${info.status}</div></div>
+      <div><img class="mv-sc-bigcrest" src="${aLogo}" alt=""><div style="font-size:12.5px;font-weight:800;">${info.away.name}</div></div>
+    `;
+
+    document.getElementById("mv-spanel-stats").innerHTML = [
+      ["Possession (%)", 52, 48],
+      ["Total Shots", 9, 7],
+      ["Shots on Target", 4, 3],
+      ["Corners", 5, 4],
+      ["Fouls", 8, 10]
+    ].map(([lbl, hv, av]) => {
+      const hp = Math.round((hv / (hv + av)) * 100);
+      return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span>${hv}</span><span>${lbl}</span><span>${av}</span></div><div style="height:7px;border-radius:999px;background:#1e293b;overflow:hidden;display:flex;"><div style="width:${hp}%;background:#00e676;"></div><div style="width:${100 - hp}%;background:#4A63F0;"></div></div></div>`;
+    }).join("");
+
+    document.getElementById("mv-spanel-lineups").innerHTML = `
+      <div class="mv-sc-2col">
+        <div class="mv-sc-col"><div style="font-size:12px;font-weight:800;color:#00e676;margin-bottom:6px;">${info.home.name}</div><div class="mv-sc-pl">1. GK</div><div class="mv-sc-pl">2. RB</div><div class="mv-sc-pl">4. CB</div><div class="mv-sc-pl">6. CM</div><div class="mv-sc-pl">9. ST</div></div>
+        <div class="mv-sc-col"><div style="font-size:12px;font-weight:800;color:#4A63F0;margin-bottom:6px;">${info.away.name}</div><div class="mv-sc-pl">1. GK</div><div class="mv-sc-pl">3. LB</div><div class="mv-sc-pl">5. CB</div><div class="mv-sc-pl">8. CM</div><div class="mv-sc-pl">10. FW</div></div>
+      </div>
+    `;
+
+    document.getElementById("mv-spanel-events").innerHTML = `
+      <div class="mv-sc-box"><strong style="color:#00e676;">0'</strong> <strong>Kick Off</strong> — Mechi imeanza</div>
+      <div class="mv-sc-box"><strong style="color:#00e676;">HT</strong> <strong>Half Time</strong> — Mapumziko (${info.home.score} - ${info.away.score})</div>
+      <div class="mv-sc-box"><strong style="color:#00e676;">FT</strong> <strong>Full Time</strong> — Matokeo ya mwisho</div>
+    `;
+
+    document.getElementById("mv-spanel-live").innerHTML = `
+      <div class="mv-sc-box" style="text-align:center;padding:22px;">
+        <div style="font-weight:800;margin-bottom:6px;">Watch Live • ${info.home.name} vs ${info.away.name}</div>
+        <div style="font-size:12px;color:#94a3b8;">Matangazo ya moja kwa moja ya mechi hii yataonekana hapa yanapopatikana kwenye stream feed.</div>
+      </div>
+    `;
+
+    syncModalBellBtn();
+    setMvSTab("stats");
+    document.getElementById("mvScoreCenter").classList.add("show");
+  };
+
+  window.closeMvScoreCenter = function() {
+    document.getElementById("mvScoreCenter").classList.remove("show");
+  };
+
+  window.setMvSTab = function(tab) {
+    ["stats", "lineups", "events", "live"].forEach(t => {
+      const b = document.getElementById("mv-stab-" + t);
+      const p = document.getElementById("mv-spanel-" + t);
+      if (b) b.classList.toggle("active", t === tab);
+      if (p) p.style.display = (t === tab) ? "block" : "none";
+    });
+  };
+
+  function upgradeVisibleMatchCards() {
+    const bells = getBellSet();
+    const seen = getSeenMap();
+    const allEls = Array.from(document.querySelectorAll("div, li, article"));
+    const cards = allEls.filter(el => {
+      if (el.closest("#mvScoreCenter")) return false;
+      const t = (el.innerText || "").trim();
+      if (!t || t.length > 260) return false;
+      const hasStatus = /LIVE|HT|FT|\d+'/i.test(t);
+      const hasPinOrScore = /Pin|🔔|\d+\s*$/m.test(t);
+      const lineCount = t.split("
+").map(x => x.trim()).filter(Boolean).length;
+      return hasStatus && hasPinOrScore && lineCount >= 3 && lineCount <= 8;
+    });
+
+    cards.forEach(card => {
+      const info = extractMatchInfo(card);
+      const bellOn = bells.has(info.key);
+
+      // 1. Badilisha neno/icon ya Pin kuwa Kengele
+      card.querySelectorAll("button, span, a, div").forEach(node => {
+        if (node.children.length === 0 && /^pin$/i.test((node.textContent || "").trim())) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mv-bell-btn" + (bellOn ? " active" : "");
+          btn.textContent = bellOn ? "🔔 ON" : "🔔";
+          btn.onclick = (e) => toggleMatchBellByKey(info.key, `${info.home.name} vs ${info.away.name}`, e);
+          node.replaceWith(btn);
+        }
+      });
+
+      // 2. Weka nembo halisi ya timu karibu na majina ya timu
+      const walk = Array.from(card.querySelectorAll("span, div, strong, p"));
+      walk.forEach(el => {
+        if (el.children.length === 0 && !el.dataset.mvCrestDone) {
+          const txt = (el.textContent || "").trim();
+          if (txt === info.home.name || txt === info.away.name) {
+            el.dataset.mvCrestDone = "1";
+            const img = document.createElement("img");
+            img.className = "mv-team-crest";
+            img.src = getCrestSrc(txt);
+            img.alt = txt;
+            el.parentNode.insertBefore(img, el);
+          }
+        }
+      });
+
+      // 3. Fungua Match Center ukigusa kadi ya mechi
+      if (!card.dataset.mvClickBound) {
+        card.dataset.mvClickBound = "1";
+        card.style.cursor = "pointer";
+        card.addEventListener("click", () => openMatchFromCard(card));
+      }
+
+      // 4. Tuma alert kwa mechi iliyowashwa kengele (Kick Off / HT / FT / Goal)
+      if (bellOn) {
+        const alertKey = `${info.key}__${info.status}__${info.home.score}-${info.away.score}`;
+        if (!seen[alertKey]) {
+          seen[alertKey] = Date.now();
+          fireAlert(`${info.home.name} ${info.home.score} - ${info.away.score} ${info.away.name}`, `Hali: ${info.status}`);
+        }
+      }
+    });
+    saveSeenMap(seen);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    askNotifPerm();
+    upgradeVisibleMatchCards();
+    const obs = new MutationObserver(() => upgradeVisibleMatchCards());
+    obs.observe(document.body, { childList: true, subtree: true });
+    setInterval(upgradeVisibleMatchCards, 2500);
+  });
+})();
+</script>
+<!-- ==== /MV SCORES LIVE PATCH ==== -->
+
 </body>
 </html>
