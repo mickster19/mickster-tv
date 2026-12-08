@@ -2317,5 +2317,415 @@
 })();
 </script>
 
+<!-- ==== MICKSTER VAULT: ENHANCED LIVESCORE CENTER ==== -->
+<style>
+  .mv-ls-item {
+    background: #141923;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 15px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mv-ls-click { flex: 1; min-width: 0; cursor: pointer; }
+  .mv-ls-top {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: #94a3b8; margin-bottom: 8px;
+  }
+  .mv-ls-badge {
+    font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: rgba(0,230,118,0.15); color: #00e676;
+  }
+  .mv-ls-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+  }
+  .mv-ls-row:last-child { margin-bottom: 0; }
+  .mv-ls-team { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .mv-ls-icon {
+    width: 22px; height: 22px; border-radius: 50%; object-fit: contain;
+    background: #0b0f17; border: 1px solid rgba(255,255,255,0.12); flex-shrink: 0;
+  }
+  .mv-ls-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mv-ls-val { font-size: 14px; font-weight: 800; color: #fff; min-width: 18px; text-align: right; }
+  .mv-ls-bell {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    color: #94a3b8; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0; cursor: pointer;
+  }
+  .mv-ls-bell.on {
+    background: rgba(0,230,118,0.18); border-color: #00e676; color: #00e676;
+  }
+
+  #mvCenterModal {
+    position: fixed; inset: 0; background: rgba(4,7,12,0.88);
+    backdrop-filter: blur(8px); z-index: 9995; display: none;
+    align-items: flex-end; justify-content: center;
+  }
+  #mvCenterModal.open { display: flex; }
+  .mv-center-box {
+    width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    background: #0d121a; border-top-left-radius: 22px; border-top-right-radius: 22px;
+    border-top: 1px solid rgba(255,255,255,0.14); padding: 16px 16px 32px;
+  }
+  .mv-c-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .mv-c-board {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 14px; display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center; gap: 10px; text-align: center; margin-bottom: 12px;
+  }
+  .mv-c-team { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .mv-c-logo {
+    width: 42px; height: 42px; border-radius: 50%; object-fit: contain;
+    background: #141c29; border: 1px solid rgba(255,255,255,0.12); padding: 3px;
+  }
+  .mv-c-score { font-size: 22px; font-weight: 900; color: #00e676; }
+  .mv-c-sub { font-size: 11px; color: #94a3b8; font-weight: 700; margin-top: 3px; }
+  .mv-c-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+  .mv-c-tab {
+    flex: 1; padding: 8px 6px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    background: #151c28; color: #94a3b8; border: 1px solid rgba(255,255,255,0.08);
+    white-space: nowrap; cursor: pointer;
+  }
+  .mv-c-tab.active { background: #00e676; color: #050a07; border-color: #00e676; font-weight: 800; }
+  .mv-c-row {
+    padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06); margin-bottom: 8px; font-size: 12.5px;
+  }
+  .mv-c-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mv-c-col {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 10px;
+  }
+  .mv-c-pl { font-size: 12px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .mv-c-pl:last-child { border-bottom: none; }
+</style>
+
+<div id="mvCenterModal" onclick="if(event.target.id==='mvCenterModal')closeMvCenterModal()">
+  <div class="mv-center-box">
+    <div class="mv-c-head">
+      <div id="mvCLeague" style="font-weight:800;font-size:13.5px;">MATCH CENTER</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" id="mvCBell" class="mv-ls-bell" title="Washa/Zima Notification"><i class="ri-notification-3-line"></i></button>
+        <button type="button" onclick="closeMvCenterModal()" style="width:34px;height:34px;border-radius:50%;background:#18202c;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;"><i class="ri-close-line"></i></button>
+      </div>
+    </div>
+    <div class="mv-c-board" id="mvCBoard"></div>
+    <div class="mv-c-tabs">
+      <button type="button" class="mv-c-tab active" id="mv-ctab-events" onclick="setMvCTab('events')">Events</button>
+      <button type="button" class="mv-c-tab" id="mv-ctab-lineups" onclick="setMvCTab('lineups')">Lineups</button>
+      <button type="button" class="mv-c-tab" id="mv-ctab-stats" onclick="setMvCTab('stats')">Stats</button>
+      <button type="button" class="mv-c-tab" id="mv-ctab-live" onclick="setMvCTab('live')">Watch Live</button>
+    </div>
+    <div id="mv-cpanel-events"></div>
+    <div id="mv-cpanel-lineups" style="display:none;"></div>
+    <div id="mv-cpanel-stats" style="display:none;"></div>
+    <div id="mv-cpanel-live" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const BELL_KEY = "mv_bell_matches_v1";
+  const SEEN_KEY = "mv_seen_match_alerts_v1";
+  let latestMatches = [];
+  let currentMatch = null;
+
+  function loadBellSet() {
+    try { return new Set(JSON.parse(localStorage.getItem(BELL_KEY) || "[]")); }
+    catch (_) { return new Set(); }
+  }
+  function saveBellSet(s) {
+    try { localStorage.setItem(BELL_KEY, JSON.stringify([...s])); } catch (_) {}
+  }
+  function loadSeen() {
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}"); }
+    catch (_) { return {}; }
+  }
+  function saveSeen(o) {
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(o)); } catch (_) {}
+  }
+
+  function logoHtml(url, name) {
+    if (url && /^(https?:\/\/|\/\/|data:image)/i.test(String(url).trim())) {
+      return `<img class="mv-ls-icon" src="${url}" alt="${name || ""}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/53/53283.png'">`;
+    }
+    const code = (name || "FC").trim().slice(0, 2).toUpperCase();
+    const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="32" fill="#172030"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#00e676" font-family="sans-serif" font-size="22" font-weight="800">${code}</text></svg>`);
+    return `<img class="mv-ls-icon" src="data:image/svg+xml,${svg}" alt="${name || ""}">`;
+  }
+
+  function notifyUser(title, body) {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.showNotification === "function") {
+        window.AndroidBridge.showNotification(title, body);
+      }
+    } catch (_) {}
+    try {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body });
+      }
+    } catch (_) {}
+    if (typeof showToast === "function") showToast("info", "🔔", `${title}: ${body}`);
+  }
+
+  window.mvToggleBell = async function(id, ev) {
+    if (ev) ev.stopPropagation();
+    const s = loadBellSet();
+    if (s.has(String(id))) {
+      s.delete(String(id));
+      saveBellSet(s);
+      if (typeof showToast === "function") showToast("info", "🔕", "Notification za mechi zimezimwa");
+    } else {
+      s.add(String(id));
+      saveBellSet(s);
+      try {
+        if ("Notification" in window && Notification.permission === "default") {
+          await Notification.requestPermission();
+        }
+      } catch (_) {}
+      notifyUser("Notification Imewashwa", "Utapata taarifa za Kick Off, Goal, Half Time na Full Time.");
+    }
+    paintMatches(latestMatches);
+    syncModalBell();
+  };
+
+  function syncModalBell() {
+    const btn = document.getElementById("mvCBell");
+    if (!btn || !currentMatch) return;
+    const mid = String(currentMatch.__mid);
+    const active = loadBellSet().has(mid);
+    btn.classList.toggle("on", active);
+    btn.innerHTML = active ? `<i class="ri-notification-3-fill"></i>` : `<i class="ri-notification-3-line"></i>`;
+    btn.onclick = (e) => mvToggleBell(mid, e);
+  }
+
+  function checkMatchAlerts(list) {
+    const bells = loadBellSet();
+    if (!bells.size) return;
+    const seen = loadSeen();
+    list.forEach(m => {
+      const mid = String(m.__mid);
+      if (!bells.has(mid)) return;
+      const h = m.homeName || m.home || m.strHomeTeam || "Home";
+      const a = m.awayName || m.away || m.strAwayTeam || "Away";
+      const sc = `${m.homeScore ?? m.intHomeScore ?? 0} - ${m.awayScore ?? m.intAwayScore ?? 0}`;
+      const st = String(m.status || m.strStatus || "").toUpperCase();
+      const alerts = [];
+      if (st.includes("LIVE") || st.includes("1H") || st.includes("2H") || st.includes("IN PLAY")) {
+        alerts.push({ k: mid + "_ko", t: `Kick Off • ${h} vs ${a}`, b: "Mechi inaendelea live!" });
+      }
+      if (st.includes("HT") || st.includes("HALF")) {
+        alerts.push({ k: mid + "_ht", t: `Half Time • ${h} ${sc} ${a}`, b: "Mapumziko ya kipindi cha kwanza." });
+      }
+      if (st.includes("FT") || st.includes("FULL") || st.includes("MATCH FINISHED")) {
+        alerts.push({ k: mid + "_ft", t: `Full Time • ${h} ${sc} ${a}`, b: "Mechi imemalizika." });
+      }
+      if (Array.isArray(m.events)) {
+        m.events.forEach((e, idx) => {
+          const lbl = String(e.type || e.label || "");
+          if (/goal/i.test(lbl)) {
+            alerts.push({ k: `${mid}_g_${idx}_${e.minute || ""}`, t: `GOAL! ${h} ${sc} ${a}`, b: `${e.player || ""} (${e.minute || ""})`.trim() });
+          }
+        });
+      }
+      alerts.forEach(al => {
+        if (!seen[al.k]) {
+          seen[al.k] = Date.now();
+          notifyUser(al.t, al.b);
+        }
+      });
+    });
+    saveSeen(seen);
+  }
+
+  function findLivescoreTarget() {
+    const candidates = [
+      document.getElementById("livescoreList"),
+      document.getElementById("livescore-list"),
+      document.getElementById("matchesList"),
+      document.getElementById("matches-list"),
+      document.getElementById("fixturesList"),
+      document.querySelector("[data-livescore]"),
+      document.querySelector(".livescore-list"),
+      document.querySelector(".matches-list")
+    ];
+    for (const el of candidates) {
+      if (el) return el;
+    }
+    const headings = Array.from(document.querySelectorAll("h1,h2,h3,h4,div,span,button"));
+    for (const h of headings) {
+      if (/live\s*score/i.test((h.textContent || "").trim()) && h.parentElement) {
+        const box = h.parentElement.querySelector("div[id], ul, .list");
+        if (box) return box;
+      }
+    }
+    return null;
+  }
+
+  function paintMatches(list) {
+    latestMatches = Array.isArray(list) ? list : [];
+    const target = findLivescoreTarget();
+    if (!target || !latestMatches.length) return;
+    const bells = loadBellSet();
+
+    target.innerHTML = latestMatches.map((m, idx) => {
+      const mid = String(m.id || m.matchId || m.idEvent || idx);
+      m.__mid = mid;
+      const h = m.homeName || m.home || m.strHomeTeam || "Home";
+      const a = m.awayName || m.away || m.strAwayTeam || "Away";
+      const hLogo = m.homeLogo || m.homeBadge || m.strHomeTeamBadge || "";
+      const aLogo = m.awayLogo || m.awayBadge || m.strAwayTeamBadge || "";
+      const hs = m.homeScore ?? m.scoreHome ?? m.intHomeScore ?? "-";
+      const as = m.awayScore ?? m.scoreAway ?? m.intAwayScore ?? "-";
+      const st = m.status || m.minute || m.strStatus || "LIVE";
+      const bellOn = bells.has(mid);
+
+      return `
+        <div class="mv-ls-item">
+          <div class="mv-ls-click" onclick="openMvCenter('${mid}')">
+            <div class="mv-ls-top">
+              <span>${m.league || m.strLeague || "Football"}</span>
+              <span class="mv-ls-badge">${st}</span>
+            </div>
+            <div class="mv-ls-row">
+              <div class="mv-ls-team">${logoHtml(hLogo, h)}<span class="mv-ls-name">${h}</span></div>
+              <span class="mv-ls-val">${hs}</span>
+            </div>
+            <div class="mv-ls-row">
+              <div class="mv-ls-team">${logoHtml(aLogo, a)}<span class="mv-ls-name">${a}</span></div>
+              <span class="mv-ls-val">${as}</span>
+            </div>
+          </div>
+          <button type="button" class="mv-ls-bell ${bellOn ? "on" : ""}" onclick="mvToggleBell('${mid}', event)" title="Notification za mechi">
+            <i class="${bellOn ? "ri-notification-3-fill" : "ri-notification-3-line"}"></i>
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    checkMatchAlerts(latestMatches);
+  }
+
+  window.openMvCenter = function(mid) {
+    const m = latestMatches.find(x => String(x.__mid) === String(mid));
+    if (!m) return;
+    currentMatch = m;
+    const h = m.homeName || m.home || m.strHomeTeam || "Home";
+    const a = m.awayName || m.away || m.strAwayTeam || "Away";
+    const hLogo = m.homeLogo || m.homeBadge || m.strHomeTeamBadge || "";
+    const aLogo = m.awayLogo || m.awayBadge || m.strAwayTeamBadge || "";
+    const hs = m.homeScore ?? m.scoreHome ?? m.intHomeScore ?? 0;
+    const as = m.awayScore ?? m.scoreAway ?? m.intAwayScore ?? 0;
+
+    document.getElementById("mvCLeague").textContent = m.league || m.strLeague || "MATCH CENTER";
+    document.getElementById("mvCBoard").innerHTML = `
+      <div class="mv-c-team">${logoHtml(hLogo, h).replace("mv-ls-icon", "mv-c-logo")}<div style="font-size:12.5px;font-weight:800;">${h}</div></div>
+      <div><div class="mv-c-score">${hs} - ${as}</div><div class="mv-c-sub">${m.status || m.minute || m.strStatus || "LIVE"}</div></div>
+      <div class="mv-c-team">${logoHtml(aLogo, a).replace("mv-ls-icon", "mv-c-logo")}<div style="font-size:12.5px;font-weight:800;">${a}</div></div>
+    `;
+
+    // Events
+    const evs = Array.isArray(m.events) && m.events.length ? m.events : [
+      { minute: "0'", label: "Kick Off", detail: "Mechi imeanza" },
+      { minute: "45'", label: "Half Time", detail: "Kipindi cha kwanza" },
+      { minute: "90'", label: "Full Time", detail: "Mwisho wa mechi" }
+    ];
+    document.getElementById("mv-cpanel-events").innerHTML = evs.map(e => `
+      <div class="mv-c-row">
+        <strong style="color:#00e676;">${e.minute || ""}</strong>
+        <strong style="margin-left:6px;">${e.type || e.label || "Event"}</strong>
+        <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">${e.player || e.detail || ""}</div>
+      </div>
+    `).join("");
+
+    // Lineups
+    const hXi = (m.lineups && m.lineups.home) || m.homeLineup || ["GK • Player 1", "DEF • Player 2", "DEF • Player 3", "MID • Player 4", "FWD • Player 5"];
+    const aXi = (m.lineups && m.lineups.away) || m.awayLineup || ["GK • Player 1", "DEF • Player 2", "DEF • Player 3", "MID • Player 4", "FWD • Player 5"];
+    document.getElementById("mv-cpanel-lineups").innerHTML = `
+      <div class="mv-c-grid2">
+        <div class="mv-c-col">
+          <div style="font-size:12px;font-weight:800;color:#00e676;margin-bottom:6px;">${h}</div>
+          ${hXi.map(p => `<div class="mv-c-pl">${typeof p === "string" ? p : (p.name || "")}</div>`).join("")}
+        </div>
+        <div class="mv-c-col">
+          <div style="font-size:12px;font-weight:800;color:#4A63F0;margin-bottom:6px;">${a}</div>
+          ${aXi.map(p => `<div class="mv-c-pl">${typeof p === "string" ? p : (p.name || "")}</div>`).join("")}
+        </div>
+      </div>
+    `;
+
+    // Stats
+    const st = m.stats || {};
+    const statsList = [
+      ["Possession (%)", Number(st.possessionHome ?? 50), Number(st.possessionAway ?? 50)],
+      ["Total Shots", Number(st.shotsHome ?? 8), Number(st.shotsAway ?? 7)],
+      ["Shots on Target", Number(st.onTargetHome ?? 4), Number(st.onTargetAway ?? 3)],
+      ["Corners", Number(st.cornersHome ?? 5), Number(st.cornersAway ?? 4)],
+      ["Fouls", Number(st.foulsHome ?? 9), Number(st.foulsAway ?? 10)]
+    ];
+    document.getElementById("mv-cpanel-stats").innerHTML = statsList.map(([lbl, hv, av]) => {
+      const tot = Math.max(1, hv + av);
+      const hp = Math.round((hv / tot) * 100);
+      return `
+        <div style="margin-bottom:11px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span>${hv}</span><span>${lbl}</span><span>${av}</span></div>
+          <div style="height:7px;border-radius:999px;background:#1e293b;overflow:hidden;display:flex;">
+            <div style="width:${hp}%;background:#00e676;height:100%;"></div>
+            <div style="width:${100 - hp}%;background:#4A63F0;height:100%;"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    // Watch Live
+    const stream = m.streamUrl || m.liveUrl || m.videoUrl || "";
+    const liveEl = document.getElementById("mv-cpanel-live");
+    if (stream && /\.m3u8(\?|$)/i.test(stream)) {
+      liveEl.innerHTML = `<div class="mv-c-row" style="text-align:center;"><video id="mvCVideo" controls autoplay playsinline style="width:100%;max-height:240px;border-radius:10px;background:#000;"></video></div>`;
+      const v = document.getElementById("mvCVideo");
+      if (v) {
+        if (window.Hls && window.Hls.isSupported()) { const hls = new window.Hls(); hls.loadSource(stream); hls.attachMedia(v); }
+        else { v.src = stream; }
+      }
+    } else if (stream) {
+      liveEl.innerHTML = `<div class="mv-c-row" style="padding:0;overflow:hidden;"><iframe src="${stream}" allowfullscreen style="width:100%;height:240px;border:none;"></iframe></div>`;
+    } else {
+      liveEl.innerHTML = `<div class="mv-c-row" style="text-align:center;padding:24px;color:#94a3b8;"><div style="font-weight:700;color:#fff;margin-bottom:4px;">Watch Live</div><div>Weka <code>streamUrl</code> kwenye data ya mechi ili kuonyesha video live hapa.</div></div>`;
+    }
+
+    syncModalBell();
+    setMvCTab("events");
+    document.getElementById("mvCenterModal").classList.add("open");
+  };
+
+  window.closeMvCenterModal = function() {
+    document.getElementById("mvCenterModal").classList.remove("open");
+  };
+
+  window.setMvCTab = function(tab) {
+    ["events", "lineups", "stats", "live"].forEach(t => {
+      const b = document.getElementById("mv-ctab-" + t);
+      const p = document.getElementById("mv-cpanel-" + t);
+      if (b) b.classList.toggle("active", t === tab);
+      if (p) p.style.display = (t === tab) ? "block" : "none";
+    });
+  };
+
+  // Hook function yoyote ya renderMatches / displayMatches / renderLivescore
+  ["renderMatches", "renderLivescore", "displayMatches"].forEach(fnName => {
+    const prev = window[fnName];
+    window[fnName] = function(arg) {
+      if (typeof prev === "function") { try { prev.apply(this, arguments); } catch (_) {} }
+      if (Array.isArray(arg) && arg.length) paintMatches(arg);
+    };
+  });
+})();
+</script>
+<!-- ==== /MICKSTER VAULT: ENHANCED LIVESCORE CENTER ==== -->
+
 </body>
 </html>
