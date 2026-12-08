@@ -430,7 +430,7 @@
             <a href="https://www.tiktok.com/@mickster_5?_r=1&_t=ZS-9C1gJTH23SX" target="_blank" rel="noopener noreferrer" class="tt-link" title="TikTok">
                 <i class="fa-brands fa-tiktok"></i>
             </a>
-            <a href=\"vault.html\" target="_blank" rel="noopener noreferrer" class="game-link" title="Vault">
+            <a href=\"#\" target="_blank" rel="noopener noreferrer" class="game-link" title="Vault">
                 <i class="fa-solid fa-gamepad"></i>
             </a>
         </div>
@@ -1711,5 +1711,144 @@
             loadCommunity();
         });
     </script>
+
+<div id="mickster-vault-spa" style="display:none;padding:16px;padding-bottom:96px;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+    <button type="button" onclick="closeVaultSpa()" style="width:36px;height:36px;border-radius:12px;background:#18202c;border:1px solid #1e293b;color:#00e676;display:flex;align-items:center;justify-content:center;font-size:18px;">
+      <i class="ri-arrow-left-line"></i>
+    </button>
+    <div>
+      <div style="font-weight:800;font-size:16px;">MICKSTER <span style="color:#00e676;">VAULT</span></div>
+      <div style="font-size:11px;opacity:0.7;">Games • Mods • Accounts</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;">
+    <button type="button" id="mv-spa-tab-games" onclick="setVaultSpaTab('games')" style="flex:1;padding:10px;border-radius:12px;background:#00e676;color:#05080a;font-weight:800;font-size:12.5px;">Games</button>
+    <button type="button" id="mv-spa-tab-mods" onclick="setVaultSpaTab('mods')" style="flex:1;padding:10px;border-radius:12px;background:#111720;border:1px solid #1e293b;color:#94a3b8;font-weight:700;font-size:12.5px;">Mods</button>
+    <button type="button" id="mv-spa-tab-accounts" onclick="setVaultSpaTab('accounts')" style="flex:1;padding:10px;border-radius:12px;background:#111720;border:1px solid #1e293b;color:#94a3b8;font-weight:700;font-size:12.5px;">Accounts</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;background:#111720;border:1px solid #1e293b;border-radius:24px;padding:10px 14px;margin-bottom:12px;">
+    <i class="ri-search-2-line" style="opacity:0.7;"></i>
+    <input type="text" id="mv-spa-search" placeholder="Tafuta game, mod au account..." oninput="renderVaultSpaItems()" style="flex:1;background:none;border:none;outline:none;color:#f3f4f6;font-size:13px;">
+  </div>
+  <div id="mv-spa-chips" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:8px;"></div>
+  <div id="mv-spa-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;"></div>
+</div>
+<script>
+(function() {
+  const SPA_DB_URL = "https://moby-42aca-default-rtdb.firebaseio.com";
+  let spaData = { games: [], mods: [], accounts: [] };
+  let spaCats = { games: [], mods: [], accounts: [] };
+  let spaTab = "games";
+  let spaCat = "All";
+
+  function toList(obj) {
+    if (!obj || typeof obj !== "object") return [];
+    return Object.keys(obj).map(k => ({ ...(obj[k] || {}), id: k }));
+  }
+  function fmtPrice(p, free) {
+    if (free || Number(p) === 0) return "FREE";
+    return "Tsh " + Number(p || 0).toLocaleString("en-US");
+  }
+  function isImg(u) {
+    return !!u && /^(https?:\/\/|\/\/|data:image)/i.test(String(u).trim());
+  }
+  async function fetchVaultSpaData() {
+    try {
+      const [gRes, mRes, aRes, cRes] = await Promise.all([
+        fetch(SPA_DB_URL + "/mv_games.json").then(r => r.json()).catch(() => ({})),
+        fetch(SPA_DB_URL + "/mv_mods.json").then(r => r.json()).catch(() => ({})),
+        fetch(SPA_DB_URL + "/mv_accounts.json").then(r => r.json()).catch(() => ({})),
+        fetch(SPA_DB_URL + "/mv_categories.json").then(r => r.json()).catch(() => ({}))
+      ]);
+      spaData.games = toList(gRes);
+      spaData.mods = toList(mRes);
+      spaData.accounts = toList(aRes)
+        .map(a => ({ ...a, cats: a.cats || [], soldOut: !!(a.soldOut || a.sold || a.sold_out) }))
+        .sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+      spaCats.games = (cRes && cRes.games && cRes.games.list) || [];
+      spaCats.mods = (cRes && cRes.mods && cRes.mods.list) || [];
+      spaCats.accounts = (cRes && cRes.accounts && cRes.accounts.list) || [];
+      renderVaultSpaChips();
+      renderVaultSpaItems();
+    } catch (_) {}
+  }
+  window.openVaultSpa = function(initialTab) {
+    if (initialTab) spaTab = initialTab;
+    spaCat = "All";
+    document.querySelectorAll(".tab-content, .page, main > section, main > div").forEach(el => {
+      if (el.id !== "mickster-vault-spa") {
+        el.dataset.prevDisplay = el.style.display || "";
+        el.style.display = "none";
+      }
+    });
+    const box = document.getElementById("mickster-vault-spa");
+    if (box) box.style.display = "block";
+    setVaultSpaTab(spaTab);
+    fetchVaultSpaData();
+  };
+  window.closeVaultSpa = function() {
+    const box = document.getElementById("mickster-vault-spa");
+    if (box) box.style.display = "none";
+    document.querySelectorAll(".tab-content, .page, main > section, main > div").forEach(el => {
+      if (el.id !== "mickster-vault-spa" && "prevDisplay" in el.dataset) {
+        el.style.display = el.dataset.prevDisplay;
+      }
+    });
+  };
+  window.setVaultSpaTab = function(tab) {
+    spaTab = tab;
+    spaCat = "All";
+    ["games", "mods", "accounts"].forEach(t => {
+      const btn = document.getElementById("mv-spa-tab-" + t);
+      if (!btn) return;
+      btn.style.background = t === tab ? "#00e676" : "#111720";
+      btn.style.color = t === tab ? "#05080a" : "#94a3b8";
+      btn.style.border = t === tab ? "none" : "1px solid #1e293b";
+      btn.style.fontWeight = t === tab ? "800" : "700";
+    });
+    renderVaultSpaChips();
+    renderVaultSpaItems();
+  };
+  function renderVaultSpaChips() {
+    const chipsEl = document.getElementById("mv-spa-chips");
+    if (!chipsEl) return;
+    const list = ["All", ...(spaCats[spaTab] || [])];
+    chipsEl.innerHTML = list.map(c => {
+      const active = c === spaCat;
+      const safe = String(c).replace(/'/g, "\'");
+      return `<button type="button" onclick="window.__mvPickCat('${safe}')" style="padding:6px 12px;border-radius:18px;white-space:nowrap;font-size:11.5px;font-weight:700;background:${active ? "#4A63F0" : "#111720"};color:${active ? "#fff" : "#94a3b8"};border:1px solid ${active ? "#4A63F0" : "#1e293b"};">${c}</button>`;
+    }).join("");
+  }
+  window.__mvPickCat = function(c) { spaCat = c; renderVaultSpaChips(); renderVaultSpaItems(); };
+  window.renderVaultSpaItems = function() {
+    const grid = document.getElementById("mv-spa-grid");
+    if (!grid) return;
+    const q = ((document.getElementById("mv-spa-search") || {}).value || "").trim().toLowerCase();
+    let list = spaData[spaTab] || [];
+    if (spaCat !== "All") {
+      list = spaTab === "accounts" ? list.filter(x => (x.cats || []).includes(spaCat)) : list.filter(x => x.cat === spaCat);
+    }
+    if (q) list = list.filter(x => (x.name || "").toLowerCase().includes(q));
+    if (!list.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:32px;opacity:0.65;font-size:13px;">Hakuna vitu vilivyopatikana.</div>`;
+      return;
+    }
+    grid.innerHTML = list.map(item => {
+      const sold = spaTab === "accounts" && item.soldOut;
+      const media = isImg(item.icon) ? `<img src="${item.icon}" style="width:100%;height:100%;object-fit:cover;">` : `<span style="font-size:34px;">${item.icon || "🎮"}</span>`;
+      const onClickAttr = sold ? "" : `window.__mvOpenItem('${item.id}')`;
+      return `<div onclick="${onClickAttr}" style="background:#111720;border:1px solid #1e293b;border-radius:16px;overflow:hidden;opacity:${sold ? "0.5" : "1"};"><div style="height:105px;background:${item.color || "#0d131c"};display:flex;align-items:center;justify-content:center;overflow:hidden;">${media}</div><div style="padding:10px;"><div style="font-weight:700;font-size:13px;line-height:1.3;margin-bottom:6px;">${item.name || ""}</div><div style="font-weight:800;font-size:12.5px;color:${sold ? "#ef4444" : "#00e676"};">${sold ? "SOLD OUT" : fmtPrice(item.price, item.free)}</div></div></div>`;
+    }).join("");
+  };
+  window.__mvOpenItem = function(id) {
+    const item = (spaData[spaTab] || []).find(x => x.id === id);
+    if (!item) return;
+    if (item.link) { window.open(item.link, "_blank", "noopener,noreferrer"); }
+    else { window.open("https://wa.me/?text=" + encodeURIComponent("Habari MICKSTER VAULT, nahitaji: " + (item.name || "")), "_blank", "noopener,noreferrer"); }
+  };
+})();
+</script>
+
 </body>
 </html>
