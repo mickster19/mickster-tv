@@ -3169,5 +3169,98 @@
 </script>
 <!-- ==== /MICKSTER VAULT: TEAM LOGOS ON SCOREBOARD & MATCH CENTER ==== -->
 
+
+<!-- ==== MICKSTER VAULT: GUARANTEED MATCH CENTER CLICK HANDLER ==== -->
+<script>
+(function(){
+  function getStreamUrl(matchObj){
+    if(!matchObj || typeof matchObj !== "object") return "";
+    const u = String(matchObj.streamUrl || matchObj.liveUrl || matchObj.videoUrl || matchObj.tvUrl || "").trim();
+    return /^https?:\/\//i.test(u) ? u : "";
+  }
+
+  function locateMatchObj(card){
+    const pools = [
+      window.scoresData,
+      window.matchesData,
+      window.allMatches,
+      window.liveMatches
+    ];
+    const txt = (card && card.innerText || "").toLowerCase();
+    for(const arr of pools){
+      if(!Array.isArray(arr)) continue;
+      const found = arr.find(m => {
+        const h = String(m.homeName || m.home || m.strHomeTeam || "").trim().toLowerCase();
+        const a = String(m.awayName || m.away || m.strAwayTeam || "").trim().toLowerCase();
+        return (h && txt.includes(h)) || (a && txt.includes(a));
+      });
+      if(found) return found;
+    }
+    return null;
+  }
+
+  function applyLiveTabVisibility(mObj){
+    const stream = getStreamUrl(mObj);
+    const tabIds = ["mv-mctab-live", "mv-stab-live", "mv-ptab-live", "mv-ctab-live"];
+    const panelIds = ["mv-mcpanel-live", "mv-spanel-live", "mv-ppanel-live", "mv-cpanel-live"];
+
+    tabIds.forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.style.display = stream ? "" : "none";
+    });
+    panelIds.forEach(id => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      if(!stream){
+        el.style.display = "none";
+        el.innerHTML = "";
+      } else if(/\.m3u8(\?|$)/i.test(stream)){
+        el.innerHTML = `<div class="mv-mc-box" style="text-align:center;"><video id="mvLivePlayerEl" controls autoplay playsinline style="width:100%;max-height:240px;border-radius:10px;background:#000;"></video></div>`;
+        const vid = document.getElementById("mvLivePlayerEl");
+        if(vid){
+          if(window.Hls && window.Hls.isSupported()){
+            const hls = new window.Hls();
+            hls.loadSource(stream);
+            hls.attachMedia(vid);
+          } else {
+            vid.src = stream;
+          }
+        }
+      } else {
+        el.innerHTML = `<div class="mv-mc-box" style="padding:0;overflow:hidden;"><iframe src="${stream}" allowfullscreen style="width:100%;height:240px;border:none;"></iframe></div>`;
+      }
+    });
+  }
+
+  function openModalForCard(card){
+    const mObj = locateMatchObj(card);
+    if(typeof window.mvOpenMc === "function"){
+      window.mvOpenMc(card);
+    } else if(typeof window.mvOpenMatchFromEl === "function"){
+      window.mvOpenMatchFromEl(card);
+    } else if(typeof window.openMatchFromCard === "function"){
+      window.openMatchFromCard(card);
+    }
+    applyLiveTabVisibility(mObj);
+  }
+
+  document.addEventListener("click", function(e){
+    if(e.target.closest("#mvMcModal, #mvScoreCenter, #mvProModal, #mvCenterModal")) return;
+    if(e.target.closest(".pin-btn, .mv-bell, .mv-bell-btn, .mv-pro-bell, .mv-ls-bell, button, a, input, select")) return;
+
+    const card = e.target.closest(".box-card, .mv-pro-card, .mv-ls-item");
+    if(!card) return;
+
+    const raw = (card.innerText || "").trim();
+    if(!raw) return;
+    // Hakikisha ni kadi ya mechi (ina score au hali ya mechi)
+    if(/\d+\s*[-–:]\s*\d+|LIVE|HT|FT|\d+'/i.test(raw) || card.classList.contains("box-card")){
+      openModalForCard(card);
+    }
+  }, true);
+})();
+</script>
+<!-- ==== /MICKSTER VAULT: GUARANTEED MATCH CENTER CLICK HANDLER ==== -->
+
 </body>
 </html>
