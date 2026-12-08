@@ -3746,5 +3746,361 @@
 </script>
 <!-- ==== /MICKSTER VAULT CLEAN FINAL ==== -->
 
+<!-- ==== MICKSTER VAULT REAL FULLSCREEN FIX ==== -->
+<style>
+  /* Ondoa title ya pili ya MICKSTER VAULT iliyojirudia chini ya box la socials */
+  #mvBigLeftTitle, .mv-top-brand-lg { display: none !important; }
+
+  /* Weka jina MICKSTER VAULT kubwa zuri kushoto juu ndani ya box la socials */
+  #mvHomeSideSocials {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  .mv-left-brand-in-box {
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.6px !important;
+    color: #ffffff !important;
+    text-transform: uppercase !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+  .mv-left-brand-in-box span {
+    color: #00e676 !important;
+  }
+
+  /* Fanya kadi na icon za betting ziwe ndogo na safi */
+  .mv-bet-clean-grid, .mv-bet-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 0 15px 12px !important;
+  }
+  .mv-bet-clean-grid .brand-tile,
+  .mv-bet-grid .brand-tile {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    padding: 8px 10px !important;
+    min-height: 40px !important;
+    border-radius: 10px !important;
+  }
+  .mv-bet-clean-grid .brand-img-icon,
+  .mv-bet-grid .brand-img-icon {
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 5px !important;
+    object-fit: contain !important;
+    margin: 0 !important;
+  }
+  .mv-bet-clean-grid .brand-name,
+  .mv-bet-grid .brand-name {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.1 !important;
+    margin: 0 !important;
+  }
+
+  /* Full Screen Match Page (sio pop-up ndogo) */
+  #mvFullMatchScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    background: #070b10;
+    color: #f8fafc;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 14px 15px 84px;
+  }
+  #mvFullMatchScreen.open {
+    display: flex !important;
+  }
+  .mv-fm-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .mv-fm-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: #121a24;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #00e676;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mv-fm-hero {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 12px;
+    border-radius: 16px;
+    background: #0d131c;
+    border: 1px solid rgba(255,255,255,0.08);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .mv-fm-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .mv-fm-tab {
+    flex: 1;
+    padding: 9px 6px;
+    border-radius: 10px;
+    background: #121a24;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mv-fm-tab.active {
+    background: #00e676;
+    color: #051109;
+    border-color: #00e676;
+    font-weight: 800;
+  }
+  .mv-fm-stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: #0d131c;
+    border: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 8px;
+    font-size: 12.5px;
+  }
+  .mv-fm-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .mv-fm-col {
+    background: #0d131c;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .mv-fm-line {
+    font-size: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .mv-fm-line:last-child { border-bottom: none; }
+</style>
+
+<div id="mvFullMatchScreen">
+  <div class="mv-fm-topbar">
+    <button type="button" class="mv-fm-back" onclick="window.mvCloseFullMatch()">&larr; Rudi</button>
+    <div id="mvFmLeague" style="font-size:13px;font-weight:800;color:#00e676;text-align:center;">MATCH CENTER</div>
+    <div style="width:62px;"></div>
+  </div>
+  <div class="mv-fm-hero" id="mvFmHero"></div>
+  <div class="mv-fm-tabs">
+    <button type="button" class="mv-fm-tab active" id="mv-fmtab-stats" onclick="window.mvSelectFmTab('stats')">Stats</button>
+    <button type="button" class="mv-fm-tab" id="mv-fmtab-lineups" onclick="window.mvSelectFmTab('lineups')">Lineups</button>
+    <button type="button" class="mv-fm-tab" id="mv-fmtab-events" onclick="window.mvSelectFmTab('events')">Events</button>
+    <button type="button" class="mv-fm-tab" id="mv-fmtab-live" onclick="window.mvSelectFmTab('live')">Watch Live</button>
+  </div>
+  <div id="mv-fmpanel-stats"></div>
+  <div id="mv-fmpanel-lineups" style="display:none;"></div>
+  <div id="mv-fmpanel-events" style="display:none;"></div>
+  <div id="mv-fmpanel-live" style="display:none;"></div>
+</div>
+
+<script>
+(function(){
+  function syncHomeHeaderAndBetting(){
+    const box = document.getElementById("mvHomeSideSocials");
+    if(box && !document.getElementById("mvBoxBrandTitle")){
+      const bTitle = document.createElement("div");
+      bTitle.id = "mvBoxBrandTitle";
+      bTitle.className = "mv-left-brand-in-box";
+      bTitle.innerHTML = 'MICKSTER <span>VAULT</span>';
+      box.prepend(bTitle);
+    }
+
+    // Ficha jina la pili la MICKSTER VAULT lililo chini ya box la socials likijirudia
+    document.querySelectorAll("div, h1, h2, h3, span").forEach(el => {
+      if(el.closest("#mvHomeSideSocials, #mvFullMatchScreen, nav")) return;
+      const t = (el.textContent || "").trim();
+      if(t === "MICKSTER VAULT" && el.children.length === 0){
+        const r = el.getBoundingClientRect();
+        if(r.top > 70 && r.top < 240){
+          el.style.display = "none";
+        }
+      }
+    });
+
+    const firstTile = document.querySelector("a.brand-tile");
+    if(firstTile && firstTile.parentElement && !firstTile.parentElement.classList.contains("mv-bet-clean-grid")){
+      firstTile.parentElement.classList.add("mv-bet-clean-grid");
+    }
+  }
+
+  function isMatchNotStarted(statusText){
+    const st = String(statusText || "").trim().toLowerCase();
+    if(!st) return true;
+    return /^(ns|not\s*started|scheduled|upcoming|tbd|pst|postponed)$/i.test(st) || /^\d{1,2}:\d{2}(\s*(am|pm))?$/i.test(st);
+  }
+
+  window.mvOpenFullMatch = function(card){
+    const lines = (card && card.innerText || "").split("\n").map(s => s.trim()).filter(Boolean);
+    const league = lines[0] || "Football";
+    const status = lines.find(l => /^(LIVE|HT|FT|NS|1H|2H|\d+'|\d{1,2}:\d{2})/i.test(l) && l.length <= 16) || "NS";
+    const teams = [];
+    lines.forEach(l => {
+      if(l === league || l === status || /^pin$/i.test(l) || /^🔔/i.test(l) || /^more/i.test(l)) return;
+      const m = l.match(/^(.+?)\s+(\d+|-)$/);
+      if(m && m[1].trim().length >= 2) teams.push({ name: m[1].trim(), score: m[2].trim() });
+    });
+    const home = teams[0] || { name: lines[1] || "Home", score: "-" };
+    const away = teams[1] || { name: lines[2] || "Away", score: "-" };
+
+    const pools = [window.scoresData, window.matchesData, window.allMatches, window.liveMatches];
+    let matched = null;
+    for(const arr of pools){
+      if(!Array.isArray(arr)) continue;
+      matched = arr.find(m => {
+        const mh = String(m.homeName || m.home || m.strHomeTeam || "").toLowerCase();
+        const ma = String(m.awayName || m.away || m.strAwayTeam || "").toLowerCase();
+        return (mh && home.name.toLowerCase().includes(mh)) || (ma && away.name.toLowerCase().includes(ma));
+      });
+      if(matched) break;
+    }
+
+    const notStarted = isMatchNotStarted(status);
+    const hScoreDisplay = notStarted ? "-" : (home.score || "0");
+    const aScoreDisplay = notStarted ? "-" : (away.score || "0");
+
+    document.getElementById("mvFmLeague").textContent = league;
+    document.getElementById("mvFmHero").innerHTML = `
+      <div style="font-size:13.5px;font-weight:800;">${home.name}</div>
+      <div>
+        <div style="font-size:24px;font-weight:900;color:#00e676;">${hScoreDisplay} - ${aScoreDisplay}</div>
+        <div style="font-size:11px;color:#94a3b8;font-weight:700;">${status}</div>
+      </div>
+      <div style="font-size:13.5px;font-weight:800;">${away.name}</div>
+    `;
+
+    // Stats halisi pekee: kama mechi haijaanza, weka "-" (dash) tu
+    const stObj = (matched && matched.stats) || {};
+    const statFields = [
+      ["Possession (%)", stObj.possessionHome, stObj.possessionAway],
+      ["Shots", stObj.shotsHome, stObj.shotsAway],
+      ["Shots on Target", stObj.onTargetHome, stObj.onTargetAway],
+      ["Corners", stObj.cornersHome, stObj.cornersAway],
+      ["Fouls", stObj.foulsHome, stObj.foulsAway],
+      ["Yellow Cards", stObj.yellowHome, stObj.yellowAway],
+      ["Red Cards", stObj.redHome, stObj.redAway]
+    ];
+    document.getElementById("mv-fmpanel-stats").innerHTML = statFields.map(([label, hv, av]) => {
+      const leftVal = (notStarted || hv === undefined || hv === null || hv === "") ? "-" : hv;
+      const rightVal = (notStarted || av === undefined || av === null || av === "") ? "-" : av;
+      return `<div class="mv-fm-stat-row">
+        <strong style="color:#00e676;">${leftVal}</strong>
+        <span style="color:#cbd5e1;font-weight:700;">${label}</span>
+        <strong style="color:#60a5fa;">${rightVal}</strong>
+      </div>`;
+    }).join("");
+
+    // Lineups halisi kama zipo, vinginevyo "-"
+    const hPlayers = (matched && matched.lineups && Array.isArray(matched.lineups.home) && matched.lineups.home.length) ? matched.lineups.home : ["-"];
+    const aPlayers = (matched && matched.lineups && Array.isArray(matched.lineups.away) && matched.lineups.away.length) ? matched.lineups.away : ["-"];
+    document.getElementById("mv-fmpanel-lineups").innerHTML = `
+      <div class="mv-fm-2col">
+        <div class="mv-fm-col"><div style="font-size:12px;font-weight:800;color:#00e676;margin-bottom:8px;">${home.name}</div>${hPlayers.map(p => `<div class="mv-fm-line">${p}</div>`).join("")}</div>
+        <div class="mv-fm-col"><div style="font-size:12px;font-weight:800;color:#60a5fa;margin-bottom:8px;">${away.name}</div>${aPlayers.map(p => `<div class="mv-fm-line">${p}</div>`).join("")}</div>
+      </div>
+    `;
+
+    // Events halisi kama zipo, vinginevyo "-"
+    const evList = (matched && Array.isArray(matched.events) && matched.events.length) ? matched.events : null;
+    document.getElementById("mv-fmpanel-events").innerHTML = evList
+      ? evList.map(ev => `<div class="mv-fm-stat-row"><span><strong style="color:#00e676;">${ev.minute || "-"}</strong> ${ev.type || ev.label || "Event"}</span><span style="color:#94a3b8;">${ev.player || ev.detail || "-"}</span></div>`).join("")
+      : `<div class="mv-fm-stat-row"><span>Events</span><strong>-</strong></div>`;
+
+    // Watch Live inaonekana tu kama mechi ina stream link halisi
+    const streamUrl = matched ? String(matched.streamUrl || matched.liveUrl || matched.videoUrl || matched.tvUrl || "").trim() : "";
+    const hasStream = /^https?:\/\//i.test(streamUrl);
+    const liveTab = document.getElementById("mv-fmtab-live");
+    const livePanel = document.getElementById("mv-fmpanel-live");
+    if(hasStream){
+      liveTab.style.display = "";
+      if(/\.m3u8(\?|$)/i.test(streamUrl)){
+        livePanel.innerHTML = `<div class="mv-fm-col"><video id="mvFmVideo" controls autoplay playsinline style="width:100%;max-height:260px;border-radius:10px;background:#000;"></video></div>`;
+        const vid = document.getElementById("mvFmVideo");
+        if(vid){
+          if(window.Hls && window.Hls.isSupported()){ const h = new window.Hls(); h.loadSource(streamUrl); h.attachMedia(vid); }
+          else { vid.src = streamUrl; }
+        }
+      } else {
+        livePanel.innerHTML = `<div class="mv-fm-col" style="padding:0;overflow:hidden;"><iframe src="${streamUrl}" allowfullscreen style="width:100%;height:260px;border:none;"></iframe></div>`;
+      }
+    } else {
+      liveTab.style.display = "none";
+      livePanel.style.display = "none";
+      livePanel.innerHTML = "";
+    }
+
+    window.mvSelectFmTab("stats");
+    document.getElementById("mvFullMatchScreen").classList.add("open");
+  };
+
+  window.mvCloseFullMatch = function(){
+    document.getElementById("mvFullMatchScreen").classList.remove("open");
+  };
+
+  window.mvSelectFmTab = function(tab){
+    ["stats", "lineups", "events", "live"].forEach(t => {
+      const b = document.getElementById("mv-fmtab-" + t);
+      const p = document.getElementById("mv-fmpanel-" + t);
+      if(b) b.classList.toggle("active", t === tab);
+      if(p) p.style.display = (t === tab) ? "block" : "none";
+    });
+  };
+
+  document.addEventListener("click", function(e){
+    const target = e.target.closest(".mv-more-btn, .mv-more-action, button, a, span");
+    if(target && !target.closest("#mvFullMatchScreen")){
+      const tx = (target.innerText || "").trim().toLowerCase();
+      if(target.classList.contains("mv-more-btn") || target.classList.contains("mv-more-action") || tx === "more" || tx === "more >" || tx === "more ›"){
+        const card = target.closest(".box-card, .mv-pro-card, .mv-ls-item, div, li, article");
+        if(card){
+          e.preventDefault();
+          e.stopPropagation();
+          if(typeof window.mvHideDetailSheet === "function") window.mvHideDetailSheet();
+          if(typeof window.mvCloseMc === "function") window.mvCloseMc();
+          window.mvOpenFullMatch(card);
+        }
+      }
+    }
+  }, true);
+
+  document.addEventListener("DOMContentLoaded", function(){
+    syncHomeHeaderAndBetting();
+    new MutationObserver(syncHomeHeaderAndBetting).observe(document.body, { childList: true, subtree: true });
+  });
+  setInterval(syncHomeHeaderAndBetting, 1200);
+})();
+</script>
+<!-- ==== /MICKSTER VAULT REAL FULLSCREEN FIX ==== -->
+
 </body>
 </html>
