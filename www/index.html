@@ -3074,5 +3074,100 @@
 </script>
 <!-- ==== /MICKSTER VAULT FINAL SPA & LIVESCORE ==== -->
 
+
+<!-- ==== MICKSTER VAULT: TEAM LOGOS ON SCOREBOARD & MATCH CENTER ==== -->
+<script>
+(function(){
+  const CLUB_LOGOS = {
+    "aek athens": "https://upload.wikimedia.org/wikipedia/en/2/26/AEK_Athens_F.C._logo.svg",
+    "galatasaray": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Galatasaray_Sports_Club_Logo.png",
+    "as roma": "https://upload.wikimedia.org/wikipedia/en/f/f7/AS_Roma_logo_%282017%29.svg",
+    "roma": "https://upload.wikimedia.org/wikipedia/en/f/f7/AS_Roma_logo_%282017%29.svg",
+    "sporting": "https://upload.wikimedia.org/wikipedia/en/e/e1/Sporting_Clube_de_Portugal_%28Logo%29.svg",
+    "aston villa": "https://upload.wikimedia.org/wikipedia/en/9/9f/Aston_Villa_logo.svg",
+    "psg": "https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg",
+    "paris sg": "https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg",
+    "barcelona": "https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg",
+    "man city": "https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg",
+    "manchester city": "https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg",
+    "real madrid": "https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg",
+    "arsenal": "https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg",
+    "liverpool": "https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg",
+    "chelsea": "https://upload.wikimedia.org/wikipedia/en/c/cc/Chelsea_FC.svg",
+    "bayern": "https://upload.wikimedia.org/wikipedia/commons/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg",
+    "inter": "https://upload.wikimedia.org/wikipedia/commons/0/05/FC_Internazionale_Milano_2021.svg",
+    "juventus": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Juventus_FC_-_logo_black_%28Italy%29.svg",
+    "simba": "https://upload.wikimedia.org/wikipedia/en/thumb/5/5e/Simba_SC_logo.svg/240px-Simba_SC_logo.svg.png",
+    "young africans": "https://upload.wikimedia.org/wikipedia/en/thumb/8/88/Young_Africans_SC_logo.svg/240px-Young_Africans_SC_logo.svg.png",
+    "azam": "https://upload.wikimedia.org/wikipedia/en/thumb/3/38/Azam_FC_logo.svg/240px-Azam_FC_logo.svg.png"
+  };
+
+  function getMatchesPool(){
+    return window.scoresData || window.matchesData || window.allMatches || window.liveMatches || [];
+  }
+
+  function findTeamLogoUrl(teamName){
+    const clean = String(teamName || "").trim().toLowerCase();
+    if(!clean) return "";
+    const pool = getMatchesPool();
+    for(const m of pool){
+      const h = String(m.homeName || m.home || m.strHomeTeam || "").trim().toLowerCase();
+      const a = String(m.awayName || m.away || m.strAwayTeam || "").trim().toLowerCase();
+      if(h && (clean === h || clean.includes(h) || h.includes(clean))){
+        const u = m.homeLogo || m.homeBadge || m.strHomeTeamBadge || "";
+        if(/^https?:\/\//i.test(u)) return u;
+      }
+      if(a && (clean === a || clean.includes(a) || a.includes(clean))){
+        const u = m.awayLogo || m.awayBadge || m.strAwayTeamBadge || "";
+        if(/^https?:\/\//i.test(u)) return u;
+      }
+    }
+    for(const k of Object.keys(CLUB_LOGOS)){
+      if(clean.includes(k)) return CLUB_LOGOS[k];
+    }
+    const initials = clean.replace(/[^a-z0-9]/g, "").slice(0, 2).toUpperCase() || "FC";
+    return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="32" fill="#172131"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#00e676" font-family="sans-serif" font-size="22" font-weight="800">${initials}</text></svg>`);
+  }
+
+  function injectTeamLogosIntoCards(){
+    const cards = document.querySelectorAll(".box-card, .mv-pro-card, .mv-ls-item");
+    cards.forEach(card => {
+      if(card.closest("#mvMcModal, #mvScoreCenter, #mvProModal")) return;
+      const leaves = Array.from(card.querySelectorAll("span, div, strong, p")).filter(el => {
+        if(el.children.length !== 0 || el.dataset.mvLogoDone) return false;
+        const txt = (el.textContent || "").trim();
+        if(!txt || txt.length < 2 || txt.length > 35) return false;
+        if(/^(live|ht|ft|pin|🔔|🔔\s*on|\d+|[-+]?\d+'?)$/i.test(txt)) return false;
+        // Hakikisha haipo kwenye header ya ligi
+        const prev = el.previousElementSibling;
+        if(prev && prev.tagName === "IMG") return false;
+        return true;
+      });
+
+      leaves.slice(0, 2).forEach(el => {
+        el.dataset.mvLogoDone = "1";
+        const name = (el.textContent || "").trim();
+        const img = document.createElement("img");
+        img.src = findTeamLogoUrl(name);
+        img.alt = name;
+        img.style.cssText = "width:20px;height:20px;border-radius:50%;object-fit:contain;background:#0e1520;border:1px solid rgba(255,255,255,0.14);display:inline-block;vertical-align:middle;margin-right:7px;flex-shrink:0;";
+        img.onerror = function(){
+          this.onerror = null;
+          this.src = findTeamLogoUrl("");
+        };
+        el.parentNode.insertBefore(img, el);
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    injectTeamLogosIntoCards();
+    new MutationObserver(injectTeamLogosIntoCards).observe(document.body, { childList: true, subtree: true });
+    setInterval(injectTeamLogosIntoCards, 2000);
+  });
+})();
+</script>
+<!-- ==== /MICKSTER VAULT: TEAM LOGOS ON SCOREBOARD & MATCH CENTER ==== -->
+
 </body>
 </html>
