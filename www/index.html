@@ -3746,55 +3746,65 @@
 </script>
 <!-- ==== /MICKSTER VAULT CLEAN FINAL ==== -->
 
-<!-- ==== MICKSTER VAULT CLEAN FINAL ==== -->
+<!-- ==== MICKSTER VAULT REAL FULLSCREEN FIX ==== -->
 <style>
-  /* 1. Top box: MICKSTER VAULT kubwa kushoto, CHANNEL & SOCIALS juu ya icons kulia */
+  /* Ondoa title ya pili ya MICKSTER VAULT iliyojirudia chini ya box la socials */
+  #mvBigLeftTitle, .mv-top-brand-lg { display: none !important; }
+
+  /* Weka jina MICKSTER VAULT kubwa zuri kushoto juu ndani ya box la socials */
   #mvHomeSideSocials {
-    display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 10px !important;
-    padding: 12px 14px !important;
   }
-  #mvBoxBrandTitle {
-    font-size: 22px !important;
+  .mv-left-brand-in-box {
+    font-size: 20px !important;
     font-weight: 900 !important;
     letter-spacing: 0.6px !important;
     color: #ffffff !important;
     text-transform: uppercase !important;
-    line-height: 1.05 !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
   }
-  #mvBoxBrandTitle span {
+  .mv-left-brand-in-box span {
     color: #00e676 !important;
   }
-  #mvHomeSideRightStack {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-end !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    flex-shrink: 0 !important;
-  }
-  #mvHomeSideSocialsRow {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
+
+  /* Fanya kadi na icon za betting ziwe ndogo na safi */
+  .mv-bet-clean-grid, .mv-bet-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 8px !important;
+    padding: 0 15px 12px !important;
+  }
+  .mv-bet-clean-grid .brand-tile,
+  .mv-bet-grid .brand-tile {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    padding: 8px 10px !important;
+    min-height: 40px !important;
+    border-radius: 10px !important;
+  }
+  .mv-bet-clean-grid .brand-img-icon,
+  .mv-bet-grid .brand-img-icon {
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 5px !important;
+    object-fit: contain !important;
+    margin: 0 !important;
+  }
+  .mv-bet-clean-grid .brand-name,
+  .mv-bet-grid .brand-name {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.1 !important;
+    margin: 0 !important;
   }
 
-  /* Ondoa pin ya zamani ndani ya kadi ili ibaki kengele na More > moja tu */
-  .box-card .pin-btn {
-    display: none !important;
-  }
-  .box-card .mv-more-btn:not(:last-of-type),
-  .box-card .mv-more-action:not(:last-of-type) {
-    display: none !important;
-  }
-
-  /* 2. Full Screen Match View (inafungwa na kitufe cha simu, hakuna button ya Rudi) */
+  /* Full Screen Match Page (sio pop-up ndogo) */
   #mvFullMatchScreen {
     position: fixed;
     inset: 0;
@@ -3809,32 +3819,39 @@
   #mvFullMatchScreen.open {
     display: flex !important;
   }
-  .mv-fm-header {
+  .mv-fm-topbar {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding-bottom: 10px;
-    margin-bottom: 12px;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
     border-bottom: 1px solid rgba(255,255,255,0.08);
   }
-  .mv-fm-teams-banner {
+  .mv-fm-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: #121a24;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #00e676;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mv-fm-hero {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 10px;
-    padding: 14px 12px;
+    padding: 16px 12px;
     border-radius: 16px;
     background: #0d131c;
-    border: 1px solid rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.08);
     text-align: center;
     margin-bottom: 14px;
-  }
-  .mv-fm-team-title {
-    font-size: 13.5px;
-    font-weight: 800;
-    color: #f8fafc;
-    line-height: 1.25;
-    word-break: break-word;
   }
   .mv-fm-tabs {
     display: flex;
@@ -3858,7 +3875,7 @@
     border-color: #00e676;
     font-weight: 800;
   }
-  .mv-fm-row {
+  .mv-fm-stat-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3889,10 +3906,12 @@
 </style>
 
 <div id="mvFullMatchScreen">
-  <div class="mv-fm-header">
+  <div class="mv-fm-topbar">
+    <button type="button" class="mv-fm-back" onclick="window.mvCloseFullMatch()">&larr; Rudi</button>
     <div id="mvFmLeague" style="font-size:13px;font-weight:800;color:#00e676;text-align:center;">MATCH CENTER</div>
+    <div style="width:62px;"></div>
   </div>
-  <div class="mv-fm-teams-banner" id="mvFmBanner"></div>
+  <div class="mv-fm-hero" id="mvFmHero"></div>
   <div class="mv-fm-tabs">
     <button type="button" class="mv-fm-tab active" id="mv-fmtab-stats" onclick="window.mvSelectFmTab('stats')">Stats</button>
     <button type="button" class="mv-fm-tab" id="mv-fmtab-lineups" onclick="window.mvSelectFmTab('lineups')">Lineups</button>
@@ -3907,153 +3926,126 @@
 
 <script>
 (function(){
-  function organizeTopBox(){
+  function syncHomeHeaderAndBetting(){
     const box = document.getElementById("mvHomeSideSocials");
-    if(!box) return;
-
-    let brand = document.getElementById("mvBoxBrandTitle");
-    if(!brand){
-      brand = document.createElement("div");
-      brand.id = "mvBoxBrandTitle";
-      brand.innerHTML = 'MICKSTER <span>VAULT</span>';
+    if(box && !document.getElementById("mvBoxBrandTitle")){
+      const bTitle = document.createElement("div");
+      bTitle.id = "mvBoxBrandTitle";
+      bTitle.className = "mv-left-brand-in-box";
+      bTitle.innerHTML = 'MICKSTER <span>VAULT</span>';
+      box.prepend(bTitle);
     }
 
-    let rightStack = document.getElementById("mvHomeSideRightStack");
-    if(!rightStack){
-      rightStack = document.createElement("div");
-      rightStack.id = "mvHomeSideRightStack";
-    }
-
-    const row = document.getElementById("mvHomeSideSocialsRow");
-    const label = Array.from(box.children).find(c =>
-      c.id !== "mvBoxBrandTitle" &&
-      c.id !== "mvHomeSideRightStack" &&
-      c.id !== "mvHomeSideSocialsRow" &&
-      /channel\s*&\s*socials/i.test((c.textContent || "").trim())
-    );
-
-    if(label && !rightStack.contains(label)){
-      label.style.fontSize = "10.5px";
-      label.style.fontWeight = "800";
-      label.style.color = "#94a3b8";
-      label.style.letterSpacing = "0.4px";
-      rightStack.appendChild(label);
-    }
-    if(row && !rightStack.contains(row)){
-      rightStack.appendChild(row);
-    }
-
-    if(!box.contains(brand)) box.prepend(brand);
-    if(!box.contains(rightStack)) box.appendChild(rightStack);
-
-    // Ondoa duplicate ya More > ndani ya kadi moja
-    document.querySelectorAll(".box-card").forEach(card => {
-      const btns = Array.from(card.querySelectorAll(".mv-more-btn, .mv-more-action"));
-      btns.slice(1).forEach(b => b.remove());
+    // Ficha jina la pili la MICKSTER VAULT lililo chini ya box la socials likijirudia
+    document.querySelectorAll("div, h1, h2, h3, span").forEach(el => {
+      if(el.closest("#mvHomeSideSocials, #mvFullMatchScreen, nav")) return;
+      const t = (el.textContent || "").trim();
+      if(t === "MICKSTER VAULT" && el.children.length === 0){
+        const r = el.getBoundingClientRect();
+        if(r.top > 70 && r.top < 240){
+          el.style.display = "none";
+        }
+      }
     });
+
+    const firstTile = document.querySelector("a.brand-tile");
+    if(firstTile && firstTile.parentElement && !firstTile.parentElement.classList.contains("mv-bet-clean-grid")){
+      firstTile.parentElement.classList.add("mv-bet-clean-grid");
+    }
   }
 
-  function extractTeamsAndStatus(card){
+  function isMatchNotStarted(statusText){
+    const st = String(statusText || "").trim().toLowerCase();
+    if(!st) return true;
+    return /^(ns|not\s*started|scheduled|upcoming|tbd|pst|postponed)$/i.test(st) || /^\d{1,2}:\d{2}(\s*(am|pm))?$/i.test(st);
+  }
+
+  window.mvOpenFullMatch = function(card){
     const lines = (card && card.innerText || "").split("\n").map(s => s.trim()).filter(Boolean);
     const league = lines[0] || "Football";
-    const statusLine = lines.find(l => /^(LIVE|HT|FT|NS|1H|2H|\d+'|\d{1,2}:\d{2}|UPCOMING)/i.test(l) && l.length <= 28) || "NS";
+    const status = lines.find(l => /^(LIVE|HT|FT|NS|1H|2H|\d+'|\d{1,2}:\d{2})/i.test(l) && l.length <= 16) || "NS";
+    const teams = [];
+    lines.forEach(l => {
+      if(l === league || l === status || /^pin$/i.test(l) || /^🔔/i.test(l) || /^more/i.test(l)) return;
+      const m = l.match(/^(.+?)\s+(\d+|-)$/);
+      if(m && m[1].trim().length >= 2) teams.push({ name: m[1].trim(), score: m[2].trim() });
+    });
+    const home = teams[0] || { name: lines[1] || "Home", score: "-" };
+    const away = teams[1] || { name: lines[2] || "Away", score: "-" };
 
-    // Jaribu kupata majina ya timu kutoka kwenye data ya mechi kwanza
     const pools = [window.scoresData, window.matchesData, window.allMatches, window.liveMatches];
-    const joinedLower = lines.join(" ").toLowerCase();
     let matched = null;
     for(const arr of pools){
       if(!Array.isArray(arr)) continue;
       matched = arr.find(m => {
-        const mh = String(m.homeName || m.home || m.strHomeTeam || "").trim().toLowerCase();
-        const ma = String(m.awayName || m.away || m.strAwayTeam || "").trim().toLowerCase();
-        return (mh && joinedLower.includes(mh)) || (ma && joinedLower.includes(ma));
+        const mh = String(m.homeName || m.home || m.strHomeTeam || "").toLowerCase();
+        const ma = String(m.awayName || m.away || m.strAwayTeam || "").toLowerCase();
+        return (mh && home.name.toLowerCase().includes(mh)) || (ma && away.name.toLowerCase().includes(ma));
       });
       if(matched) break;
     }
 
-    let homeName = matched ? (matched.homeName || matched.home || matched.strHomeTeam || "") : "";
-    let awayName = matched ? (matched.awayName || matched.away || matched.strAwayTeam || "") : "";
+    const notStarted = isMatchNotStarted(status);
+    const hScoreDisplay = notStarted ? "-" : (home.score || "0");
+    const aScoreDisplay = notStarted ? "-" : (away.score || "0");
 
-    if(!homeName || !awayName){
-      const candidates = lines.filter(l => {
-        if(l === league || l === statusLine) return false;
-        if(/^(pin|pinned|🔔|🔔\s*on|more\s*>?|more\s*›|live|ht|ft|ns|\d+|[-+]?\d+'?)$/i.test(l)) return false;
-        if(/upcoming|•|leo|kesho|laliga|league|cup|premier|serie|bundesliga/i.test(l) && l.split(" ").length > 3) return false;
-        return /^[A-Za-z0-9\s.&'-]{2,28}$/.test(l);
-      });
-      if(!homeName) homeName = candidates[0] || "Home Team";
-      if(!awayName) awayName = candidates[1] || "Away Team";
-    }
-
-    const notStarted = /^(ns|not\s*started|scheduled|upcoming|tbd|pst|postponed)/i.test(statusLine) || /^\d{1,2}:\d{2}/.test(statusLine);
-    const hScore = notStarted ? "-" : (matched && matched.homeScore !== undefined ? matched.homeScore : "-");
-    const aScore = notStarted ? "-" : (matched && matched.awayScore !== undefined ? matched.awayScore : "-");
-
-    return { league, status: statusLine, homeName, awayName, hScore, aScore, notStarted, matched };
-  }
-
-  window.mvOpenFullMatch = function(card){
-    const info = extractTeamsAndStatus(card);
-    const m = info.matched || {};
-
-    document.getElementById("mvFmLeague").textContent = info.league;
-    document.getElementById("mvFmBanner").innerHTML = `
-      <div class="mv-fm-team-title">${info.homeName}</div>
+    document.getElementById("mvFmLeague").textContent = league;
+    document.getElementById("mvFmHero").innerHTML = `
+      <div style="font-size:13.5px;font-weight:800;">${home.name}</div>
       <div>
-        <div style="font-size:22px;font-weight:900;color:#00e676;">${info.hScore} - ${info.aScore}</div>
-        <div style="font-size:11px;color:#94a3b8;font-weight:700;">${info.status}</div>
+        <div style="font-size:24px;font-weight:900;color:#00e676;">${hScoreDisplay} - ${aScoreDisplay}</div>
+        <div style="font-size:11px;color:#94a3b8;font-weight:700;">${status}</div>
       </div>
-      <div class="mv-fm-team-title">${info.awayName}</div>
+      <div style="font-size:13.5px;font-weight:800;">${away.name}</div>
     `;
 
-    // Stats halisi pekee: mechi haijaanza = "-" kwa yote
-    const st = m.stats || {};
-    const rows = [
-      ["Possession (%)", st.possessionHome, st.possessionAway],
-      ["Shots", st.shotsHome, st.shotsAway],
-      ["Shots on Target", st.onTargetHome, st.onTargetAway],
-      ["Corners", st.cornersHome, st.cornersAway],
-      ["Fouls", st.foulsHome, st.foulsAway],
-      ["Yellow Cards", st.yellowHome, st.yellowAway],
-      ["Red Cards", st.redHome, st.redAway]
+    // Stats halisi pekee: kama mechi haijaanza, weka "-" (dash) tu
+    const stObj = (matched && matched.stats) || {};
+    const statFields = [
+      ["Possession (%)", stObj.possessionHome, stObj.possessionAway],
+      ["Shots", stObj.shotsHome, stObj.shotsAway],
+      ["Shots on Target", stObj.onTargetHome, stObj.onTargetAway],
+      ["Corners", stObj.cornersHome, stObj.cornersAway],
+      ["Fouls", stObj.foulsHome, stObj.foulsAway],
+      ["Yellow Cards", stObj.yellowHome, stObj.yellowAway],
+      ["Red Cards", stObj.redHome, stObj.redAway]
     ];
-    document.getElementById("mv-fmpanel-stats").innerHTML = rows.map(([label, hv, av]) => {
-      const left = (info.notStarted || hv === undefined || hv === null || hv === "") ? "-" : hv;
-      const right = (info.notStarted || av === undefined || av === null || av === "") ? "-" : av;
-      return `<div class="mv-fm-row">
-        <strong style="color:#00e676;">${left}</strong>
+    document.getElementById("mv-fmpanel-stats").innerHTML = statFields.map(([label, hv, av]) => {
+      const leftVal = (notStarted || hv === undefined || hv === null || hv === "") ? "-" : hv;
+      const rightVal = (notStarted || av === undefined || av === null || av === "") ? "-" : av;
+      return `<div class="mv-fm-stat-row">
+        <strong style="color:#00e676;">${leftVal}</strong>
         <span style="color:#cbd5e1;font-weight:700;">${label}</span>
-        <strong style="color:#60a5fa;">${right}</strong>
+        <strong style="color:#60a5fa;">${rightVal}</strong>
       </div>`;
     }).join("");
 
     // Lineups halisi kama zipo, vinginevyo "-"
-    const hLine = (m.lineups && Array.isArray(m.lineups.home) && m.lineups.home.length) ? m.lineups.home : ["-"];
-    const aLine = (m.lineups && Array.isArray(m.lineups.away) && m.lineups.away.length) ? m.lineups.away : ["-"];
+    const hPlayers = (matched && matched.lineups && Array.isArray(matched.lineups.home) && matched.lineups.home.length) ? matched.lineups.home : ["-"];
+    const aPlayers = (matched && matched.lineups && Array.isArray(matched.lineups.away) && matched.lineups.away.length) ? matched.lineups.away : ["-"];
     document.getElementById("mv-fmpanel-lineups").innerHTML = `
       <div class="mv-fm-2col">
-        <div class="mv-fm-col"><div style="font-size:12px;font-weight:800;color:#00e676;margin-bottom:8px;">${info.homeName}</div>${hLine.map(p => `<div class="mv-fm-line">${p}</div>`).join("")}</div>
-        <div class="mv-fm-col"><div style="font-size:12px;font-weight:800;color:#60a5fa;margin-bottom:8px;">${info.awayName}</div>${aLine.map(p => `<div class="mv-fm-line">${p}</div>`).join("")}</div>
+        <div class="mv-fm-col"><div style="font-size:12px;font-weight:800;color:#00e676;margin-bottom:8px;">${home.name}</div>${hPlayers.map(p => `<div class="mv-fm-line">${p}</div>`).join("")}</div>
+        <div class="mv-fm-col"><div style="font-size:12px;font-weight:800;color:#60a5fa;margin-bottom:8px;">${away.name}</div>${aPlayers.map(p => `<div class="mv-fm-line">${p}</div>`).join("")}</div>
       </div>
     `;
 
     // Events halisi kama zipo, vinginevyo "-"
-    const evs = (Array.isArray(m.events) && m.events.length) ? m.events : null;
-    document.getElementById("mv-fmpanel-events").innerHTML = evs
-      ? evs.map(ev => `<div class="mv-fm-row"><span><strong style="color:#00e676;">${ev.minute || "-"}</strong> ${ev.type || ev.label || "Event"}</span><span style="color:#94a3b8;">${ev.player || ev.detail || "-"}</span></div>`).join("")
-      : `<div class="mv-fm-row"><span>Match Events</span><strong>-</strong></div>`;
+    const evList = (matched && Array.isArray(matched.events) && matched.events.length) ? matched.events : null;
+    document.getElementById("mv-fmpanel-events").innerHTML = evList
+      ? evList.map(ev => `<div class="mv-fm-stat-row"><span><strong style="color:#00e676;">${ev.minute || "-"}</strong> ${ev.type || ev.label || "Event"}</span><span style="color:#94a3b8;">${ev.player || ev.detail || "-"}</span></div>`).join("")
+      : `<div class="mv-fm-stat-row"><span>Events</span><strong>-</strong></div>`;
 
     // Watch Live inaonekana tu kama mechi ina stream link halisi
-    const streamUrl = String(m.streamUrl || m.liveUrl || m.videoUrl || m.tvUrl || "").trim();
+    const streamUrl = matched ? String(matched.streamUrl || matched.liveUrl || matched.videoUrl || matched.tvUrl || "").trim() : "";
     const hasStream = /^https?:\/\//i.test(streamUrl);
     const liveTab = document.getElementById("mv-fmtab-live");
     const livePanel = document.getElementById("mv-fmpanel-live");
     if(hasStream){
       liveTab.style.display = "";
       if(/\.m3u8(\?|$)/i.test(streamUrl)){
-        livePanel.innerHTML = `<div class="mv-fm-col"><video id="mvFmVid" controls autoplay playsinline style="width:100%;max-height:260px;border-radius:10px;background:#000;"></video></div>`;
-        const vid = document.getElementById("mvFmVid");
+        livePanel.innerHTML = `<div class="mv-fm-col"><video id="mvFmVideo" controls autoplay playsinline style="width:100%;max-height:260px;border-radius:10px;background:#000;"></video></div>`;
+        const vid = document.getElementById("mvFmVideo");
         if(vid){
           if(window.Hls && window.Hls.isSupported()){ const h = new window.Hls(); h.loadSource(streamUrl); h.attachMedia(vid); }
           else { vid.src = streamUrl; }
@@ -4068,9 +4060,11 @@
     }
 
     window.mvSelectFmTab("stats");
-    const modal = document.getElementById("mvFullMatchScreen");
-    modal.classList.add("open");
-    try { history.pushState({ mvFullMatch: 1 }, ""); } catch (_) {}
+    document.getElementById("mvFullMatchScreen").classList.add("open");
+  };
+
+  window.mvCloseFullMatch = function(){
+    document.getElementById("mvFullMatchScreen").classList.remove("open");
   };
 
   window.mvSelectFmTab = function(tab){
@@ -4082,20 +4076,12 @@
     });
   };
 
-  // Kufunga kwa kitufe cha nyuma cha simu / history back
-  window.addEventListener("popstate", function(){
-    const modal = document.getElementById("mvFullMatchScreen");
-    if(modal && modal.classList.contains("open")){
-      modal.classList.remove("open");
-    }
-  });
-
   document.addEventListener("click", function(e){
-    const btn = e.target.closest(".mv-more-btn, .mv-more-action, button, a, span");
-    if(btn && !btn.closest("#mvFullMatchScreen")){
-      const tx = (btn.innerText || "").trim().toLowerCase();
-      if(btn.classList.contains("mv-more-btn") || btn.classList.contains("mv-more-action") || tx === "more" || tx === "more >" || tx === "more ›"){
-        const card = btn.closest(".box-card, .mv-pro-card, .mv-ls-item, div, li, article");
+    const target = e.target.closest(".mv-more-btn, .mv-more-action, button, a, span");
+    if(target && !target.closest("#mvFullMatchScreen")){
+      const tx = (target.innerText || "").trim().toLowerCase();
+      if(target.classList.contains("mv-more-btn") || target.classList.contains("mv-more-action") || tx === "more" || tx === "more >" || tx === "more ›"){
+        const card = target.closest(".box-card, .mv-pro-card, .mv-ls-item, div, li, article");
         if(card){
           e.preventDefault();
           e.stopPropagation();
@@ -4108,13 +4094,13 @@
   }, true);
 
   document.addEventListener("DOMContentLoaded", function(){
-    organizeTopBox();
-    new MutationObserver(organizeTopBox).observe(document.body, { childList: true, subtree: true });
+    syncHomeHeaderAndBetting();
+    new MutationObserver(syncHomeHeaderAndBetting).observe(document.body, { childList: true, subtree: true });
   });
-  setInterval(organizeTopBox, 1000);
+  setInterval(syncHomeHeaderAndBetting, 1200);
 })();
 </script>
-<!-- ==== /MICKSTER VAULT CLEAN FINAL ==== -->
+<!-- ==== /MICKSTER VAULT REAL FULLSCREEN FIX ==== -->
 
 </body>
 </html>
