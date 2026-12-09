@@ -383,7 +383,7 @@
             </div>
 
             <div class="drawer-nav">
-                <div class="drawer-link" data-tab="scores" onclick="selectMenuTab('scores')">
+                <div class="drawer-link" data-tab="scores" onclick="openLiveScorePage();selectMenuTab('scores')">
                     <i class="fa-solid fa-futbol"></i><span>Livescore</span>
                 </div>
                 <div class="drawer-link" data-tab="betting" onclick="selectMenuTab('betting')">
@@ -481,23 +481,19 @@
 
         <!-- LIVESCORE -->
         <section id="sec-scores" class="hidden">
-            <div class="section-title">
-                <span>LIVESCORE</span>
-                <button class="chip" onclick="loadLivescores(true)">Refresh</button>
-            </div>
-            <div class="score-controls">
-                <input id="score-search-input" type="text" class="score-search" placeholder="Tafuta timu au ligi..." oninput="applyScoreFilters()">
-                <select id="score-league-select" class="score-select" onchange="applyScoreFilters()">
-                    <option value="ALL">Ligi Zote</option>
-                </select>
-            </div>
-            <div class="chip-row">
-                <button class="chip active" onclick="filterScores('ALL', this)">Zote</button>
-                <button class="chip" onclick="filterScores('LIVE', this)">Live</button>
-                <button class="chip" onclick="filterScores('UPCOMING', this)">Zijazo</button>
-            </div>
-            <div class="list-stack" id="scores-list"></div>
-        </section>
+<div id="mickster-livescore-page" style="position:fixed;inset:0;z-index:9500;background:#05080a;display:none;flex-direction:column;">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#0f141a;border-bottom:1px solid rgba(0,230,118,0.22);gap:8px;">
+    <button type="button" onclick="closeLiveScorePage()" style="background:#161d24;color:#e2e8f0;border:1px solid rgba(255,255,255,0.12);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">
+      <i class="fa-solid fa-arrow-left"></i> Rudi
+    </button>
+    <span style="font-size:13px;font-weight:800;color:#00E676;letter-spacing:0.5px;">LIVESCORE</span>
+    <button type="button" onclick="reloadLiveScorePage()" style="background:rgba(0,230,118,0.14);color:#00E676;border:1px solid rgba(0,230,118,0.35);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">
+      <i class="fa-solid fa-rotate-right"></i> Refresh
+    </button>
+  </div>
+  <iframe id="mickster-livescore-frame" src="" style="flex:1;width:100%;height:100%;border:none;background:#05080a;" allowfullscreen allow="autoplay; encrypted-media; fullscreen"></iframe>
+</div>
+</section>
 
         <!-- BETTING SLIP -->
         <section id="sec-betting" class="hidden">
@@ -1848,6 +1844,39 @@
     else { window.open("https://wa.me/?text=" + encodeURIComponent("Habari MICKSTER VAULT, nahitaji: " + (item.name || "")), "_blank", "noopener,noreferrer"); }
   };
 })();
+</script>
+
+
+<script>
+const LIVESCORE_PAGE_URL = "https://mickster19.github.io/livescore/";
+function openLiveScorePage(url = LIVESCORE_PAGE_URL) {
+  const page = document.getElementById("mickster-livescore-page");
+  const frame = document.getElementById("mickster-livescore-frame");
+  if (page) page.style.display = "flex";
+  if (frame) {
+    if (!frame.src || frame.src === "about:blank") {
+      frame.src = url;
+    } else if (frame.src !== url) {
+      frame.src = url;
+    }
+  }
+  try { history.pushState({ micksterLivescoreOpen: true }, ""); } catch (_) {}
+  return false;
+}
+function closeLiveScorePage() {
+  const page = document.getElementById("mickster-livescore-page");
+  if (page) page.style.display = "none";
+}
+function reloadLiveScorePage() {
+  const frame = document.getElementById("mickster-livescore-frame");
+  if (frame) frame.src = LIVESCORE_PAGE_URL;
+}
+window.addEventListener("popstate", () => {
+  const page = document.getElementById("mickster-livescore-page");
+  if (page && page.style.display === "flex") {
+    page.style.display = "none";
+  }
+});
 </script>
 
 </body>
