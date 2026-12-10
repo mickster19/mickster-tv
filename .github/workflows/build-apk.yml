@@ -17,6 +17,17 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Cache Gradle packages and wrapper
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
 
       - name: Install Android SDK packages
         run: |
@@ -44,12 +55,22 @@ jobs:
       - name: Create gradle wrapper if missing
         run: |
           if [ ! -f "./gradlew" ]; then
-            gradle wrapper --gradle-version 8.7
+            for i in 1 2 3; do
+              gradle wrapper --gradle-version 8.7 && break
+              echo "Retrying gradle wrapper ($i/3)..."
+              sleep 10
+            done
           fi
           chmod +x ./gradlew
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --console=plain
+        run: |
+          for i in 1 2 3; do
+            ./gradlew assembleDebug --console=plain && exit 0
+            echo "Build attempt $i failed (possible 429 rate limit), retrying in 15s..."
+            sleep 15
+          done
+          exit 1
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
