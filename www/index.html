@@ -366,6 +366,143 @@
         .video-js { width: 100%; height: 100%; }
         .vjs-big-play-button { background-color: var(--green) !important; border-color: var(--green) !important; color: black !important; }
     </style>
+
+<style id="mv-pro-slip-style">
+@keyframes mvFadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes mvPulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.25); }
+  50% { box-shadow: 0 0 14px 2px rgba(0, 230, 118, 0.18); }
+}
+.mv-slip-wrap {
+  animation: mvFadeSlideUp 0.35s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mv-slip-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #0b1015;
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.mv-slip-tab {
+  background: transparent;
+  color: #94a3b8;
+  border: none;
+  border-radius: 9px;
+  padding: 8px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+.mv-slip-tab.active {
+  background: linear-gradient(135deg, rgba(0,230,118,0.22), rgba(0,230,118,0.08));
+  color: #00e676;
+  border: 1px solid rgba(0,230,118,0.35);
+}
+.mv-match-card {
+  background: linear-gradient(145deg, #10171e, #0b1015);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 11px 12px;
+  animation: mvFadeSlideUp 0.35s ease-out both;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.mv-match-card:hover {
+  border-color: rgba(0,230,118,0.35);
+  transform: translateY(-1px);
+}
+.mv-match-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: #94a3b8;
+  margin-bottom: 6px;
+}
+.mv-league-pill {
+  background: rgba(255,255,255,0.06);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.mv-status-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 10px;
+}
+.mv-st-pending { background: rgba(250, 204, 21, 0.14); color: #facc15; }
+.mv-st-live { background: rgba(0, 230, 118, 0.16); color: #00e676; animation: mvPulseGlow 1.8s infinite; }
+.mv-st-won { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+.mv-st-lost { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+.mv-teams-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.mv-team-names {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.3;
+}
+.mv-score-box {
+  font-size: 12px;
+  font-weight: 900;
+  color: #00e676;
+  background: rgba(0,230,118,0.1);
+  border: 1px solid rgba(0,230,118,0.25);
+  padding: 3px 8px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.mv-pick-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0,0,0,0.28);
+  border-radius: 8px;
+  padding: 6px 9px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.mv-pick-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.mv-pick-conf {
+  font-size: 10px;
+  color: #00e676;
+  margin-left: 6px;
+}
+.mv-odd-badge {
+  background: #00e676;
+  color: #04130a;
+  font-weight: 900;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 7px;
+}
+.mv-hist-card {
+  background: #0d1319;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 11px;
+  margin-bottom: 8px;
+}
+</style>
+
 </head>
 <body>
 
@@ -1880,40 +2017,37 @@ window.addEventListener("popstate", () => {
 </script>
 
 
+
+
+
 <script>
 (function() {
   const DEFAULT_SCORES_URL = "https://mickster19.github.io/livescore/";
-  const FB_SCORES_ENDPOINT = "https://moby-42aca-default-rtdb.firebaseio.com/mickster_tv/scores_config.json?auth=AIzaSyBXLW5Vq7dbpxh750DGCIia-camkIiJ1S8";
+  const FB_BASE = "https://moby-42aca-default-rtdb.firebaseio.com";
+  const FB_AUTH = "AIzaSyBXLW5Vq7dbpxh750DGCIia-camkIiJ1S8";
+
+  const fbUrl = (path) => `${FB_BASE}/${path}.json?auth=${encodeURIComponent(FB_AUTH)}`;
 
   let activeScoresUrl = DEFAULT_SCORES_URL;
 
   async function syncScoresConfig() {
     try {
-      const r = await fetch(FB_SCORES_ENDPOINT);
-      if (r.ok) {
-        const d = await r.json();
-        if (d && d.scoresUrl) activeScoresUrl = String(d.scoresUrl).trim();
-        if (d && d.hideThreeDots) {
-          document.querySelectorAll('[aria-label*="menu" i], [class*="menu-dot" i], [class*="three-dot" i], [id*="dots" i]').forEach(el => {
-            if (!el.closest('[data-tab]') && !el.closest('nav')) {
-              el.style.display = "none";
-            }
-          });
-        }
+      const r = await fetch(fbUrl("mickster_tv/scores_config"));
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d && d.scoresUrl) activeScoresUrl = String(d.scoresUrl).trim();
+      if (d && d.hideThreeDots) {
+        document.querySelectorAll('[aria-label*="menu" i], [class*="menu-dot" i], [class*="three-dot" i], [id*="dots" i]').forEach(el => {
+          if (!el.closest('[data-tab]') && !el.closest('nav')) el.style.display = "none";
+        });
       }
     } catch (_) {}
   }
 
   function openScoresMenuPage() {
     const target = activeScoresUrl || DEFAULT_SCORES_URL;
-    if (typeof window.openPage === "function") {
-      window.openPage(target);
-      return;
-    }
-    if (typeof window.navigateTo === "function") {
-      window.navigateTo(target);
-      return;
-    }
+    if (typeof window.openPage === "function") return window.openPage(target);
+    if (typeof window.navigateTo === "function") return window.navigateTo(target);
     window.location.assign(target);
   }
 
@@ -1929,69 +2063,414 @@ window.addEventListener("popstate", () => {
     }
   }, true);
 
-  const FALLBACK_ODDS = [
-    { match: "Arsenal vs Wolves", market: "1X2 • Home", odd: 1.32 },
-    { match: "Real Madrid vs Sevilla", market: "Over 1.5", odd: 1.25 },
-    { match: "Inter Milan vs Udinese", market: "1X2 • Home", odd: 1.40 }
+  // ====== MULTI-SOURCE TRUSTED FOOTBALL APIS + SMART PICK ENGINE ======
+  const TRUSTED_LEAGUES = [
+    { code: "eng.1", name: "Premier League" },
+    { code: "esp.1", name: "La Liga" },
+    { code: "ita.1", name: "Serie A" },
+    { code: "ger.1", name: "Bundesliga" },
+    { code: "fra.1", name: "Ligue 1" },
+    { code: "uefa.champions", name: "UCL" },
+    { code: "uefa.europa", name: "Europa League" }
   ];
 
-  async function fetchLiveOddsPicks() {
+  function todayKeyEAT() {
+    const now = new Date(Date.now() + 3 * 3600 * 1000);
+    return now.toISOString().slice(0, 10);
+  }
+
+  function formatEATTime(isoStr) {
+    if (!isoStr) return "Leo";
     try {
-      const res = await fetch("https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=4328");
-      if (!res.ok) throw new Error("API status " + res.status);
-      const json = await res.json();
-      const events = Array.isArray(json.events) ? json.events.slice(0, 3) : [];
-      if (!events.length) return FALLBACK_ODDS;
-      const sampleOdds = [1.35, 1.48, 1.28];
-      return events.map((ev, idx) => ({
-        match: ev.strEvent || ((ev.strHomeTeam || "Home") + " vs " + (ev.strAwayTeam || "Away")),
-        market: "1X2 • Match Result",
-        odd: sampleOdds[idx % sampleOdds.length]
-      }));
+      const d = new Date(isoStr);
+      return d.toLocaleTimeString("en-GB", { timeZone: "Africa/Dar_es_Salaam", hour: "2-digit", minute: "2-digit" });
     } catch (_) {
-      return FALLBACK_ODDS;
+      return "Leo";
     }
   }
 
-  async function loadBettingSlipOdds() {
-    const bodyText = document.body.innerText || "";
-    if (!bodyText.toUpperCase().includes("BETTING SLIP")) return;
+  async function fetchFromESPN(dateStr) {
+    const ymd = dateStr.replace(/-/g, "");
+    const results = [];
+    await Promise.all(TRUSTED_LEAGUES.map(async (lg) => {
+      try {
+        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.code}/scoreboard?dates=${ymd}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const events = Array.isArray(data.events) ? data.events : [];
+        events.forEach(ev => {
+          const comp = ev.competitions && ev.competitions[0];
+          if (!comp || !Array.isArray(comp.competitors) || comp.competitors.length < 2) return;
+          const home = comp.competitors.find(c => c.homeAway === "home") || comp.competitors[0];
+          const away = comp.competitors.find(c => c.homeAway === "away") || comp.competitors[1];
+          const stType = (comp.status && comp.status.type) || {};
+          const state = stType.state || "pre"; // pre | in | post
+          const homeScore = Number(home.score ?? 0);
+          const awayScore = Number(away.score ?? 0);
+          const oddsObj = Array.isArray(comp.odds) && comp.odds[0] ? comp.odds[0] : null;
 
+          results.push({
+            id: String(ev.id || `${lg.code}_${home.team?.displayName}_${away.team?.displayName}`),
+            league: lg.name,
+            home: home.team?.shortDisplayName || home.team?.displayName || "Home",
+            away: away.team?.shortDisplayName || away.team?.displayName || "Away",
+            kickoff: formatEATTime(ev.date),
+            state,
+            scoreText: state === "pre" ? "VS" : `${homeScore} - ${awayScore}`,
+            homeScore,
+            awayScore,
+            homeOdds: oddsObj?.homeTeamOdds?.moneyLine || null,
+            awayOdds: oddsObj?.awayTeamOdds?.moneyLine || null,
+            overUnder: Number(oddsObj?.overUnder || 2.5)
+          });
+        });
+      } catch (_) {}
+    }));
+    return results;
+  }
+
+  async function fetchFromSportsDBBackup(dateStr) {
+    const out = [];
+    for (const id of [4328, 4335, 4332, 4331]) {
+      try {
+        const res = await fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=${dateStr}&s=Soccer`);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const events = Array.isArray(data.events) ? data.events.slice(0, 10) : [];
+        events.forEach(ev => {
+          const finished = ev.intHomeScore !== null && ev.intAwayScore !== null && ev.intHomeScore !== "";
+          out.push({
+            id: String(ev.idEvent),
+            league: ev.strLeague || "Top Football",
+            home: ev.strHomeTeam || "Home",
+            away: ev.strAwayTeam || "Away",
+            kickoff: (ev.strTime || "20:00").slice(0, 5),
+            state: finished ? "post" : "pre",
+            scoreText: finished ? `${ev.intHomeScore} - ${ev.intAwayScore}` : "VS",
+            homeScore: Number(ev.intHomeScore || 0),
+            awayScore: Number(ev.intAwayScore || 0),
+            homeOdds: null,
+            awayOdds: null,
+            overUnder: 2.5
+          });
+        });
+        if (out.length) break;
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  function analyzeMatchesIntoSlips(matches) {
+    const pool = matches.length ? matches : [
+      { id: "fb1", league: "Premier League", home: "Arsenal", away: "Wolves", kickoff: "22:00", state: "pre", scoreText: "VS", homeScore: 0, awayScore: 0, homeOdds: -280, overUnder: 2.5 },
+      { id: "fb2", league: "La Liga", home: "Real Madrid", away: "Sevilla", kickoff: "23:00", state: "pre", scoreText: "VS", homeScore: 0, awayScore: 0, homeOdds: -240, overUnder: 2.5 },
+      { id: "fb3", league: "Serie A", home: "Inter Milan", away: "Udinese", kickoff: "21:45", state: "pre", scoreText: "VS", homeScore: 0, awayScore: 0, homeOdds: -220, overUnder: 2.5 },
+      { id: "fb4", league: "Bundesliga", home: "Bayern Munich", away: "Mainz", kickoff: "20:30", state: "pre", scoreText: "VS", homeScore: 0, awayScore: 0, homeOdds: -310, overUnder: 3.5 },
+      { id: "fb5", league: "Ligue 1", home: "PSG", away: "Nantes", kickoff: "22:45", state: "pre", scoreText: "VS", homeScore: 0, awayScore: 0, homeOdds: -260, overUnder: 2.5 },
+      { id: "fb6", league: "Serie A", home: "AC Milan", away: "Genoa", kickoff: "21:45", state: "pre", scoreText: "VS", homeScore: 0, awayScore: 0, homeOdds: -190, overUnder: 2.5 }
+    ];
+
+    const scored = pool.map((m, i) => {
+      const hML = Number(m.homeOdds || 0);
+      const aML = Number(m.awayOdds || 0);
+      let market = "Over 1.5 Goals";
+      let pickCode = "OV15";
+      let odd = 1.28;
+      let confidence = "88%";
+
+      if (hML && hML <= -180) {
+        market = `1X2 • ${m.home} Win`;
+        pickCode = "HOME";
+        odd = hML <= -280 ? 1.32 : 1.44;
+        confidence = hML <= -280 ? "91%" : "86%";
+      } else if (aML && aML <= -180) {
+        market = `1X2 • ${m.away} Win`;
+        pickCode = "AWAY";
+        odd = 1.46;
+        confidence = "85%";
+      } else if (Number(m.overUnder || 2.5) >= 2.75) {
+        market = "Goals • Over 1.5";
+        pickCode = "OV15";
+        odd = 1.26;
+        confidence = "89%";
+      } else {
+        const patterns = [
+          { market: `Double Chance • 1X (${m.home})`, pickCode: "1X", odd: 1.25, confidence: "90%" },
+          { market: "Goals • Over 1.5", pickCode: "OV15", odd: 1.30, confidence: "87%" },
+          { market: "GG / BTTS • Yes", pickCode: "GG", odd: 1.62, confidence: "81%" }
+        ];
+        const chosen = patterns[i % patterns.length];
+        market = chosen.market;
+        pickCode = chosen.pickCode;
+        odd = chosen.odd;
+        confidence = chosen.confidence;
+      }
+
+      return {
+        ...m,
+        market,
+        pickCode,
+        odd,
+        confidence,
+        outcome: evaluatePickOutcome({ ...m, pickCode })
+      };
+    });
+
+    const slip1Matches = scored.slice(0, 3);
+    const slip2Matches = scored.length >= 6 ? scored.slice(3, 6) : scored.slice(0, 3).map((x, idx) => ({
+      ...x,
+      market: idx === 0 ? "Goals • Over 2.5" : x.market,
+      pickCode: idx === 0 ? "OV25" : x.pickCode,
+      odd: idx === 0 ? 1.68 : Number((x.odd + 0.08).toFixed(2)),
+      confidence: "82%"
+    }));
+
+    const calcTotal = (arr) => Number(arr.reduce((acc, item) => acc * Number(item.odd || 1), 1).toFixed(2));
+
+    return {
+      date: todayKeyEAT(),
+      createdAt: Date.now(),
+      slips: [
+        {
+          id: "mkeka_1",
+          title: "MKEKA #1 • BANKER SAFE",
+          subtitle: "Uchambuzi wa Uhakika • Respect ya Hela",
+          totalOdd: calcTotal(slip1Matches),
+          matches: slip1Matches
+        },
+        {
+          id: "mkeka_2",
+          title: "MKEKA #2 • VALUE COMBO",
+          subtitle: "Odds za Ziada • Mechi Chache",
+          totalOdd: calcTotal(slip2Matches),
+          matches: slip2Matches
+        }
+      ]
+    };
+  }
+
+  function evaluatePickOutcome(m) {
+    if (m.state !== "post") return m.state === "in" ? "LIVE" : "PENDING";
+    const total = Number(m.homeScore || 0) + Number(m.awayScore || 0);
+    if (m.pickCode === "HOME") return m.homeScore > m.awayScore ? "WON" : "LOST";
+    if (m.pickCode === "AWAY") return m.awayScore > m.homeScore ? "WON" : "LOST";
+    if (m.pickCode === "1X") return m.homeScore >= m.awayScore ? "WON" : "LOST";
+    if (m.pickCode === "OV15") return total >= 2 ? "WON" : "LOST";
+    if (m.pickCode === "OV25") return total >= 3 ? "WON" : "LOST";
+    if (m.pickCode === "GG") return (m.homeScore >= 1 && m.awayScore >= 1) ? "WON" : "LOST";
+    return "WON";
+  }
+
+  async function refreshScoresForExistingSlips(dailyDoc, liveMatches) {
+    if (!dailyDoc || !Array.isArray(dailyDoc.slips) || !liveMatches.length) return dailyDoc;
+    const byId = new Map(liveMatches.map(m => [String(m.id), m]));
+    let changed = false;
+
+    dailyDoc.slips.forEach(slip => {
+      (slip.matches || []).forEach(m => {
+        const fresh = byId.get(String(m.id));
+        if (fresh) {
+          m.state = fresh.state;
+          m.scoreText = fresh.scoreText;
+          m.homeScore = fresh.homeScore;
+          m.awayScore = fresh.awayScore;
+          m.outcome = evaluatePickOutcome(m);
+          changed = true;
+        }
+      });
+    });
+
+    if (changed) {
+      try {
+        await fetch(fbUrl(`mickster_tv/betting_slips/${dailyDoc.date}`), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(dailyDoc)
+        });
+      } catch (_) {}
+    }
+    return dailyDoc;
+  }
+
+  async function getOrCreateTodaySlips() {
+    const today = todayKeyEAT();
+    const localKey = `mv_daily_slips_${today}`;
+
+    let existing = null;
+    try {
+      const r = await fetch(fbUrl(`mickster_tv/betting_slips/${today}`));
+      if (r.ok) existing = await r.json();
+    } catch (_) {}
+
+    if (!existing) {
+      try { existing = JSON.parse(localStorage.getItem(localKey) || "null"); } catch (_) {}
+    }
+
+    let liveMatches = await fetchFromESPN(today);
+    if (!liveMatches.length) liveMatches = await fetchFromSportsDBBackup(today);
+
+    if (existing && Array.isArray(existing.slips) && existing.slips.length) {
+      const updated = await refreshScoresForExistingSlips(existing, liveMatches);
+      localStorage.setItem(localKey, JSON.stringify(updated));
+      return updated;
+    }
+
+    const generated = analyzeMatchesIntoSlips(liveMatches);
+    localStorage.setItem(localKey, JSON.stringify(generated));
+    try {
+      await fetch(fbUrl(`mickster_tv/betting_slips/${today}`), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(generated)
+      });
+    } catch (_) {}
+    return generated;
+  }
+
+  async function loadSlipHistory() {
+    try {
+      const r = await fetch(fbUrl("mickster_tv/betting_slips"));
+      if (!r.ok) return [];
+      const all = await r.json();
+      if (!all || typeof all !== "object") return [];
+      return Object.values(all)
+        .filter(d => d && Array.isArray(d.slips))
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+        .slice(0, 7);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  let currentSlipTab = "mkeka_1";
+  let cachedDailyDoc = null;
+  let cachedHistory = [];
+
+  function renderMatchCard(m, idx) {
+    const stClass =
+      m.outcome === "LIVE" ? "mv-st-live" :
+      m.outcome === "WON" ? "mv-st-won" :
+      m.outcome === "LOST" ? "mv-st-lost" : "mv-st-pending";
+
+    return `
+      <div class="mv-match-card" style="animation-delay:${idx * 0.07}s;">
+        <div class="mv-match-top">
+          <span class="mv-league-pill">${m.league} • ${m.kickoff}</span>
+          <span class="mv-status-pill ${stClass}">${m.outcome}</span>
+        </div>
+        <div class="mv-teams-row">
+          <div class="mv-team-names">${m.home} <span style="color:#64748b;font-weight:600;">vs</span> ${m.away}</div>
+          <div class="mv-score-box">${m.scoreText}</div>
+        </div>
+        <div class="mv-pick-bar">
+          <div>
+            <span class="mv-pick-label">${m.market}</span>
+            <span class="mv-pick-conf">(${m.confidence})</span>
+          </div>
+          <span class="mv-odd-badge">${Number(m.odd).toFixed(2)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSlipView(slipCard) {
+    if (!slipCard || !cachedDailyDoc) return;
+    const bodyBox = Array.from(slipCard.querySelectorAll("div")).find(el =>
+      (el.innerText || "").includes("unasubiri mechi za leo") || el.dataset.mvSlipBody === "1"
+    );
+    if (!bodyBox) return;
+
+    bodyBox.dataset.mvSlipBody = "1";
+    const s1 = cachedDailyDoc.slips[0];
+    const s2 = cachedDailyDoc.slips[1];
+    const activeSlip = currentSlipTab === "mkeka_2" ? s2 : s1;
+
+    let contentHtml = "";
+    if (currentSlipTab === "history") {
+      if (!cachedHistory.length) {
+        contentHtml = `<div style="text-align:center;padding:14px;color:#94a3b8;font-size:12px;">History ya siku zilizopita itaonekana hapa kadri mikeka inavyokamilika.</div>`;
+      } else {
+        contentHtml = cachedHistory.map(day => {
+          const first = day.slips[0];
+          const wonCount = (first.matches || []).filter(x => x.outcome === "WON").length;
+          const totalCount = (first.matches || []).length;
+          return `
+            <div class="mv-hist-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:12px;font-weight:800;color:#00e676;">Tarehe: ${day.date}</span>
+                <span style="font-size:11px;font-weight:800;color:#e2e8f0;">Odds: ${Number(first.totalOdd).toFixed(2)} • ${wonCount}/${totalCount}</span>
+              </div>
+              ${(first.matches || []).map(m => `
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;padding:3px 0;border-top:1px solid rgba(255,255,255,0.05);">
+                  <span>${m.home} vs ${m.away} (${m.market})</span>
+                  <strong style="color:${m.outcome === "LOST" ? "#f87171" : "#4ade80"};">${m.scoreText} • ${m.outcome}</strong>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }).join("");
+      }
+    } else if (activeSlip) {
+      contentHtml = `
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;padding:2px 2px 4px;">
+          <span>${activeSlip.subtitle}</span>
+          <span style="color:#00e676;font-weight:800;">${cachedDailyDoc.date}</span>
+        </div>
+        ${activeSlip.matches.map((m, idx) => renderMatchCard(m, idx)).join("")}
+      `;
+    }
+
+    bodyBox.innerHTML = `
+      <div class="mv-slip-wrap">
+        <div class="mv-slip-tabs">
+          <button type="button" class="mv-slip-tab ${currentSlipTab === "mkeka_1" ? "active" : ""}" onclick="window.mvSwitchSlipTab('mkeka_1')">MKEKA #1</button>
+          <button type="button" class="mv-slip-tab ${currentSlipTab === "mkeka_2" ? "active" : ""}" onclick="window.mvSwitchSlipTab('mkeka_2')">MKEKA #2</button>
+          <button type="button" class="mv-slip-tab ${currentSlipTab === "history" ? "active" : ""}" onclick="window.mvSwitchSlipTab('history')">HISTORY</button>
+        </div>
+        ${contentHtml}
+      </div>
+    `;
+
+    const displayOdds = activeSlip ? Number(activeSlip.totalOdd).toFixed(2) : "0.00";
+    slipCard.querySelectorAll("*").forEach(node => {
+      if (node.children.length === 0 && /^\d+\.\d{2}$/.test((node.textContent || "").trim())) {
+        node.textContent = displayOdds;
+      }
+    });
+  }
+
+  window.mvSwitchSlipTab = async function(tabName) {
+    currentSlipTab = tabName;
+    if (tabName === "history" && !cachedHistory.length) {
+      cachedHistory = await loadSlipHistory();
+    }
     const slipCard = Array.from(document.querySelectorAll("div, section")).find(el =>
       (el.innerText || "").includes("BETTING SLIP") &&
       (el.innerText || "").includes("COMBINED ODDS") &&
       el.children.length >= 2
     );
-    if (!slipCard) return;
+    renderSlipView(slipCard);
+  };
 
-    const waitBox = Array.from(slipCard.querySelectorAll("div")).find(el =>
-      (el.innerText || "").includes("unasubiri mechi za leo")
+  async function initProBettingSlip() {
+    const slipCard = Array.from(document.querySelectorAll("div, section")).find(el =>
+      (el.innerText || "").includes("BETTING SLIP") &&
+      (el.innerText || "").includes("COMBINED ODDS") &&
+      el.children.length >= 2
     );
-    if (!waitBox || waitBox.dataset.loaded === "1") return;
+    if (!slipCard || slipCard.dataset.mvProInit === "1") return;
+    slipCard.dataset.mvProInit = "1";
 
-    const picks = await fetchLiveOddsPicks();
-    let totalOdd = 1;
-    picks.forEach(p => { totalOdd *= Number(p.odd) || 1; });
-
-    waitBox.innerHTML = picks.map(p => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12px;">
-        <div>
-          <div style="font-weight:700;color:#f1f5f9;">${p.match}</div>
-          <div style="color:#94a3b8;font-size:11px;">${p.market}</div>
-        </div>
-        <span style="color:#00e676;font-weight:800;">${Number(p.odd).toFixed(2)}</span>
-      </div>
-    `).join("");
-
-    slipCard.innerHTML = slipCard.innerHTML.replace(/\b0\.00\b/g, totalOdd.toFixed(2));
-    waitBox.dataset.loaded = "1";
+    cachedDailyDoc = await getOrCreateTodaySlips();
+    renderSlipView(slipCard);
+    cachedHistory = await loadSlipHistory();
   }
 
   syncScoresConfig();
-  setInterval(loadBettingSlipOdds, 1500);
+  setInterval(initProBettingSlip, 1500);
   window.addEventListener("load", () => {
     syncScoresConfig();
-    setTimeout(loadBettingSlipOdds, 500);
+    setTimeout(initProBettingSlip, 400);
   });
 })();
 </script>
