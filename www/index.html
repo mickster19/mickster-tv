@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sw">
+<html lang="sw" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,17 +16,48 @@
 
     <style>
         :root {
-            --green: #00E676;
-            --bg: #05080a;
-            --card: #0f141a;
-            --input: #161d24;
-            --text-grey: #94a3b8;
-            --accent: #ff3b30;
+            --green: #00b85c;
+            --green-dark: #009148;
+            --blue-tick: #1d9bf0;
+            --bg: #f4fbf7;
+            --bg-elevated: #ffffff;
+            --card: #ffffff;
+            --input: #eef6f1;
+            --text: #0b1912;
+            --text-soft: #1e3529;
+            --text-grey: #4b6557;
+            --border: rgba(0, 140, 72, 0.14);
+            --green-border: rgba(0, 184, 92, 0.32);
+            --accent: #e11d48;
+            --shadow: 0 10px 26px rgba(0, 110, 58, 0.09);
             --ease-slide: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        html[data-theme="dark"] {
+            --green: #00E676;
+            --green-dark: #00b85c;
+            --blue-tick: #1d9bf0;
+            --bg: #05080a;
+            --bg-elevated: #0b1016;
+            --card: #0f141a;
+            --input: #161d24;
+            --text: #ffffff;
+            --text-soft: #cbd5e1;
+            --text-grey: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --green-border: rgba(0, 230, 118, 0.24);
+            --accent: #ff3b30;
+            --shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
-        body { background-color: var(--bg); color: white; overflow-x: hidden; padding-bottom: 82px; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            padding-bottom: 86px;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
         .hidden { display: none !important; }
 
         main section:not(.hidden) {
@@ -39,13 +70,16 @@
 
         header {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 13px 15px; position: sticky; top: 0; background: rgba(5, 8, 10, 0.95);
-            backdrop-filter: blur(10px); z-index: 1000; border-bottom: 1px solid rgba(0, 230, 118, 0.16);
+            padding: 13px 15px; position: sticky; top: 0;
+            background: var(--bg-elevated);
+            backdrop-filter: blur(10px); z-index: 1000;
+            border-bottom: 1.5px solid var(--green-border);
+            box-shadow: var(--shadow);
         }
         .header-left { display: flex; align-items: center; gap: 11px; }
         .menu-trigger {
             width: 38px; height: 38px; border-radius: 11px; background: var(--input);
-            border: 1px solid rgba(0, 230, 118, 0.25); color: var(--green);
+            border: 1px solid var(--green-border); color: var(--green);
             display: flex; align-items: center; justify-content: center; cursor: pointer;
             transition: transform 0.2s var(--ease-slide);
         }
@@ -54,11 +88,11 @@
         .top-icons { display: flex; align-items: center; gap: 12px; }
         .yt-link { color: #ff0000; font-size: 19px; text-decoration: none; }
         .wa-link { color: #25D366; font-size: 19px; text-decoration: none; }
-        .tt-link { color: #e2e8f0; font-size: 18px; text-decoration: none; }
+        .tt-link { color: var(--text); font-size: 18px; text-decoration: none; }
         .game-link { color: var(--green); font-size: 19px; text-decoration: none; }
 
         .drawer-backdrop {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
             backdrop-filter: blur(4px); z-index: 3900;
             opacity: 0; pointer-events: none;
             transition: opacity 0.34s var(--ease-slide);
@@ -66,58 +100,84 @@
         .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 
         .side-drawer {
-            position: fixed; top: 0; left: 0; bottom: 0; width: 275px; max-width: 82vw;
-            background: linear-gradient(180deg, #0b1016 0%, #05080a 100%);
-            border-right: 1px solid rgba(0, 230, 118, 0.22);
+            position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 84vw;
+            background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg) 100%);
+            border-right: 1.5px solid var(--green-border);
             z-index: 4000; padding: 20px 16px;
             display: flex; flex-direction: column; justify-content: space-between;
             transform: translateX(-105%);
             transition: transform 0.38s var(--ease-slide);
-            box-shadow: 16px 0 40px rgba(0, 0, 0, 0.7);
+            box-shadow: 16px 0 40px rgba(0, 0, 0, 0.35);
+            overflow-y: auto;
         }
         .side-drawer.open { transform: translateX(0); }
 
         .drawer-head {
             display: flex; justify-content: space-between; align-items: center;
-            padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 14px; border-bottom: 1px solid var(--border);
         }
         .drawer-close {
             width: 34px; height: 34px; border-radius: 9px; background: var(--input);
-            border: 1px solid rgba(255,255,255,0.08); color: white; cursor: pointer;
+            border: 1px solid var(--border); color: var(--text); cursor: pointer;
             transition: transform 0.25s ease, color 0.25s ease;
         }
         .drawer-close:hover { color: var(--green); transform: rotate(90deg); }
 
-        .drawer-nav { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+        .drawer-nav { display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
         .drawer-link {
-            display: flex; align-items: center; gap: 12px; padding: 12px 14px;
-            border-radius: 12px; color: var(--text-grey); font-size: 14px; font-weight: 600;
+            display: flex; align-items: center; gap: 12px; padding: 11px 13px;
+            border-radius: 12px; color: var(--text-grey); font-size: 13.5px; font-weight: 700;
             cursor: pointer; border: 1px solid transparent;
             opacity: 0; transform: translateX(-16px);
             transition: transform 0.32s var(--ease-slide), opacity 0.32s ease, background 0.22s ease, color 0.22s ease;
         }
         .side-drawer.open .drawer-link { opacity: 1; transform: translateX(0); }
-        .side-drawer.open .drawer-link:nth-child(1) { transition-delay: 0.05s; }
-        .side-drawer.open .drawer-link:nth-child(2) { transition-delay: 0.09s; }
-        .side-drawer.open .drawer-link:nth-child(3) { transition-delay: 0.13s; }
-        .side-drawer.open .drawer-link:nth-child(4) { transition-delay: 0.17s; }
+        .side-drawer.open .drawer-link:nth-child(1) { transition-delay: 0.04s; }
+        .side-drawer.open .drawer-link:nth-child(2) { transition-delay: 0.07s; }
+        .side-drawer.open .drawer-link:nth-child(3) { transition-delay: 0.1s; }
+        .side-drawer.open .drawer-link:nth-child(4) { transition-delay: 0.13s; }
+        .side-drawer.open .drawer-link:nth-child(5) { transition-delay: 0.16s; }
 
-        .drawer-link:hover { background: rgba(255,255,255,0.05); color: white; }
+        .drawer-link:hover { background: var(--input); color: var(--text); }
         .drawer-link.active {
-            background: rgba(0, 230, 118, 0.14); color: var(--green);
-            border-color: rgba(0, 230, 118, 0.35);
+            background: rgba(0, 184, 92, 0.14); color: var(--green);
+            border-color: var(--green-border);
         }
-        .drawer-link i { width: 20px; text-align: center; font-size: 16px; }
+        .drawer-link i { width: 20px; text-align: center; font-size: 15px; }
 
         .drawer-footer {
             font-size: 11px; color: var(--text-grey); padding-top: 12px;
-            border-top: 1px solid rgba(255,255,255,0.07); text-align: center;
+            border-top: 1px solid var(--border); text-align: center; margin-top: 14px;
+        }
+
+        /* Inline Settings Page Controls (No Pop-up) */
+        .settings-card {
+            background: var(--card); border: 1.5px solid var(--green-border);
+            border-radius: 16px; padding: 14px; box-shadow: var(--shadow);
+        }
+        .settings-label {
+            font-size: 12.5px; font-weight: 800; color: var(--green);
+            margin-bottom: 10px; display: flex; align-items: center; gap: 7px;
+        }
+        .toggle-two-col {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+        }
+        .mode-pill-btn {
+            padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border);
+            background: var(--input); color: var(--text); font-size: 12.5px;
+            font-weight: 800; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            transition: all 0.2s ease;
+        }
+        .mode-pill-btn.active {
+            background: var(--green); color: #ffffff; border-color: var(--green);
         }
 
         .news-auto-slider {
             width: 92%; height: 186px; margin: 14px auto 12px;
             border-radius: 18px; overflow: hidden; position: relative;
-            background: #111; border: 1px solid rgba(0, 230, 118, 0.2);
+            background: var(--card); border: 1.5px solid var(--green-border);
+            box-shadow: var(--shadow);
         }
         .news-slide {
             position: absolute; inset: 0; opacity: 0;
@@ -127,12 +187,12 @@
         .news-slide.active { opacity: 1; z-index: 2; }
         .news-slide-overlay {
             position: absolute; inset: 0;
-            background: linear-gradient(transparent 32%, rgba(5, 8, 10, 0.94));
+            background: linear-gradient(transparent 30%, rgba(5, 8, 10, 0.92));
             display: flex; flex-direction: column; justify-content: flex-end; padding: 14px;
         }
         .news-slide-tag {
             display: inline-block; width: fit-content;
-            background: var(--green); color: #05080a;
+            background: var(--green); color: #ffffff;
             font-size: 9px; font-weight: 900; padding: 3px 8px;
             border-radius: 999px; text-transform: uppercase; margin-bottom: 5px;
         }
@@ -146,67 +206,35 @@
             padding: 0 15px 14px;
         }
         .brand-tile {
-            background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+            background: var(--card); border: 1px solid var(--border);
             border-radius: 13px; padding: 8px 4px; text-align: center;
-            text-decoration: none; color: white; display: flex; flex-direction: column;
+            text-decoration: none; color: var(--text); display: flex; flex-direction: column;
             align-items: center; gap: 5px; transition: transform 0.18s ease, border-color 0.18s ease;
+            box-shadow: var(--shadow);
         }
         .brand-tile:active { transform: scale(0.95); border-color: var(--green); }
         .brand-img-icon {
             width: 36px; height: 36px; border-radius: 10px;
-            object-fit: cover; background: #161d24;
-            border: 1px solid rgba(255,255,255,0.1);
+            object-fit: cover; background: var(--input);
+            border: 1px solid var(--border);
         }
-        .brand-name { font-size: 10px; font-weight: 700; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .brand-name { font-size: 10px; font-weight: 700; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
         .home-news-card {
-            background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+            background: var(--card); border: 1px solid var(--border);
             border-radius: 15px; overflow: hidden; cursor: pointer;
             transition: transform 0.18s ease, border-color 0.18s ease;
+            box-shadow: var(--shadow);
         }
-        .home-news-card:active { transform: scale(0.985); border-color: rgba(0,230,118,0.4); }
-        .home-news-cover { width: 100%; height: 170px; object-fit: cover; display: block; background: #141b24; }
+        .home-news-card:active { transform: scale(0.985); border-color: var(--green); }
+        .home-news-cover { width: 100%; height: 170px; object-fit: cover; display: block; background: var(--input); }
         .home-news-body { padding: 12px 14px; }
         .home-news-meta { font-size: 10px; color: var(--green); font-weight: 800; text-transform: uppercase; margin-bottom: 4px; }
-        .home-news-title { font-size: 14px; font-weight: 800; color: white; margin-bottom: 5px; line-height: 1.35; }
+        .home-news-title { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 5px; line-height: 1.35; }
         .home-news-excerpt {
-            font-size: 12px; color: #cbd5e1; line-height: 1.45;
+            font-size: 12px; color: var(--text-soft); line-height: 1.45;
             display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
         }
-
-        #news-detail-modal {
-            position: fixed; inset: 0; background: rgba(5, 8, 10, 0.96);
-            backdrop-filter: blur(8px); z-index: 8200;
-            display: flex; flex-direction: column; overflow-y: auto;
-        }
-        .news-reader-bar {
-            position: sticky; top: 0; z-index: 10;
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 13px 15px; background: rgba(13, 17, 23, 0.96);
-            border-bottom: 1px solid rgba(0, 230, 118, 0.22);
-        }
-        .news-reader-content {
-            padding: 16px 15px 32px; max-width: 720px; width: 100%; margin: 0 auto;
-        }
-        .news-reader-img {
-            width: 100%; max-height: 250px; object-fit: cover;
-            border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);
-            margin-bottom: 14px; background: #111822;
-        }
-        .news-reader-title {
-            font-size: 19px; font-weight: 900; color: white; line-height: 1.35; margin-bottom: 8px;
-        }
-        .news-reader-meta {
-            font-size: 11px; color: var(--green); font-weight: 700; margin-bottom: 14px;
-        }
-        .news-deep-box {
-            background: var(--card); border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 15px; padding: 15px; margin-bottom: 14px;
-        }
-        .news-deep-p {
-            font-size: 13.5px; color: #e2e8f0; line-height: 1.68; margin-bottom: 12px;
-        }
-        .news-deep-p:last-child { margin-bottom: 0; }
 
         #video-modal { position: fixed; inset: 0; background: black; display: flex; flex-direction: column; z-index: 8000; }
         .player-bar {
@@ -214,109 +242,103 @@
             background: #0d1117; z-index: 8001; border-bottom: 1px solid rgba(255,255,255,0.08);
         }
 
-        .section-title { padding: 10px 15px; font-weight: 700; font-size: 14px; border-left: 4px solid var(--green); margin: 10px 15px; display: flex; justify-content: space-between; align-items: center; }
+        .section-title {
+            padding: 10px 15px; font-weight: 800; font-size: 14px;
+            border-left: 4px solid var(--green); margin: 10px 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            color: var(--text);
+        }
 
         .list-stack { padding: 0 15px 18px; display: flex; flex-direction: column; gap: 12px; }
-        .box-card { background: var(--card); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 14px; }
-        .box-card.pinned-card { border-color: rgba(0, 230, 118, 0.45); background: linear-gradient(160deg, #101922 0%, #0b1015 100%); }
-        .score-controls { display: flex; flex-direction: column; gap: 8px; padding: 0 15px 12px; }
-        .score-search {
-            width: 100%; background: var(--input); border: 1px solid rgba(255,255,255,0.09);
-            border-radius: 11px; padding: 9px 12px; color: white; font-size: 12px; outline: none;
+        .box-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 14px; color: var(--text); box-shadow: var(--shadow);
         }
-        .score-search:focus { border-color: var(--green); }
-        .score-select {
-            width: 100%; background: var(--input); border: 1px solid rgba(255,255,255,0.09);
-            border-radius: 11px; padding: 9px 12px; color: #e2e8f0; font-size: 12px; outline: none;
-        }
-        .pin-btn {
-            background: transparent; border: 1px solid rgba(255,255,255,0.12); color: var(--text-grey);
-            border-radius: 8px; padding: 3px 8px; font-size: 11px; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 4px;
-        }
-        .pin-btn.active { border-color: rgba(0, 230, 118, 0.45); color: var(--green); background: rgba(0, 230, 118, 0.12); }
-        .chip-row { display: flex; gap: 8px; padding: 0 15px 12px; flex-wrap: wrap; }
-        .chip { background: var(--input); color: var(--text-grey); border: 1px solid rgba(255,255,255,0.08); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
-        .chip.active { background: var(--green); color: black; }
+        .box-card.pinned-card { border-color: var(--green); }
 
         .read-more-wrap { padding: 4px 15px 22px; }
         .read-more-btn {
             width: 100%; padding: 12px 14px; background: var(--input);
-            border: 1px solid rgba(0, 230, 118, 0.35); border-radius: 12px;
+            border: 1px solid var(--green-border); border-radius: 12px;
             color: var(--green); font-weight: 800; font-size: 13px; cursor: pointer;
             display: flex; align-items: center; justify-content: center; gap: 8px;
         }
         .read-more-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .slip-ticket {
-            background: linear-gradient(160deg, #111822 0%, #090d12 100%);
-            border: 1px solid rgba(0, 230, 118, 0.28);
+            background: var(--card);
+            border: 1.5px solid var(--green-border);
             border-radius: 18px;
             overflow: hidden;
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+            box-shadow: var(--shadow);
         }
         .slip-top {
-            background: linear-gradient(90deg, rgba(0, 230, 118, 0.18), rgba(0, 230, 118, 0.04));
+            background: linear-gradient(90deg, rgba(0, 184, 92, 0.16), rgba(0, 184, 92, 0.03));
             padding: 13px 15px;
             display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid rgba(255,255,255,0.07);
+            border-bottom: 1px solid var(--border);
         }
         .slip-brand { display: flex; align-items: center; gap: 9px; }
-        .slip-brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.6px; color: white; }
+        .slip-brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.6px; color: var(--text); }
         .slip-brand-sub { font-size: 10px; color: var(--green); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
         .slip-legs-wrap { padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
         .slip-leg {
-            background: rgba(22, 29, 36, 0.9);
-            border: 1px solid rgba(255,255,255,0.06);
-            border-left: 3px solid var(--green);
+            background: var(--input);
+            border: 1px solid var(--border);
+            border-left: 3.5px solid var(--green);
             border-radius: 12px;
             padding: 10px 12px;
             display: flex; justify-content: space-between; align-items: center; gap: 10px;
         }
         .slip-idx { font-size: 10px; font-weight: 800; color: var(--text-grey); letter-spacing: 0.6px; margin-bottom: 2px; }
-        .slip-match { font-size: 13px; font-weight: 700; color: #f8fafc; }
-        .slip-pick { font-size: 11px; color: #94a3b8; margin-top: 2px; font-weight: 600; }
+        .slip-match { font-size: 13px; font-weight: 700; color: var(--text); }
+        .slip-pick { font-size: 11px; color: var(--text-grey); margin-top: 2px; font-weight: 600; }
         .slip-odd-box {
-            background: rgba(0, 230, 118, 0.14);
-            border: 1px solid rgba(0, 230, 118, 0.35);
+            background: rgba(0, 184, 92, 0.14);
+            border: 1px solid var(--green-border);
             color: var(--green);
             font-weight: 900; font-size: 13px;
             padding: 6px 10px; border-radius: 10px;
             white-space: nowrap;
         }
-        .slip-divider { border-top: 1.5px dashed rgba(255,255,255,0.14); margin: 0 14px; }
+        .slip-divider { border-top: 1.5px dashed var(--border); margin: 0 14px; }
         .slip-bottom {
             padding: 13px 15px 15px;
             display: flex; justify-content: space-between; align-items: center;
-            background: rgba(0, 0, 0, 0.25);
+            background: var(--input);
         }
         .slip-total-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-grey); font-weight: 700; }
         .slip-total-val { font-size: 20px; font-weight: 900; color: var(--green); letter-spacing: 0.3px; }
 
         .btn-dark {
-            width: 100%; margin-top: 12px; padding: 12px 14px; background: var(--card); border: 1px solid rgba(0, 230, 118, 0.35);
+            width: 100%; margin-top: 12px; padding: 12px 14px; background: var(--card);
+            border: 1.5px solid var(--green-border);
             border-radius: 12px; color: var(--green); font-weight: 800; font-size: 12px; cursor: pointer;
             display: flex; align-items: center; justify-content: center; gap: 7px;
+            box-shadow: var(--shadow);
         }
 
-        .fb-post { background: var(--card); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; overflow: hidden; }
+        .fb-post {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; overflow: hidden; box-shadow: var(--shadow);
+        }
         .fb-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; }
         .fb-author { display: flex; align-items: center; gap: 10px; }
-        .boxfy-icon {
-            width: 36px; height: 36px; border-radius: 50%;
-            background: linear-gradient(135deg, var(--green), #009e52);
-            color: #05080a; font-weight: 900; font-size: 14px;
-            display: flex; align-items: center; justify-content: center;
-            border: 1.5px solid rgba(255,255,255,0.2); flex-shrink: 0;
+        .news-dp-avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            object-fit: cover; flex-shrink: 0;
+            border: 2px solid var(--blue-tick);
+            background: var(--input);
         }
-        .fb-name { font-size: 13px; font-weight: 800; color: white; display: flex; align-items: center; gap: 5px; }
+        .fb-name { font-size: 13px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 5px; }
+        .meta-blue-tick { color: var(--blue-tick); font-size: 13px; }
         .fb-sub { font-size: 11px; color: var(--text-grey); }
         .fb-body { padding: 0 14px 12px; cursor: pointer; }
-        .fb-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: white; }
-        .fb-desc { font-size: 12px; color: #cbd5e1; line-height: 1.48; }
-        .fb-img { width: 100%; max-height: 230px; object-fit: cover; display: block; background: #121820; cursor: pointer; }
+        .fb-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+        .fb-desc { font-size: 12px; color: var(--text-soft); line-height: 1.48; }
+        .fb-img { width: 100%; max-height: 230px; object-fit: cover; display: block; background: var(--input); cursor: pointer; }
         .fb-actions {
-            display: flex; border-top: 1px solid rgba(255,255,255,0.06);
+            display: flex; border-top: 1px solid var(--border);
             padding: 8px 12px; justify-content: space-around; align-items: center;
         }
         .fb-btn {
@@ -327,30 +349,31 @@
         .fb-btn.liked { color: var(--green); }
 
         .comment-box {
-            border-top: 1px solid rgba(255,255,255,0.06);
-            padding: 10px 14px 13px; background: rgba(0, 0, 0, 0.22);
+            border-top: 1px solid var(--border);
+            padding: 10px 14px 13px; background: var(--input);
         }
         .comment-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
         .comment-item {
-            background: var(--input); border-radius: 9px; padding: 7px 10px;
-            font-size: 12px; color: #e2e8f0;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 9px; padding: 7px 10px;
+            font-size: 12px; color: var(--text);
         }
         .comment-form { display: flex; gap: 8px; }
         .comment-input {
-            flex: 1; background: var(--input); border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 9px; padding: 8px 10px; color: white; font-size: 12px; outline: none;
+            flex: 1; background: var(--card); border: 1px solid var(--border);
+            border-radius: 9px; padding: 8px 10px; color: var(--text); font-size: 12px; outline: none;
         }
         .comment-send {
-            background: var(--green); color: #05080a; border: none; border-radius: 9px;
+            background: var(--green); color: #ffffff; border: none; border-radius: 9px;
             padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
         }
 
         .bottom-nav {
             position: fixed; bottom: 0; left: 0; right: 0;
-            background: rgba(7, 10, 13, 0.97); backdrop-filter: blur(12px);
+            background: var(--bg-elevated); backdrop-filter: blur(12px);
             display: flex; padding: 9px 6px 11px;
-            border-top: 1px solid rgba(0, 230, 118, 0.16);
-            box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65);
+            border-top: 1.5px solid var(--green-border);
+            box-shadow: var(--shadow);
             z-index: 2000;
         }
         .nav-item {
@@ -360,13 +383,12 @@
             transition: color 0.2s ease, transform 0.18s ease, background 0.2s ease;
         }
         .nav-item:active { transform: scale(0.94); }
-        .nav-item.active { color: var(--green); background: rgba(0, 230, 118, 0.1); }
+        .nav-item.active { color: var(--green); background: rgba(0, 184, 92, 0.12); }
         .nav-item i { font-size: 17px; display: block; margin-bottom: 3px; }
 
         .video-js { width: 100%; height: 100%; }
-        .vjs-big-play-button { background-color: var(--green) !important; border-color: var(--green) !important; color: black !important; }
+        .vjs-big-play-button { background-color: var(--green) !important; border-color: var(--green) !important; color: #ffffff !important; }
     </style>
-
 </head>
 <body>
 
@@ -375,8 +397,8 @@
         <div>
             <div class="drawer-head">
                 <div style="display:flex; align-items:center; gap:9px;">
-                    <div class="boxfy-icon" style="width:32px; height:32px; font-size:12px;">B</div>
-                    <div class="brand" style="font-size:16px;">MICKSTER VAULT</div>
+                    <img src="https://files.catbox.moe/ceqt5d.jpg" alt="MICKSTER" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--blue-tick);">
+                    <div class="brand" style="font-size:15px;">MICKSTER VAULT</div>
                 </div>
                 <button class="drawer-close" onclick="toggleDrawer(false)" aria-label="Funga Menu">
                     <i class="fa-solid fa-xmark"></i>
@@ -388,23 +410,27 @@
                     <i class="fa-solid fa-futbol"></i><span>Livescore</span>
                 </div>
                 <div class="drawer-link" data-tab="betting" onclick="selectMenuTab('betting')">
-                    <i class="fa-solid fa-ticket"></i><span>Betting Slip</span>
+                    <i class="fa-solid fa-ticket"></i><span data-i18n="bettingSlip">Betting Slip</span>
                 </div>
                 <div class="drawer-link" data-tab="news" onclick="selectMenuTab('news')">
-                    <i class="fa-solid fa-newspaper"></i><span>Soccer News</span>
+                    <i class="fa-solid fa-newspaper"></i><span data-i18n="soccerNews">Soccer News</span>
                 </div>
                 <div class="drawer-link" data-tab="community" onclick="selectMenuTab('community')">
-                    <i class="fa-solid fa-users"></i><span>Notifications</span>
+                    <i class="fa-solid fa-screwdriver-wrench"></i><span data-i18n="toolsTab">Tools</span>
+                </div>
+                <div class="drawer-link" data-tab="settings" onclick="selectMenuTab('settings')">
+                    <i class="fa-solid fa-gear"></i><span data-i18n="settings">Settings</span>
                 </div>
             </div>
         </div>
 
         <div class="drawer-footer">MICKSTER VAULT • Live Portal</div>
     </aside>
-<div id="video-modal" class="hidden">
+
+    <div id="video-modal" class="hidden">
         <div class="player-bar">
             <h3 id="playing-now" style="color:var(--green); font-size:13px; text-transform:uppercase;">MICKSTER VAULT LIVE</h3>
-            <i class="fa-solid fa-xmark" onclick="closePlayer()" style="font-size:22px;  color:white;"></i>
+            <i class="fa-solid fa-xmark" onclick="closePlayer()" style="font-size:22px; color:white;"></i>
         </div>
         <div style="flex:1; width:100%; display:flex; align-items:center; justify-content:center; background:#000; position:relative;">
             <div id="video-container" class="hidden" style="width:100%; height:100%;">
@@ -431,7 +457,7 @@
             <a href="https://www.tiktok.com/@mickster_5?_r=1&_t=ZS-9C1gJTH23SX" target="_blank" rel="noopener noreferrer" class="tt-link" title="TikTok">
                 <i class="fa-brands fa-tiktok"></i>
             </a>
-            <a href=\"#\" target="_blank" rel="noopener noreferrer" class="game-link" title="Vault">
+            <a href="#" target="_blank" rel="noopener noreferrer" class="game-link" title="Vault">
                 <i class="fa-solid fa-gamepad"></i>
             </a>
         </div>
@@ -473,7 +499,7 @@
 
             <div class="section-title">
                 <span>NEWS</span>
-                <span style="font-size:11px; color:var(--green); " onclick="switchTab('news')">Zote &gt;</span>
+                <span style="font-size:11px; color:var(--green); cursor:pointer;" onclick="switchTab('news')">Zote &gt;</span>
             </div>
             <div class="list-stack" id="home-some-news">
                 <div class="box-card" style="font-size:12px; color:var(--text-grey); text-align:center;">Inapakia habari za soka...</div>
@@ -482,31 +508,31 @@
 
         <!-- LIVESCORE -->
         <section id="sec-scores" class="hidden">
-<div id="mickster-livescore-page" style="position:fixed;inset:0;width:100%;height:100%;z-index:9999;background:#05080a;display:none;flex-direction:column;">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#0f141a;border-bottom:1px solid rgba(0,230,118,0.22);gap:8px;">
-    <button type="button" onclick="closeLiveScorePage()" style="background:#161d24;color:#e2e8f0;border:1px solid rgba(255,255,255,0.12);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">
-      <i class="fa-solid fa-arrow-left"></i> Rudi
-    </button>
-    <span style="font-size:13px;font-weight:800;color:#00E676;letter-spacing:0.5px;">LIVESCORE</span>
-    <button type="button" onclick="reloadLiveScorePage()" style="background:rgba(0,230,118,0.14);color:#00E676;border:1px solid rgba(0,230,118,0.35);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">
-      <i class="fa-solid fa-rotate-right"></i> Refresh
-    </button>
-  </div>
-  <iframe id="mickster-livescore-frame" src="" style="flex:1;width:100%;height:100%;border:none;background:#05080a;" allowfullscreen allow="autoplay; encrypted-media; fullscreen"></iframe>
-</div>
-</section>
+            <div id="mickster-livescore-page" style="position:fixed;inset:0;width:100%;height:100%;z-index:9999;background:var(--bg);display:none;flex-direction:column;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:var(--card);border-bottom:1.5px solid var(--green-border);gap:8px;">
+                    <button type="button" onclick="closeLiveScorePage()" style="background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">
+                        <i class="fa-solid fa-arrow-left"></i> <span data-i18n="back">Rudi</span>
+                    </button>
+                    <span style="font-size:13px;font-weight:800;color:var(--green);letter-spacing:0.5px;">LIVESCORE</span>
+                    <button type="button" onclick="reloadLiveScorePage()" style="background:rgba(0,184,92,0.14);color:var(--green);border:1px solid var(--green-border);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">
+                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                    </button>
+                </div>
+                <iframe id="mickster-livescore-frame" src="" style="flex:1;width:100%;height:100%;border:none;background:var(--bg);" allowfullscreen allow="autoplay; encrypted-media; fullscreen"></iframe>
+            </div>
+        </section>
 
         <!-- BETTING SLIP -->
         <section id="sec-betting" class="hidden">
             <div class="section-title">
-                <span>BETTING SLIP</span>
+                <span data-i18n="bettingSlip">BETTING SLIP</span>
             </div>
 
             <div style="margin:0 15px 14px;">
                 <div id="slip-capture-area" class="slip-ticket">
                     <div class="slip-top">
                         <div class="slip-brand">
-                            <div class="boxfy-icon" style="width:30px; height:30px; font-size:12px;">B</div>
+                            <img src="https://files.catbox.moe/ceqt5d.jpg" alt="MICKSTER" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid var(--blue-tick);">
                             <div>
                                 <div class="slip-brand-title">MICKSTER VAULT</div>
                                 <div class="slip-brand-sub">PRIME GOAT TIPS • Mkeka wa Leo • 1X2 / BTTS / OV-UN</div>
@@ -539,7 +565,7 @@
         <!-- SOCCER NEWS -->
         <section id="sec-news" class="hidden">
             <div class="section-title">
-                <span>SOCCER NEWS</span>
+                <span data-i18n="soccerNews">SOCCER NEWS</span>
             </div>
             <div class="list-stack" id="news-list"></div>
             <div class="read-more-wrap">
@@ -549,23 +575,125 @@
             </div>
         </section>
 
-        <!-- COMMUNITY -->
+        <!-- TOOLS (Former Notifications) -->
         <section id="sec-community" class="hidden">
             <div class="section-title">
-                <span>TAARIFA ZA COMMUNITY</span>
+                <span data-i18n="toolsTitle">TOOLS</span>
                 <span style="font-size:11px; color:var(--green);">MICKSTER VAULT</span>
             </div>
             <div class="list-stack" id="community-list"></div>
         </section>
+
+        <!-- SETTINGS (Inline section, no pop-up) -->
+        <section id="sec-settings" class="hidden">
+            <div class="section-title">
+                <span data-i18n="settings">SETTINGS</span>
+                <span style="font-size:11px; color:var(--green);">MICKSTER VAULT</span>
+            </div>
+            <div class="list-stack">
+                <div class="settings-card">
+                    <div class="settings-label">
+                        <i class="fa-solid fa-circle-half-stroke"></i>
+                        <span data-i18n="themeMode">Dark / White</span>
+                    </div>
+                    <div class="toggle-two-col">
+                        <button type="button" id="set-btn-light" class="mode-pill-btn active" onclick="setAppTheme('light')">
+                            <i class="fa-solid fa-sun"></i><span>White</span>
+                        </button>
+                        <button type="button" id="set-btn-dark" class="mode-pill-btn" onclick="setAppTheme('dark')">
+                            <i class="fa-solid fa-moon"></i><span>Dark</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <div class="settings-label">
+                        <i class="fa-solid fa-language"></i>
+                        <span data-i18n="language">Language</span>
+                    </div>
+                    <div class="toggle-two-col">
+                        <button type="button" id="lang-btn-sw" class="mode-pill-btn active" onclick="setAppLanguage('sw')">
+                            <span>Kiswahili</span>
+                        </button>
+                        <button type="button" id="lang-btn-en" class="mode-pill-btn" onclick="setAppLanguage('en')">
+                            <span>English</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <nav class="bottom-nav">
-        <div class="nav-item active" id="nav-home" onclick="switchTab('home')"><i class="fa-solid fa-house"></i>Home</div>
-        <div class="nav-item" id="nav-scores" onclick="switchTab('scores')"><i class="fa-solid fa-futbol"></i>Scores</div>
-        <div class="nav-item" id="nav-betting" onclick="switchTab('betting')"><i class="fa-solid fa-ticket"></i>Slip</div>
-        <div class="nav-item" id="nav-news" onclick="switchTab('news')"><i class="fa-solid fa-newspaper"></i>News</div>
-        <div class="nav-item" id="nav-community" onclick="switchTab('community')"><i class="fa-solid fa-users"></i>Notifications</div>
+        <div class="nav-item active" id="nav-home" onclick="switchTab('home')"><i class="fa-solid fa-house"></i><span data-i18n="navHome">Home</span></div>
+        <div class="nav-item" id="nav-scores" onclick="switchTab('scores')"><i class="fa-solid fa-futbol"></i><span data-i18n="navScores">Scores</span></div>
+        <div class="nav-item" id="nav-betting" onclick="switchTab('betting')"><i class="fa-solid fa-ticket"></i><span data-i18n="navSlip">Slip</span></div>
+        <div class="nav-item" id="nav-news" onclick="switchTab('news')"><i class="fa-solid fa-newspaper"></i><span data-i18n="navNews">News</span></div>
+        <div class="nav-item" id="nav-community" onclick="switchTab('community')"><i class="fa-solid fa-screwdriver-wrench"></i><span data-i18n="toolsTab">Tools</span></div>
     </nav>
+
+    <script>
+        const NEWS_PROFILE_DP = "https://files.catbox.moe/ceqt5d.jpg";
+
+        const I18N_TEXT = {
+            sw: {
+                bettingSlip: "Betting Slip",
+                soccerNews: "Soccer News",
+                toolsTab: "Tools",
+                toolsTitle: "TOOLS",
+                settings: "Settings",
+                themeMode: "Dark / White",
+                language: "Language",
+                back: "Rudi",
+                navHome: "Home",
+                navScores: "Scores",
+                navSlip: "Slip",
+                navNews: "News"
+            },
+            en: {
+                bettingSlip: "Betting Slip",
+                soccerNews: "Soccer News",
+                toolsTab: "Tools",
+                toolsTitle: "TOOLS",
+                settings: "Settings",
+                themeMode: "Dark / White",
+                language: "Language",
+                back: "Back",
+                navHome: "Home",
+                navScores: "Scores",
+                navSlip: "Slip",
+                navNews: "News"
+            }
+        };
+
+        window.setAppTheme = function(mode) {
+            const cleanMode = mode === "dark" ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", cleanMode);
+            localStorage.setItem("mv_theme_mode", cleanMode);
+
+            document.getElementById("set-btn-light")?.classList.toggle("active", cleanMode === "light");
+            document.getElementById("set-btn-dark")?.classList.toggle("active", cleanMode === "dark");
+        };
+
+        window.setAppLanguage = function(lang) {
+            const cleanLang = lang === "en" ? "en" : "sw";
+            document.documentElement.setAttribute("lang", cleanLang);
+            localStorage.setItem("mv_lang", cleanLang);
+
+            document.getElementById("lang-btn-sw")?.classList.toggle("active", cleanLang === "sw");
+            document.getElementById("lang-btn-en")?.classList.toggle("active", cleanLang === "en");
+
+            const dict = I18N_TEXT[cleanLang] || I18N_TEXT.sw;
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (dict[key]) el.textContent = dict[key];
+            });
+        };
+
+        // Default White unless user switched to Dark
+        setAppTheme(localStorage.getItem("mv_theme_mode") || "light");
+        setAppLanguage(localStorage.getItem("mv_lang") || "sw");
+    </script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -613,7 +741,6 @@
 
         let scoresData = [];
         let lastMatchSnapshot = JSON.parse(localStorage.getItem('boxfy_last_match_snap') || '{}');
-        let activeScoreStatusMode = 'ALL';
         let pinnedMatchIds = JSON.parse(localStorage.getItem('boxfy_pinned_matches') || '[]');
         let allTranslatedNewsPool = [];
         let shownNewsCount = 5;
@@ -662,7 +789,6 @@
             return String(dateInput).startsWith(getLocalDateKey(new Date()));
         }
 
-        // Device top notification bar (like WhatsApp) with image
         function triggerSystemNotif(title, body, imageUrl = DEFAULT_NEWS_IMG) {
             const cleanTitle = String(title || 'MICKSTER VAULT');
             const cleanBody = String(body || '');
@@ -671,105 +797,37 @@
             if (window.AndroidBridge && typeof window.AndroidBridge.notify === 'function') {
                 try { window.AndroidBridge.notify(cleanTitle, cleanBody, cleanImg); } catch (_) {}
             }
-            if ('Notification' in window) {
-                if (Notification.permission === 'granted') {
-                    try {
-                        new Notification(cleanTitle, {
-                            body: cleanBody,
-                            icon: cleanImg,
-                            image: cleanImg,
-                            tag: 'boxfy-top-notif'
-                        });
-                    } catch (_) {}
-                } else if (Notification.permission === 'default') {
-                    try {
-                        Notification.requestPermission().then(perm => {
-                            if (perm === 'granted') {
-                                new Notification(cleanTitle, {
-                                    body: cleanBody,
-                                    icon: cleanImg,
-                                    image: cleanImg,
-                                    tag: 'boxfy-top-notif'
-                                });
-                            }
-                        }).catch(() => {});
-                    } catch (_) {}
-                }
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(cleanTitle, {
+                        body: cleanBody,
+                        icon: cleanImg,
+                        image: cleanImg,
+                        tag: 'boxfy-top-notif'
+                    });
+                } catch (_) {}
             }
         }
-
-        function showAlert(msg, title = 'MICKSTER VAULT', imageUrl = DEFAULT_NEWS_IMG) {
-            triggerSystemNotif(title, msg, imageUrl);
-        }
-
-        window.triggerWinNotification = function triggerWinNotification(customOdds = null) {
-            const oddsText = customOdds || (currentSlipLegs.length ? getTotalOdds().toFixed(2) : '0.00');
-            const title = 'MICKSTER VAULT • MKEKA UMEWIN';
-            const body = `Hongera, mkeka wako wa leo wa odds ${oddsText} umeshinda.`;
-            triggerSystemNotif(title, body, DEFAULT_NEWS_IMG);
-        };
-
-        window.handleSlipResult = function handleSlipResult(outcome, customOdds = null) {
-            if (String(outcome).toUpperCase() === 'WIN') {
-                window.triggerWinNotification(customOdds);
-            }
-        };
 
         function checkPinnedMatchNotifications(matches) {
             if (!Array.isArray(matches) || !matches.length) return;
             const nextSnap = { ...lastMatchSnapshot };
-
             matches.forEach(m => {
                 const isPinned = pinnedMatchIds.includes(m.id);
                 const prev = lastMatchSnapshot[m.id];
                 const curScore = `${m.hs}-${m.as}`;
-                const curTimeUpper = String(m.time || '').toUpperCase();
-
-                if (isPinned) {
-                    if (!prev) {
-                        if (m.status === 'LIVE') {
-                            const t = `MICKSTER VAULT • LIVE: ${m.home} vs ${m.away}`;
-                            const b = `Mechi ipo LIVE (${m.time}) • ${m.hs}-${m.as}`;
-                            triggerSystemNotif(t, b, DEFAULT_NEWS_IMG);
-                        }
-                    } else {
-                        const prevHs = Number(prev.hs);
-                        const prevAs = Number(prev.as);
-                        const curHs = Number(m.hs);
-                        const curAs = Number(m.as);
-                        if (!Number.isNaN(prevHs) && !Number.isNaN(prevAs) && !Number.isNaN(curHs) && !Number.isNaN(curAs)) {
-                            if (curHs > prevHs || curAs > prevAs) {
-                                const scorer = curHs > prevHs ? m.home : m.away;
-                                const t = `MICKSTER VAULT • GOAL: ${scorer}`;
-                                const b = `${m.home} ${m.hs} - ${m.as} ${m.away} (${m.time})`;
-                                triggerSystemNotif(t, b, DEFAULT_NEWS_IMG);
-                            }
-                        }
-
-                        if (prev.status !== 'LIVE' && m.status === 'LIVE') {
-                            const t = `MICKSTER VAULT • MECHI IPO LIVE`;
-                            const b = `${m.home} vs ${m.away} imeanza (${m.time})`;
-                            triggerSystemNotif(t, b, DEFAULT_NEWS_IMG);
-                        }
-
-                        const prevUpper = String(prev.time || '').toUpperCase();
-                        if ((curTimeUpper.includes('HT') || curTimeUpper.includes('1H')) && !(prevUpper.includes('HT') || prevUpper.includes('1H'))) {
-                            const t = `MICKSTER VAULT • FIRST HALF`;
-                            const b = `${m.home} ${m.hs} - ${m.as} ${m.away} (${m.time})`;
-                            triggerSystemNotif(t, b, DEFAULT_NEWS_IMG);
-                        }
-
-                        if ((m.status === 'FINISHED' || curTimeUpper.includes('FT')) && prev.status !== 'FINISHED') {
-                            const t = `MICKSTER VAULT • FT FULL TIME`;
-                            const b = `${m.home} ${m.hs} - ${m.as} ${m.away}`;
-                            triggerSystemNotif(t, b, DEFAULT_NEWS_IMG);
+                if (isPinned && prev) {
+                    const prevHs = Number(prev.hs), prevAs = Number(prev.as);
+                    const curHs = Number(m.hs), curAs = Number(m.as);
+                    if (!Number.isNaN(prevHs) && !Number.isNaN(prevAs) && !Number.isNaN(curHs) && !Number.isNaN(curAs)) {
+                        if (curHs > prevHs || curAs > prevAs) {
+                            const scorer = curHs > prevHs ? m.home : m.away;
+                            triggerSystemNotif(`MICKSTER • GOAL: ${scorer}`, `${m.home} ${m.hs} - ${m.as} ${m.away} (${m.time})`, NEWS_PROFILE_DP);
                         }
                     }
                 }
-
                 nextSnap[m.id] = { status: m.status, time: m.time, hs: m.hs, as: m.as, score: curScore };
             });
-
             lastMatchSnapshot = nextSnap;
             localStorage.setItem('boxfy_last_match_snap', JSON.stringify(lastMatchSnapshot));
         }
@@ -780,17 +838,14 @@
             const slides = allTranslatedNewsPool.slice(0, 5);
             if (!slides.length) return;
 
-            box.innerHTML = slides.map((n, i) => {
-                const safeId = String(n.id).replace(/'/g, "\\'");
-                return `
-                    <div class="news-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${escapeHtml(n.img || DEFAULT_NEWS_IMG)}');">
-                        <div class="news-slide-overlay">
-                            <span class="news-slide-tag">News Slide</span>
-                            <div class="news-slide-title">${escapeHtml(n.title)}</div>
-                        </div>
+            box.innerHTML = slides.map((n, i) => `
+                <div class="news-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${escapeHtml(n.img || DEFAULT_NEWS_IMG)}');">
+                    <div class="news-slide-overlay">
+                        <span class="news-slide-tag">News Slide</span>
+                        <div class="news-slide-title">${escapeHtml(n.title)}</div>
                     </div>
-                `;
-            }).join('');
+                </div>
+            `).join('');
 
             if (newsSliderTimer) clearInterval(newsSliderTimer);
             let idx = 0;
@@ -812,19 +867,16 @@
                 box.innerHTML = `<div class="box-card" style="font-size:12px; color:var(--text-grey); text-align:center;">Inapakia habari za soka...</div>`;
                 return;
             }
-            box.innerHTML = homeItems.map(item => {
-                const safeId = String(item.id).replace(/'/g, "\\'");
-                return `
-                    <article class="home-news-card">
-                        <img src="${escapeHtml(item.img || DEFAULT_NEWS_IMG)}" alt="${escapeHtml(item.title)}" loading="lazy" class="home-news-cover">
-                        <div class="home-news-body">
-                            <div class="home-news-meta">${escapeHtml(item.time)}</div>
-                            <div class="home-news-title">${escapeHtml(item.title)}</div>
-                            <p class="home-news-excerpt">${escapeHtml(item.desc)}</p>
-                        </div>
-                    </article>
-                `;
-            }).join('');
+            box.innerHTML = homeItems.map(item => `
+                <article class="home-news-card">
+                    <img src="${escapeHtml(item.img || DEFAULT_NEWS_IMG)}" alt="${escapeHtml(item.title)}" loading="lazy" class="home-news-cover">
+                    <div class="home-news-body">
+                        <div class="home-news-meta">${escapeHtml(item.time)}</div>
+                        <div class="home-news-title">${escapeHtml(item.title)}</div>
+                        <p class="home-news-excerpt">${escapeHtml(item.desc)}</p>
+                    </div>
+                </article>
+            `).join('');
         }
 
         window.toggleDrawer = function toggleDrawer(open, fromPopState = false) {
@@ -853,15 +905,10 @@
                 try { hlsInstance.destroy(); } catch (_) {}
                 hlsInstance = null;
             }
-            try { vjsPlayer.pause(); } catch (_) {}
-            try { vjsPlayer.src(""); } catch (_) {}
+            try { vjsPlayer.pause(); vjsPlayer.src(""); } catch (_) {}
             const nativeVideo = document.getElementById('boxfy-video')?.querySelector('video');
             if (nativeVideo) {
-                try {
-                    nativeVideo.pause();
-                    nativeVideo.removeAttribute('src');
-                    nativeVideo.load();
-                } catch (_) {}
+                try { nativeVideo.pause(); nativeVideo.removeAttribute('src'); nativeVideo.load(); } catch (_) {}
             }
             const iframe = document.getElementById('boxfy-iframe');
             if (iframe) iframe.src = "";
@@ -869,19 +916,12 @@
 
         function isPortalOrEmbedLink(urlStr) {
             const lower = String(urlStr || '').toLowerCase();
-            return (
-                lower.includes('.php') ||
-                lower.includes('/play/') ||
-                lower.includes('/embed') ||
-                lower.includes('extension=ts') ||
-                lower.includes('play_token=')
-            );
+            return lower.includes('.php') || lower.includes('/play/') || lower.includes('/embed') || lower.includes('extension=ts') || lower.includes('play_token=');
         }
 
         window.playStream = function playStream(url, name, kid = null, key = null) {
             const cleanUrl = String(url || '').trim();
             if (!cleanUrl) return;
-
             const videoContainer = document.getElementById('video-container');
             const iframe = document.getElementById('boxfy-iframe');
             const modal = document.getElementById('video-modal');
@@ -891,7 +931,6 @@
             videoContainer.classList.add('hidden');
             iframe.classList.add('hidden');
             try { history.pushState({ boxfyOverlay: 'video' }, '', ''); } catch (_) {}
-
             cleanupPlayerSources();
 
             if (isPortalOrEmbedLink(cleanUrl)) {
@@ -908,22 +947,14 @@
             const nativeVideo = document.getElementById('boxfy-video')?.querySelector('video');
 
             if (isHls && window.Hls && window.Hls.isSupported() && nativeVideo) {
-                hlsInstance = new window.Hls({
-                    enableWorker: true,
-                    lowLatencyMode: true
-                });
+                hlsInstance = new window.Hls({ enableWorker: true, lowLatencyMode: true });
                 hlsInstance.loadSource(cleanUrl);
                 hlsInstance.attachMedia(nativeVideo);
-                hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
-                    nativeVideo.play().catch(() => {});
-                });
+                hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => nativeVideo.play().catch(() => {}));
                 return;
             }
 
-            const mimeType = isMp4
-                ? 'video/mp4'
-                : (isDash ? 'application/dash+xml' : 'application/x-mpegURL');
-
+            const mimeType = isMp4 ? 'video/mp4' : (isDash ? 'application/dash+xml' : 'application/x-mpegURL');
             const sourceData = { src: cleanUrl, type: mimeType, handleManifestRedirects: true };
             if (kid && key && isDash) {
                 sourceData.keySystems = { 'org.w3.clearkey': { clearkeys: { [kid]: key } } };
@@ -943,20 +974,16 @@
             }
         };
 
-        // --- LIVESCORE ---
         function formatUpcomingLabel(rawTime = 'NS') {
             const cleanTime = String(rawTime || 'NS').trim();
-            if (!cleanTime || cleanTime === 'NS') return 'Leo';
-            return `${cleanTime} • Leo`;
+            return (!cleanTime || cleanTime === 'NS') ? 'Leo' : `${cleanTime} • Leo`;
         }
 
         function formatLocalKickoff(isoOrStr) {
             if (!isoOrStr) return 'Leo';
             const dt = new Date(isoOrStr);
             if (!Number.isNaN(dt.getTime())) {
-                const hh = String(dt.getHours()).padStart(2, '0');
-                const mm = String(dt.getMinutes()).padStart(2, '0');
-                return `${hh}:${mm} • Leo`;
+                return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')} • Leo`;
             }
             return formatUpcomingLabel(isoOrStr);
         }
@@ -965,27 +992,16 @@
             const rawStatus = String(ev.strStatus || ev.strProgress || '').trim();
             const dateCandidate = ev.strTimestamp || ev.dateEventLocal || ev.dateEvent || '';
             if (!isMatchToday(dateCandidate, rawStatus)) return null;
-
             const upper = rawStatus.toUpperCase();
             let status = 'UPCOMING';
-            if (upper === 'FT' || upper === 'AET' || upper === 'PEN' || upper.includes('FINISHED')) {
-                status = 'FINISHED';
-            } else if (
-                rawStatus.includes("'") ||
-                ['1H', '2H', 'HT', 'LIVE', 'IN PROGRESS', 'ET', 'PENALTIES'].some(tag => upper.includes(tag))
-            ) {
-                status = 'LIVE';
-            }
-
-            const timeLabel = status === 'UPCOMING'
-                ? formatUpcomingLabel(ev.strTime || ev.strTimestamp || 'NS')
-                : (rawStatus || "LIVE'");
+            if (upper === 'FT' || upper === 'AET' || upper === 'PEN' || upper.includes('FINISHED')) status = 'FINISHED';
+            else if (rawStatus.includes("'") || ['1H', '2H', 'HT', 'LIVE', 'IN PROGRESS', 'ET', 'PENALTIES'].some(t => upper.includes(t))) status = 'LIVE';
 
             return {
                 id: String(ev.idEvent || ev.id || `live-${idx}`),
                 league: String(ev.strLeague || 'Soccer Match').trim(),
                 status,
-                time: timeLabel,
+                time: status === 'UPCOMING' ? formatUpcomingLabel(ev.strTime || ev.strTimestamp || 'NS') : (rawStatus || "LIVE'"),
                 home: String(ev.strHomeTeam || 'Home').trim(),
                 away: String(ev.strAwayTeam || 'Away').trim(),
                 hs: status === 'UPCOMING' ? '-' : (ev.intHomeScore ?? '-'),
@@ -997,7 +1013,6 @@
             const events = Array.isArray(json?.events) ? json.events : [];
             const leagueName = String(json?.leagues?.[0]?.name || fallbackLeague || 'Soccer').trim();
             const out = [];
-
             events.forEach((ev, i) => {
                 const comp = ev?.competitions?.[0] || {};
                 const competitors = Array.isArray(comp.competitors) ? comp.competitors : [];
@@ -1006,29 +1021,23 @@
                 const stateName = String(comp?.status?.type?.state || ev?.status?.type?.state || '').toLowerCase();
                 const shortDetail = String(comp?.status?.type?.shortDetail || ev?.status?.type?.detail || '').trim();
                 const dateVal = ev.date || comp.date || '';
-
                 if (!isMatchToday(dateVal, stateName === 'in' ? 'LIVE' : shortDetail)) return;
 
                 let status = 'UPCOMING';
                 if (stateName === 'in') status = 'LIVE';
                 else if (stateName === 'post') status = 'FINISHED';
 
-                const timeLabel = status === 'UPCOMING'
-                    ? formatLocalKickoff(dateVal)
-                    : (shortDetail || (status === 'LIVE' ? "LIVE'" : 'FT'));
-
                 out.push({
                     id: String(ev.id || `espn-${fallbackLeague}-${idxOffset}-${i}`),
                     league: leagueName,
                     status,
-                    time: timeLabel,
+                    time: status === 'UPCOMING' ? formatLocalKickoff(dateVal) : (shortDetail || (status === 'LIVE' ? "LIVE'" : 'FT')),
                     home: String(homeComp?.team?.shortDisplayName || homeComp?.team?.displayName || 'Home').trim(),
                     away: String(awayComp?.team?.shortDisplayName || awayComp?.team?.displayName || 'Away').trim(),
                     hs: status === 'UPCOMING' ? '-' : (homeComp.score ?? '-'),
                     as: status === 'UPCOMING' ? '-' : (awayComp.score ?? '-')
                 });
             });
-
             return out;
         }
 
@@ -1046,155 +1055,35 @@
             }
         }
 
-        window.loadLivescores = async function loadLivescores(notifyUser = false) {
+        window.loadLivescores = async function loadLivescores() {
             const results = await Promise.allSettled(
                 LIVESCORE_API_ENDPOINTS.map(async (ep, idx) => {
                     const json = await fetchJsonWithTimeout(ep.url);
                     if (!json) return [];
-                    if (ep.kind === 'sportsdb') {
-                        const rawEvents = Array.isArray(json.events) ? json.events : [];
-                        return rawEvents.map((ev, i) => normalizeLiveMatch(ev, i)).filter(Boolean);
-                    }
-                    if (ep.kind === 'espn_soccer') {
-                        return parseEspnScoreboard(json, ep.fallbackLeague, idx * 20);
-                    }
+                    if (ep.kind === 'sportsdb') return (Array.isArray(json.events) ? json.events : []).map((ev, i) => normalizeLiveMatch(ev, i)).filter(Boolean);
+                    if (ep.kind === 'espn_soccer') return parseEspnScoreboard(json, ep.fallbackLeague, idx * 20);
                     return [];
                 })
             );
-
             const merged = [];
             const seenKeys = new Set();
-
             results.forEach(r => {
                 if (r.status === 'fulfilled' && Array.isArray(r.value)) {
                     r.value.forEach(m => {
-                        const dedupeKey = `${String(m.home).toLowerCase()}__${String(m.away).toLowerCase()}`;
-                        if (!seenKeys.has(dedupeKey)) {
-                            seenKeys.add(dedupeKey);
-                            merged.push(m);
-                        }
+                        const key = `${String(m.home).toLowerCase()}__${String(m.away).toLowerCase()}`;
+                        if (!seenKeys.has(key)) { seenKeys.add(key); merged.push(m); }
                     });
                 }
             });
-
             scoresData = merged;
             checkPinnedMatchNotifications(scoresData);
-            populateScoreLeagues();
-            renderScores();
-            if (notifyUser) {
-                triggerSystemNotif("MICKSTER VAULT • LIVESCORE", scoresData.length ? `Mechi za leo: ${scoresData.length}` : "Hakuna mechi za leo kwenye API.", DEFAULT_NEWS_IMG);
-            }
         };
 
-        function populateScoreLeagues() {
-            const select = document.getElementById('score-league-select');
-            if (!select) return;
-            const currentVal = select.value || 'ALL';
-            const leagues = [...new Set(scoresData.map(m => m.league).filter(Boolean))];
-            select.innerHTML = `<option value="ALL">Ligi Zote</option>` +
-                leagues.map(lg => `<option value="${escapeHtml(lg)}">${escapeHtml(lg)}</option>`).join('');
-            if ([...select.options].some(o => o.value === currentVal)) {
-                select.value = currentVal;
-            }
-        }
-
-        window.togglePinMatch = function togglePinMatch(matchId) {
-            if (pinnedMatchIds.includes(matchId)) {
-                pinnedMatchIds = pinnedMatchIds.filter(id => id !== matchId);
-                triggerSystemNotif("MICKSTER VAULT", "Mechi imeondolewa kwenye pin.", DEFAULT_NEWS_IMG);
-            } else {
-                pinnedMatchIds.push(matchId);
-                const m = scoresData.find(x => x.id === matchId);
-                if (m) {
-                    const statusLabel = m.status === 'LIVE' ? `LIVE (${m.time})` : (m.status === 'FINISHED' ? 'FT' : m.time);
-                    const msg = `${m.home} vs ${m.away} • ${statusLabel} (${m.hs}-${m.as})`;
-                    triggerSystemNotif("MICKSTER VAULT • PINNED MATCH", msg, DEFAULT_NEWS_IMG);
-                } else {
-                    triggerSystemNotif("MICKSTER VAULT", "Mechi imewekwa kwenye pin.", DEFAULT_NEWS_IMG);
-                }
-            }
-            localStorage.setItem('boxfy_pinned_matches', JSON.stringify(pinnedMatchIds));
-            renderScores();
-        };
-
-        function renderScores() {
-            const mode = activeScoreStatusMode;
-            const query = (document.getElementById('score-search-input')?.value || '').trim().toLowerCase();
-            const leagueVal = document.getElementById('score-league-select')?.value || 'ALL';
-
-            const rows = scoresData
-                .filter(x => {
-                    const matchStatus = mode === 'ALL' || x.status === mode;
-                    const matchLeague = leagueVal === 'ALL' || x.league === leagueVal;
-                    const matchQuery = !query ||
-                        String(x.home).toLowerCase().includes(query) ||
-                        String(x.away).toLowerCase().includes(query) ||
-                        String(x.league).toLowerCase().includes(query);
-                    return matchStatus && matchLeague && matchQuery;
-                })
-                .sort((a, b) => {
-                    const aPin = pinnedMatchIds.includes(a.id) ? 0 : 1;
-                    const bPin = pinnedMatchIds.includes(b.id) ? 0 : 1;
-                    return aPin - bPin;
-                });
-
-            const container = document.getElementById('scores-list');
-            if (!rows.length) {
-                container.innerHTML = `<div class="box-card" style="font-size:12px; color:var(--text-grey); text-align:center;">Hakuna mechi za leo zinazolingana na chaguo lako kwa sasa. Bonyeza Refresh.</div>`;
-                return;
-            }
-
-            container.innerHTML = rows.map(m => {
-                const isPinned = pinnedMatchIds.includes(m.id);
-                const safeId = String(m.id).replace(/'/g, "\\'");
-                const isUpcoming = m.status === 'UPCOMING';
-                const displayTime = m.time;
-                const displayHomeScore = isUpcoming ? '-' : m.hs;
-                const displayAwayScore = isUpcoming ? '-' : m.as;
-                const statusBadgeText = m.status === 'FINISHED' ? 'FT' : m.status;
-
-                return `
-                    <div class="box-card ${isPinned ? 'pinned-card' : ''}">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px; color:var(--green); font-weight:700; margin-bottom:6px;">
-                            <span>${escapeHtml(m.league)}</span>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="color:${m.status === 'LIVE' ? 'var(--accent)' : 'var(--text-grey)'}">${statusBadgeText} • ${escapeHtml(displayTime)}</span>
-                                <button type="button" class="pin-btn ${isPinned ? 'active' : ''}" onclick="togglePinMatch('${safeId}')" title="Pin Mechi">
-                                    <i class="fa-solid fa-thumbtack"></i>
-                                    <span>${isPinned ? 'Pinned' : 'Pin'}</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; margin-bottom:4px;">
-                            <span>${escapeHtml(m.home)}</span><span>${displayHomeScore}</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700;">
-                            <span>${escapeHtml(m.away)}</span><span>${displayAwayScore}</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        window.applyScoreFilters = function applyScoreFilters() {
-            renderScores();
-        };
-
-        window.filterScores = function filterScores(mode, btn) {
-            activeScoreStatusMode = mode;
-            document.querySelectorAll('#sec-scores .chip').forEach(c => c.classList.remove('active'));
-            if (btn) btn.classList.add('active');
-            renderScores();
-        };
-
-        // --- FIXED SINGLE BETTING SLIP FOR ALL USERS ---
         function formatKickoffClock(isoTime) {
             if (!isoTime) return 'Leo';
             const dt = new Date(isoTime);
             if (Number.isNaN(dt.getTime())) return 'Leo';
-            const hh = String(dt.getHours()).padStart(2, '0');
-            const mm = String(dt.getMinutes()).padStart(2, '0');
-            return `${hh}:${mm} • Leo`;
+            return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')} • Leo`;
         }
 
         function buildStandardMatchMarket(ev, legIndex) {
@@ -1208,23 +1097,15 @@
                     .sort((a, b) => Number(a.price) - Number(b.price))[0]
                     || h2hMarket.outcomes.sort((a, b) => Number(a.price) - Number(b.price))[0];
                 if (sensible && Number(sensible.price) <= 3.20) {
-                    const tag = sensible.name === ev.home_team
-                        ? `1X2 • ${sensible.name} (1)`
-                        : sensible.name === ev.away_team
-                            ? `1X2 • ${sensible.name} (2)`
-                            : `1X2 • Draw (X)`;
+                    const tag = sensible.name === ev.home_team ? `1X2 • ${sensible.name} (1)` : sensible.name === ev.away_team ? `1X2 • ${sensible.name} (2)` : `1X2 • Draw (X)`;
                     return { pick: tag, odd: Number(sensible.price) };
                 }
             }
-
             if (legIndex === 1) {
                 const rawTotal = totalsMarket?.outcomes?.find(o => o.name === 'Over' && o.point === 2.5);
-                const odd = rawTotal && Number(rawTotal.price) >= 1.45 && Number(rawTotal.price) <= 2.10
-                    ? Number((Number(rawTotal.price) - 0.08).toFixed(2))
-                    : 1.72;
+                const odd = rawTotal && Number(rawTotal.price) >= 1.45 && Number(rawTotal.price) <= 2.10 ? Number((Number(rawTotal.price) - 0.08).toFixed(2)) : 1.72;
                 return { pick: 'BTTS • Yes (GG)', odd };
             }
-
             if (legIndex === 2) {
                 const over25 = totalsMarket?.outcomes?.find(o => o.name === 'Over' && o.point === 2.5);
                 if (over25 && Number(over25.price) >= 1.40 && Number(over25.price) <= 2.30) {
@@ -1232,12 +1113,7 @@
                 }
                 return { pick: 'Over/Under • Over 1.5 Goals', odd: 1.32 };
             }
-
-            if (legIndex === 3) {
-                return { pick: 'Corners • Over 8.5 Corners', odd: 1.65 };
-            }
-
-            return { pick: 'Bookings • Over 2.5 Cards', odd: 1.55 };
+            return { pick: 'Corners • Over 8.5 Corners', odd: 1.65 };
         }
 
         async function loadFixedDailySlip() {
@@ -1265,7 +1141,6 @@
                     if (!res.ok) continue;
                     const events = await res.json();
                     if (!Array.isArray(events) || !events.length) continue;
-
                     const todayEvents = events.filter(ev => isMatchToday(ev?.commence_time, ''));
                     if (!todayEvents.length) continue;
 
@@ -1291,9 +1166,7 @@
                         const slipKey = `${getLocalDateKey()}_${totalOdds}_${legs.length}`;
                         if (lastNotifiedSlipKey !== slipKey) {
                             lastNotifiedSlipKey = slipKey;
-                            const slipTitle = `MICKSTER VAULT • MKEKA WA LEO (ODDS ${totalOdds})`;
-                            const slipBody = legs.map(l => `${l.match} [${l.pick} @ ${Number(l.odd).toFixed(2)}]`).join(' • ');
-                            triggerSystemNotif(slipTitle, slipBody, DEFAULT_NEWS_IMG);
+                            triggerSystemNotif(`MICKSTER • MKEKA WA LEO (ODDS ${totalOdds})`, legs.map(l => `${l.match} [${l.pick} @ ${Number(l.odd).toFixed(2)}]`).join(' • '), NEWS_PROFILE_DP);
                         }
                         return;
                     }
@@ -1312,9 +1185,7 @@
         function renderSlip(emptyMessage = null) {
             const total = currentSlipLegs.length ? getTotalOdds().toFixed(2) : '0.00';
             if (!currentSlipLegs.length) {
-                document.getElementById('daily-slip-legs').innerHTML = `
-                    <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">${emptyMessage || 'Hakuna mkeka wa leo kwa sasa.'}</div>
-                `;
+                document.getElementById('daily-slip-legs').innerHTML = `<div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">${emptyMessage || 'Hakuna mkeka wa leo kwa sasa.'}</div>`;
             } else {
                 document.getElementById('daily-slip-legs').innerHTML = currentSlipLegs.map((leg, i) => `
                     <div class="slip-leg">
@@ -1327,7 +1198,6 @@
                     </div>
                 `).join('');
             }
-
             document.getElementById('bet-total-odds').innerText = total;
             document.getElementById('slip-badge').innerText = total;
         }
@@ -1337,50 +1207,25 @@
             const target = document.getElementById('slip-capture-area');
             if (!target || typeof html2canvas === 'undefined') return;
             try {
-                const canvas = await html2canvas(target, { backgroundColor: '#090d12', scale: 2, useCORS: true });
+                const canvas = await html2canvas(target, { scale: 2, useCORS: true });
                 const link = document.createElement('a');
-                link.download = `boxfy-slip-${Date.now()}.png`;
+                link.download = `mickster-slip-${Date.now()}.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
-                const total = getTotalOdds().toFixed(2);
-                triggerSystemNotif(`MICKSTER VAULT • MKEKA (ODDS ${total})`, "Picha ya mkeka wa leo imehifadhiwa.", DEFAULT_NEWS_IMG);
             } catch (_) {}
         };
 
-        // --- SWAHILI TRANSLATION & SOCCER NEWS (NO LEAGUE NAMES) ---
         async function translateToSwahili(text) {
             const clean = String(text || '').trim();
             if (!clean) return '';
             if (swahiliCache[clean]) return swahiliCache[clean];
-
             try {
-                const sentences = clean.match(/[^.!?]+[.!?]*|.+$/g) || [clean];
-                const chunks = [];
-                let currentChunk = '';
-                const maxLen = 420;
-
-                for (const s of sentences) {
-                    const piece = s.trim();
-                    if (!piece) continue;
-                    if ((currentChunk + ' ' + piece).trim().length > maxLen) {
-                        if (currentChunk) chunks.push(currentChunk.trim());
-                        currentChunk = piece;
-                    } else {
-                        currentChunk = `${currentChunk} ${piece}`.trim();
-                    }
-                }
-                if (currentChunk) chunks.push(currentChunk.trim());
-
-                const translatedChunks = await Promise.all(chunks.map(async part => {
-                    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=sw&dt=t&q=${encodeURIComponent(part)}`;
-                    const res = await fetch(url);
-                    if (!res.ok) return part;
-                    const data = await res.json();
-                    if (!Array.isArray(data?.[0])) return part;
-                    return data[0].map(seg => seg?.[0] || '').join('').trim() || part;
-                }));
-
-                const result = translatedChunks.join(' ').replace(/\s+/g, ' ').trim() || clean;
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=sw&dt=t&q=${encodeURIComponent(clean.slice(0, 500))}`;
+                const res = await fetch(url);
+                if (!res.ok) return clean;
+                const data = await res.json();
+                if (!Array.isArray(data?.[0])) return clean;
+                const result = data[0].map(seg => seg?.[0] || '').join('').trim() || clean;
                 swahiliCache[clean] = result;
                 localStorage.setItem('boxfy_sw_cache', JSON.stringify(swahiliCache));
                 return result;
@@ -1391,22 +1236,9 @@
 
         function isPureFootballArticle(article) {
             const blob = `${article?.title || ''} ${article?.description || ''} ${article?.content || ''}`.toLowerCase();
-            const nonFootballKeywords = [
-                'nfl', 'nba', 'nhl', 'mlb', 'cricket', 'tennis', 'golf', 'formula 1', 'f1',
-                'ufc', 'mma', 'boxing', 'rugby', 'baseball', 'basketball', 'hockey', 'nascar',
-                'super bowl', 'quarterback', 'touchdown', 'wicket', 'grand slam'
-            ];
-            if (nonFootballKeywords.some(k => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(blob))) {
-                return false;
-            }
-            const footballKeywords = [
-                'football', 'soccer', 'premier league', 'epl', 'bundesliga', 'la liga', 'laliga',
-                'serie a', 'ligue 1', 'champions league', 'europa league', 'caf', 'afcon',
-                'arsenal', 'liverpool', 'manchester city', 'manchester united', 'chelsea',
-                'real madrid', 'barcelona', 'atletico', 'bayern', 'dortmund', 'juventus',
-                'inter milan', 'ac milan', 'napoli', 'psg', 'paris saint-germain',
-                'simba', 'yanga', 'goal', 'striker', 'midfielder', 'goalkeeper', 'transfer', 'fixture'
-            ];
+            const nonFootballKeywords = ['nfl', 'nba', 'nhl', 'mlb', 'cricket', 'tennis', 'golf', 'formula 1', 'f1', 'ufc', 'mma', 'boxing', 'rugby', 'baseball', 'basketball', 'hockey'];
+            if (nonFootballKeywords.some(k => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(blob))) return false;
+            const footballKeywords = ['football', 'soccer', 'premier league', 'epl', 'bundesliga', 'la liga', 'laliga', 'serie a', 'ligue 1', 'champions league', 'europa league', 'caf', 'afcon', 'arsenal', 'liverpool', 'manchester city', 'manchester united', 'chelsea', 'real madrid', 'barcelona', 'bayern', 'dortmund', 'simba', 'yanga', 'goal', 'transfer'];
             return footballKeywords.some(k => blob.includes(k));
         }
 
@@ -1417,54 +1249,40 @@
                     sources.map(async src => {
                         const json = await fetchJsonWithTimeout(src.url, 6500);
                         if (!json) return [];
-                        const list = Array.isArray(json.results || json.articles) ? (json.results || json.articles) : [];
-                        return list.filter(isPureFootballArticle);
+                        return (Array.isArray(json.results || json.articles) ? (json.results || json.articles) : []).filter(isPureFootballArticle);
                     })
                 );
 
                 const merged = [];
                 const seenTitles = new Set();
-
                 responses.forEach(r => {
                     if (r.status === 'fulfilled' && Array.isArray(r.value)) {
                         r.value.forEach(a => {
                             const rawTitle = String(a.title || '').trim();
                             if (!rawTitle) return;
                             const key = rawTitle.toLowerCase();
-                            if (!seenTitles.has(key)) {
-                                seenTitles.add(key);
-                                merged.push(a);
-                            }
+                            if (!seenTitles.has(key)) { seenTitles.add(key); merged.push(a); }
                         });
                     }
                 });
 
                 if (merged.length) {
-                    const rawItems = merged.slice(0, 20).map((a, i) => {
-                        const rawDesc = String(a.description || '').trim();
-                        const rawBody = String(a.content || a.description || '').trim();
-                        return {
-                            id: a.article_id || `s-${i}`,
-                            time: a.pubDate ? a.pubDate.slice(0, 16) : 'Soka',
-                            title: String(a.title || 'Habari ya Soka').trim(),
-                            desc: rawDesc || 'Habari mpya za soka zilizoangaziwa leo.',
-                            fullContent: rawBody || rawDesc || 'Habari mpya za soka zilizoangaziwa leo.',
-                            img: a.image_url || a.image || DEFAULT_NEWS_IMG
-                        };
-                    });
+                    const rawItems = merged.slice(0, 20).map((a, i) => ({
+                        id: a.article_id || `s-${i}`,
+                        time: a.pubDate ? a.pubDate.slice(0, 16) : 'Soka',
+                        title: String(a.title || 'Habari ya Soka').trim(),
+                        desc: String(a.description || 'Habari mpya za soka zilizoangaziwa leo.').trim(),
+                        img: a.image_url || a.image || DEFAULT_NEWS_IMG
+                    }));
 
                     allTranslatedNewsPool = await Promise.all(rawItems.map(async item => {
-                        const [swTitle, swDesc, swFull] = await Promise.all([
-                            translateToSwahili(item.title),
-                            translateToSwahili(item.desc),
-                            translateToSwahili(item.fullContent.slice(0, 1100))
-                        ]);
-                        return { ...item, title: swTitle, desc: swDesc, fullContent: swFull || swDesc };
+                        const [swTitle, swDesc] = await Promise.all([translateToSwahili(item.title), translateToSwahili(item.desc)]);
+                        return { ...item, title: swTitle, desc: swDesc };
                     }));
 
                     const freshNewsList = allTranslatedNewsPool.filter(n => !notifiedNewsIds.includes(n.id));
                     if (freshNewsList.length) {
-                        freshNewsList.slice(0, 3).forEach(fn => {
+                        freshNewsList.slice(0, 2).forEach(fn => {
                             notifiedNewsIds.push(fn.id);
                             triggerSystemNotif(fn.title, fn.desc, fn.img || DEFAULT_NEWS_IMG);
                         });
@@ -1505,10 +1323,8 @@
                 shownNewsCount = Math.min(shownNewsCount + 5, allTranslatedNewsPool.length);
                 newsData = allTranslatedNewsPool.slice(0, shownNewsCount);
                 renderSoccerNews();
-                updateReadMoreButtonState();
-            } else {
-                updateReadMoreButtonState();
             }
+            updateReadMoreButtonState();
         };
 
         function renderSoccerNews() {
@@ -1528,9 +1344,9 @@
                     <article class="fb-post">
                         <div class="fb-head">
                             <div class="fb-author">
-                                <div class="boxfy-icon">B</div>
+                                <img src="${NEWS_PROFILE_DP}" alt="MICKSTER" class="news-dp-avatar">
                                 <div>
-                                    <div class="fb-name">MICKSTER VAULT <i class="fa-solid fa-circle-check" style="color:var(--green); font-size:12px;"></i></div>
+                                    <div class="fb-name">MICKSTER <i class="fa-solid fa-circle-check meta-blue-tick" title="Verified"></i></div>
                                     <div class="fb-sub">${escapeHtml(n.time)}</div>
                                 </div>
                             </div>
@@ -1568,11 +1384,8 @@
         }
 
         window.toggleLikeNews = function toggleLikeNews(id) {
-            if (likedNews.includes(id)) {
-                likedNews = likedNews.filter(x => x !== id);
-            } else {
-                likedNews.push(id);
-            }
+            if (likedNews.includes(id)) likedNews = likedNews.filter(x => x !== id);
+            else likedNews.push(id);
             localStorage.setItem('boxfy_liked_news', JSON.stringify(likedNews));
             renderSoccerNews();
         };
@@ -1594,8 +1407,8 @@
             renderSoccerNews();
         };
 
-        async function loadCommunity() {
-            const container = document.getElementById('community-list') || document.getElementById('communityList');
+        async function loadTools() {
+            const container = document.getElementById('community-list');
             let items = [];
             try {
                 const [updSnap, adminNotifSnap, notifGlobalSnap] = await Promise.all([
@@ -1606,12 +1419,7 @@
                 if (updSnap.exists()) {
                     const u = updSnap.val() || {};
                     if (u.active !== false && (u.title || u.message)) {
-                        items.push({
-                            title: u.title || 'Taarifa Mpya',
-                            time: 'MICKSTER VAULT',
-                            desc: u.message || '',
-                            ts: Number(u.createdAt || Date.now())
-                        });
+                        items.push({ title: u.title || 'Tool Update', desc: u.message || '', ts: Number(u.createdAt || Date.now()) });
                     }
                 }
                 [adminNotifSnap, notifGlobalSnap].forEach(s => {
@@ -1620,12 +1428,7 @@
                         Object.keys(val).forEach(k => {
                             const n = val[k] || {};
                             if (n.title || n.body || n.message) {
-                                items.push({
-                                    title: n.title || 'Notification',
-                                    time: n.tag || 'Admin • MICKSTER VAULT',
-                                    desc: n.body || n.message || '',
-                                    ts: Number(n.createdAt || n.ts || 0)
-                                });
+                                items.push({ title: n.title || 'Tool', desc: n.body || n.message || '', ts: Number(n.createdAt || n.ts || 0) });
                             }
                         });
                     }
@@ -1633,16 +1436,12 @@
             } catch (_) {}
             items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
             communityData = items;
-            if (typeof renderCommunity === 'function') {
-                renderCommunity();
-            } else if (container) {
+            if (container) {
                 container.innerHTML = items.length
-                    ? items.map(n => `<div class="card" style="padding:14px;margin-bottom:10px;border:1px solid rgba(255,255,255,0.08);border-radius:14px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><i class="ri-notification-3-fill" style="color:var(--green);"></i><strong style="font-size:14px;">${n.title}</strong></div><p style="font-size:13px;opacity:0.88;line-height:1.5;">${n.desc}</p></div>`).join('')
-                    : `<div style="text-align:center;padding:30px;opacity:0.65;">Hakuna notifications mpya kutoka kwa admin kwa sasa.</div>`;
+                    ? items.map(n => `<div class="box-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><i class="fa-solid fa-screwdriver-wrench" style="color:var(--green);"></i><strong style="font-size:14px;">${escapeHtml(n.title)}</strong></div><p style="font-size:13px;color:var(--text-soft);line-height:1.5;">${escapeHtml(n.desc)}</p></div>`).join('')
+                    : `<div class="box-card" style="text-align:center;color:var(--text-grey);font-size:12px;">Hakuna tools mpya kwa sasa.</div>`;
             }
         }
-
-        
 
         function applyTabVisuals(t) {
             const targetSec = document.getElementById('sec-' + t);
@@ -1650,24 +1449,16 @@
             currentTab = t;
             document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
             targetSec.classList.remove('hidden');
-
             document.querySelectorAll('.bottom-nav .nav-item').forEach(n => n.classList.remove('active'));
-            const navEl = document.getElementById('nav-' + t);
-            if (navEl) navEl.classList.add('active');
-
-            document.querySelectorAll('.drawer-link').forEach(d => {
-                d.classList.toggle('active', d.dataset.tab === t);
-            });
-
+            document.getElementById('nav-' + t)?.classList.add('active');
+            document.querySelectorAll('.drawer-link').forEach(d => d.classList.toggle('active', d.dataset.tab === t));
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         window.switchTab = function switchTab(t) {
             if (!document.getElementById('sec-' + t) || t === currentTab) return;
             applyTabVisuals(t);
-            if (navStack[navStack.length - 1] !== t) {
-                navStack.push(t);
-            }
+            if (navStack[navStack.length - 1] !== t) navStack.push(t);
             try { history.pushState({ boxfyTab: t }, '', ''); } catch (_) {}
         };
 
@@ -1675,19 +1466,11 @@
             if (isHandlingPopState) return;
             isHandlingPopState = true;
             try {
-
-                if (!document.getElementById('video-modal').classList.contains('hidden')) {
-                    window.closePlayer(true);
-                    return;
-                }
-                if (document.getElementById('side-drawer').classList.contains('open')) {
-                    window.toggleDrawer(false, true);
-                    return;
-                }
+                if (!document.getElementById('video-modal').classList.contains('hidden')) { window.closePlayer(true); return; }
+                if (document.getElementById('side-drawer').classList.contains('open')) { window.toggleDrawer(false, true); return; }
                 if (navStack.length > 1) {
                     navStack.pop();
-                    const prevTab = navStack[navStack.length - 1] || 'home';
-                    applyTabVisuals(prevTab);
+                    applyTabVisuals(navStack[navStack.length - 1] || 'home');
                 } else if (currentTab !== 'home') {
                     applyTabVisuals('home');
                 }
@@ -1698,926 +1481,52 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             try { history.replaceState({ boxfyTab: 'home' }, '', ''); } catch (_) {}
-            if ('Notification' in window && Notification.permission === 'default') {
-                try { Notification.requestPermission().catch(() => {}); } catch (_) {}
-            }
-            loadLivescores(false);
-            setInterval(() => loadLivescores(false), 60000);
+            loadLivescores();
+            setInterval(loadLivescores, 60000);
             loadFixedDailySlip();
             loadSoccerNews();
-            loadCommunity();
+            loadTools();
         });
     </script>
 
-<div id="mickster-vault-spa" style="display:none;padding:16px;padding-bottom:96px;">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-    <button type="button" onclick="closeVaultSpa()" style="width:36px;height:36px;border-radius:12px;background:#18202c;border:1px solid #1e293b;color:#00e676;display:flex;align-items:center;justify-content:center;font-size:18px;">
-      <i class="ri-arrow-left-line"></i>
-    </button>
-    <div>
-      <div style="font-weight:800;font-size:16px;">MICKSTER <span style="color:#00e676;">VAULT</span></div>
-      <div style="font-size:11px;opacity:0.7;">Games • Mods • Accounts</div>
-    </div>
-  </div>
-  <div style="display:flex;gap:8px;margin-bottom:12px;">
-    <button type="button" id="mv-spa-tab-games" onclick="setVaultSpaTab('games')" style="flex:1;padding:10px;border-radius:12px;background:#00e676;color:#05080a;font-weight:800;font-size:12.5px;">Games</button>
-    <button type="button" id="mv-spa-tab-mods" onclick="setVaultSpaTab('mods')" style="flex:1;padding:10px;border-radius:12px;background:#111720;border:1px solid #1e293b;color:#94a3b8;font-weight:700;font-size:12.5px;">Mods</button>
-    <button type="button" id="mv-spa-tab-accounts" onclick="setVaultSpaTab('accounts')" style="flex:1;padding:10px;border-radius:12px;background:#111720;border:1px solid #1e293b;color:#94a3b8;font-weight:700;font-size:12.5px;">Accounts</button>
-  </div>
-  <div style="display:flex;align-items:center;gap:8px;background:#111720;border:1px solid #1e293b;border-radius:24px;padding:10px 14px;margin-bottom:12px;">
-    <i class="ri-search-2-line" style="opacity:0.7;"></i>
-    <input type="text" id="mv-spa-search" placeholder="Tafuta game, mod au account..." oninput="renderVaultSpaItems()" style="flex:1;background:none;border:none;outline:none;color:#f3f4f6;font-size:13px;">
-  </div>
-  <div id="mv-spa-chips" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:8px;"></div>
-  <div id="mv-spa-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;"></div>
-</div>
-<script>
-(function() {
-  const SPA_DB_URL = "https://moby-42aca-default-rtdb.firebaseio.com";
-  let spaData = { games: [], mods: [], accounts: [] };
-  let spaCats = { games: [], mods: [], accounts: [] };
-  let spaTab = "games";
-  let spaCat = "All";
-
-  function toList(obj) {
-    if (!obj || typeof obj !== "object") return [];
-    return Object.keys(obj).map(k => ({ ...(obj[k] || {}), id: k }));
-  }
-  function fmtPrice(p, free) {
-    if (free || Number(p) === 0) return "FREE";
-    return "Tsh " + Number(p || 0).toLocaleString("en-US");
-  }
-  function isImg(u) {
-    return !!u && /^(https?:\/\/|\/\/|data:image)/i.test(String(u).trim());
-  }
-  async function fetchVaultSpaData() {
-    try {
-      const [gRes, mRes, aRes, cRes] = await Promise.all([
-        fetch(SPA_DB_URL + "/mv_games.json").then(r => r.json()).catch(() => ({})),
-        fetch(SPA_DB_URL + "/mv_mods.json").then(r => r.json()).catch(() => ({})),
-        fetch(SPA_DB_URL + "/mv_accounts.json").then(r => r.json()).catch(() => ({})),
-        fetch(SPA_DB_URL + "/mv_categories.json").then(r => r.json()).catch(() => ({}))
-      ]);
-      spaData.games = toList(gRes);
-      spaData.mods = toList(mRes);
-      spaData.accounts = toList(aRes)
-        .map(a => ({ ...a, cats: a.cats || [], soldOut: !!(a.soldOut || a.sold || a.sold_out) }))
-        .sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
-      spaCats.games = (cRes && cRes.games && cRes.games.list) || [];
-      spaCats.mods = (cRes && cRes.mods && cRes.mods.list) || [];
-      spaCats.accounts = (cRes && cRes.accounts && cRes.accounts.list) || [];
-      renderVaultSpaChips();
-      renderVaultSpaItems();
-    } catch (_) {}
-  }
-  window.openVaultSpa = function(initialTab) {
-    if (initialTab) spaTab = initialTab;
-    spaCat = "All";
-    document.querySelectorAll(".tab-content, .page, main > section, main > div").forEach(el => {
-      if (el.id !== "mickster-vault-spa") {
-        el.dataset.prevDisplay = el.style.display || "";
-        el.style.display = "none";
-      }
-    });
-    const box = document.getElementById("mickster-vault-spa");
-    if (box) box.style.display = "block";
-    setVaultSpaTab(spaTab);
-    fetchVaultSpaData();
-  };
-  window.closeVaultSpa = function() {
-    const box = document.getElementById("mickster-vault-spa");
-    if (box) box.style.display = "none";
-    document.querySelectorAll(".tab-content, .page, main > section, main > div").forEach(el => {
-      if (el.id !== "mickster-vault-spa" && "prevDisplay" in el.dataset) {
-        el.style.display = el.dataset.prevDisplay;
-      }
-    });
-  };
-  window.setVaultSpaTab = function(tab) {
-    spaTab = tab;
-    spaCat = "All";
-    ["games", "mods", "accounts"].forEach(t => {
-      const btn = document.getElementById("mv-spa-tab-" + t);
-      if (!btn) return;
-      btn.style.background = t === tab ? "#00e676" : "#111720";
-      btn.style.color = t === tab ? "#05080a" : "#94a3b8";
-      btn.style.border = t === tab ? "none" : "1px solid #1e293b";
-      btn.style.fontWeight = t === tab ? "800" : "700";
-    });
-    renderVaultSpaChips();
-    renderVaultSpaItems();
-  };
-  function renderVaultSpaChips() {
-    const chipsEl = document.getElementById("mv-spa-chips");
-    if (!chipsEl) return;
-    const list = ["All", ...(spaCats[spaTab] || [])];
-    chipsEl.innerHTML = list.map(c => {
-      const active = c === spaCat;
-      const safe = String(c).replace(/'/g, "\'");
-      return `<button type="button" onclick="window.__mvPickCat('${safe}')" style="padding:6px 12px;border-radius:18px;white-space:nowrap;font-size:11.5px;font-weight:700;background:${active ? "#4A63F0" : "#111720"};color:${active ? "#fff" : "#94a3b8"};border:1px solid ${active ? "#4A63F0" : "#1e293b"};">${c}</button>`;
-    }).join("");
-  }
-  window.__mvPickCat = function(c) { spaCat = c; renderVaultSpaChips(); renderVaultSpaItems(); };
-  window.renderVaultSpaItems = function() {
-    const grid = document.getElementById("mv-spa-grid");
-    if (!grid) return;
-    const q = ((document.getElementById("mv-spa-search") || {}).value || "").trim().toLowerCase();
-    let list = spaData[spaTab] || [];
-    if (spaCat !== "All") {
-      list = spaTab === "accounts" ? list.filter(x => (x.cats || []).includes(spaCat)) : list.filter(x => x.cat === spaCat);
-    }
-    if (q) list = list.filter(x => (x.name || "").toLowerCase().includes(q));
-    if (!list.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:32px;opacity:0.65;font-size:13px;">Hakuna vitu vilivyopatikana.</div>`;
-      return;
-    }
-    grid.innerHTML = list.map(item => {
-      const sold = spaTab === "accounts" && item.soldOut;
-      const media = isImg(item.icon) ? `<img src="${item.icon}" style="width:100%;height:100%;object-fit:cover;">` : `<span style="font-size:34px;">${item.icon || "🎮"}</span>`;
-      const onClickAttr = sold ? "" : `window.__mvOpenItem('${item.id}')`;
-      return `<div onclick="${onClickAttr}" style="background:#111720;border:1px solid #1e293b;border-radius:16px;overflow:hidden;opacity:${sold ? "0.5" : "1"};"><div style="height:105px;background:${item.color || "#0d131c"};display:flex;align-items:center;justify-content:center;overflow:hidden;">${media}</div><div style="padding:10px;"><div style="font-weight:700;font-size:13px;line-height:1.3;margin-bottom:6px;">${item.name || ""}</div><div style="font-weight:800;font-size:12.5px;color:${sold ? "#ef4444" : "#00e676"};">${sold ? "SOLD OUT" : fmtPrice(item.price, item.free)}</div></div></div>`;
-    }).join("");
-  };
-  window.__mvOpenItem = function(id) {
-    const item = (spaData[spaTab] || []).find(x => x.id === id);
-    if (!item) return;
-    if (item.link) { window.open(item.link, "_blank", "noopener,noreferrer"); }
-    else { window.open("https://wa.me/?text=" + encodeURIComponent("Habari MICKSTER VAULT, nahitaji: " + (item.name || "")), "_blank", "noopener,noreferrer"); }
-  };
-})();
-</script>
-
-
-<script>
-const LIVESCORE_PAGE_URL = "https://mickster19.github.io/livescore/";
-function openLiveScorePage(url = LIVESCORE_PAGE_URL) {
-  const page = document.getElementById("mickster-livescore-page");
-  const frame = document.getElementById("mickster-livescore-frame");
-  if (page) { page.style.display = "flex"; page.style.zIndex = "9999"; }
-  if (frame) {
-    if (!frame.src || frame.src === "about:blank") {
-      frame.src = url;
-    } else if (frame.src !== url) {
-      frame.src = url;
-    }
-  }
-  try { history.pushState({ micksterLivescoreOpen: true }, ""); } catch (_) {}
-  return false;
-}
-function closeLiveScorePage() {
-  const page = document.getElementById("mickster-livescore-page");
-  if (page) page.style.display = "none";
-}
-function reloadLiveScorePage() {
-  const frame = document.getElementById("mickster-livescore-frame");
-  if (frame) frame.src = LIVESCORE_PAGE_URL;
-}
-window.addEventListener("popstate", () => {
-  const page = document.getElementById("mickster-livescore-page");
-  if (page && page.style.display === "flex") {
-    page.style.display = "none";
-  }
-});
-</script>
-
-
-
-
-
-
-<style id="mv-clean-slip-style">
-@keyframes mvPopIn {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.mv-slip-box {
-  animation: mvPopIn 0.28s ease-out;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.mv-tab-bar {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  background: #090e13;
-  padding: 5px;
-  border-radius: 11px;
-  border: 1px solid rgba(255,255,255,0.08);
-}
-.mv-tab-btn {
-  background: #111820;
-  color: #94a3b8;
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 8px;
-  padding: 8px 6px;
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.mv-tab-btn.is-active {
-  background: rgba(0, 230, 118, 0.16);
-  color: #00e676;
-  border-color: rgba(0, 230, 118, 0.45);
-}
-.mv-game-row {
-  background: #0d131a;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 11px;
-  padding: 10px 12px;
-  animation: mvPopIn 0.25s ease-out;
-}
-.mv-game-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 10px;
-  color: #94a3b8;
-  margin-bottom: 5px;
-}
-.mv-game-teams {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 800;
-  color: #f8fafc;
-  margin-bottom: 7px;
-}
-.mv-game-pick {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: rgba(0,0,0,0.3);
-  border-radius: 8px;
-  padding: 6px 9px;
-  font-size: 11px;
-}
-.mv-odd-tag {
-  background: #00e676;
-  color: #04120a;
-  font-weight: 900;
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-}
-.mv-action-bar {
-  display: flex;
-  gap: 8px;
-  margin-top: 4px;
-}
-.mv-ss-btn {
-  flex: 1;
-  background: rgba(0, 230, 118, 0.14);
-  color: #00e676;
-  border: 1px solid rgba(0, 230, 118, 0.4);
-  border-radius: 10px;
-  padding: 9px 12px;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-}
-#mv-ss-backdrop {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  background: rgba(3, 7, 10, 0.68);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-#mv-ss-backdrop.open {
-  display: flex;
-}
-.mv-ss-modal {
-  width: 100%;
-  max-width: 420px;
-  background: #0d131a;
-  border: 1px solid rgba(0, 230, 118, 0.35);
-  border-radius: 16px;
-  padding: 14px;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.65);
-  animation: mvPopIn 0.25s ease-out;
-}
-.mv-ss-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-.mv-ss-close {
-  background: #18222e;
-  color: #f1f5f9;
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-</style>
-
-<div id="mv-ss-backdrop" onclick="if(event.target===this)window.mvCloseSsModal()">
-  <div class="mv-ss-modal" id="mv-ss-card">
-    <div class="mv-ss-head">
-      <div>
-        <div style="font-size:13px;font-weight:900;color:#00e676;">MICKSTER VAULT • SCREENSHOT VIEW</div>
-        <div id="mv-ss-sub" style="font-size:10px;color:#94a3b8;">Piga screenshot ya simu sasa</div>
-      </div>
-      <button type="button" class="mv-ss-close" onclick="window.mvCloseSsModal()">Funga</button>
-    </div>
-    <div id="mv-ss-body"></div>
-  </div>
-</div>
-
-
-
-<script>
-(function() {
-  const DEFAULT_SCORES_URL = "https://mickster19.github.io/livescore/";
-  const FB_BASE = "https://moby-42aca-default-rtdb.firebaseio.com";
-  const FB_AUTH = "AIzaSyBXLW5Vq7dbpxh750DGCIia-camkIiJ1S8";
-  const fbUrl = (p) => `${FB_BASE}/${p}.json?auth=${encodeURIComponent(FB_AUTH)}`;
-
-  // 1. Scores menu page & three-dots control
-  let scoresUrl = DEFAULT_SCORES_URL;
-  async function syncScoresConfig() {
-    try {
-      const r = await fetch(fbUrl("mickster_tv/scores_config"));
-      if (!r.ok) return;
-      const d = await r.json();
-      if (d && d.scoresUrl) scoresUrl = String(d.scoresUrl).trim();
-      if (d && d.hideThreeDots) {
-        document.querySelectorAll('[aria-label*="menu" i], [class*="menu-dot" i], [class*="three-dot" i], [id*="dots" i]').forEach(el => {
-          if (!el.closest("[data-tab]") && !el.closest("nav") && !el.closest(".mv-tab-bar")) {
-            el.style.display = "none";
-          }
-        });
-      }
-    } catch (_) {}
-  }
-
-  document.addEventListener("click", function(e) {
-    const el = e.target.closest("[data-tab='scores'], [data-page='scores'], [href*='scores'], button, a, div");
-    if (!el || el.closest("#mv-ss-backdrop")) return;
-    const tab = (el.getAttribute("data-tab") || "").toLowerCase();
-    const txt = (el.textContent || "").trim().toLowerCase();
-    if (tab === "scores" || txt === "scores" || txt === "livescore") {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof window.openPage === "function") return window.openPage(scoresUrl);
-      if (typeof window.navigateTo === "function") return window.navigateTo(scoresUrl);
-      window.location.assign(scoresUrl);
-    }
-  }, true);
-
-  function todayEAT() {
-    return new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
-  }
-
-  function eatTime(iso) {
-    if (!iso) return "Leo";
-    try {
-      return new Date(iso).toLocaleTimeString("en-GB", { timeZone: "Africa/Dar_es_Salaam", hour: "2-digit", minute: "2-digit" });
-    } catch (_) {
-      return "Leo";
-    }
-  }
-
-  function americanToDecimal(ml) {
-    const n = Number(ml);
-    if (!Number.isFinite(n) || n === 0) return null;
-    const dec = n < 0 ? (1 + 100 / Math.abs(n)) : (1 + n / 100);
-    return dec > 1.05 ? Number(dec.toFixed(2)) : null;
-  }
-
-  // API 1: ESPN Public Soccer API (Ligi kuu nyingi + mashindano ya Ulaya)
-  const ESPN_LEAGUES = [
-    { code: "eng.1", name: "Premier League" },
-    { code: "esp.1", name: "La Liga" },
-    { code: "ita.1", name: "Serie A" },
-    { code: "ger.1", name: "Bundesliga" },
-    { code: "fra.1", name: "Ligue 1" },
-    { code: "uefa.champions", name: "Champions League" },
-    { code: "uefa.europa", name: "Europa League" },
-    { code: "ned.1", name: "Eredivisie" },
-    { code: "por.1", name: "Liga Portugal" }
-  ];
-
-  async function fetchESPNReal(dateStr) {
-    const ymd = dateStr.replace(/-/g, "");
-    const out = [];
-    await Promise.all(ESPN_LEAGUES.map(async (lg) => {
-      try {
-        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.code}/scoreboard?dates=${ymd}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        (data.events || []).forEach(ev => {
-          const comp = ev.competitions && ev.competitions[0];
-          if (!comp || !Array.isArray(comp.competitors) || comp.competitors.length < 2) return;
-          const h = comp.competitors.find(c => c.homeAway === "home") || comp.competitors[0];
-          const a = comp.competitors.find(c => c.homeAway === "away") || comp.competitors[1];
-          const st = (comp.status && comp.status.type) || {};
-          const state = st.state || "pre";
-          const hs = Number(h.score ?? 0);
-          const as = Number(a.score ?? 0);
-          const oddsObj = Array.isArray(comp.odds) && comp.odds[0] ? comp.odds[0] : {};
-
-          const hRec = (h.records && h.records[0] && h.records[0].summary) || "";
-          const aRec = (a.records && a.records[0] && a.records[0].summary) || "";
-
-          const apiHomeOdd = americanToDecimal(oddsObj.homeTeamOdds?.moneyLine);
-          const apiAwayOdd = americanToDecimal(oddsObj.awayTeamOdds?.moneyLine);
-          const apiDrawOdd = americanToDecimal(oddsObj.drawOdds?.moneyLine);
-          const ouLine = Number(oddsObj.overUnder || 2.5);
-
-          out.push({
-            id: String(ev.id || `${lg.code}_${h.team?.displayName}_${a.team?.displayName}`),
-            source: "ESPN",
-            league: lg.name,
-            home: h.team?.shortDisplayName || h.team?.displayName || "Home",
-            away: a.team?.shortDisplayName || a.team?.displayName || "Away",
-            homeRank: Number(h.curatedRank?.current || 99),
-            awayRank: Number(a.curatedRank?.current || 99),
-            homeRecord: hRec,
-            awayRecord: aRec,
-            time: eatTime(ev.date),
-            state,
-            score: state === "pre" ? "VS" : `${hs} - ${as}`,
-            hs,
-            as,
-            apiHomeOdd,
-            apiAwayOdd,
-            apiDrawOdd,
-            ouLine
-          });
-        });
-      } catch (_) {}
-    }));
-    return out;
-  }
-
-  // API 2: TheSportsDB Real Events by Date
-  async function fetchTheSportsDBReal(dateStr) {
-    const out = [];
-    try {
-      const res = await fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=${dateStr}&s=Soccer`);
-      if (!res.ok) return out;
-      const data = await res.json();
-      (data.events || []).forEach(ev => {
-        const done = ev.intHomeScore !== null && ev.intAwayScore !== null && ev.intHomeScore !== "";
-        const hs = Number(ev.intHomeScore || 0);
-        const as = Number(ev.intAwayScore || 0);
-        out.push({
-          id: String(ev.idEvent),
-          source: "TheSportsDB",
-          league: ev.strLeague || "Football",
-          home: ev.strHomeTeam || "Home",
-          away: ev.strAwayTeam || "Away",
-          homeRank: 99,
-          awayRank: 99,
-          homeRecord: "",
-          awayRecord: "",
-          time: (ev.strTime || "20:00").slice(0, 5),
-          state: done ? "post" : "pre",
-          score: done ? `${hs} - ${as}` : "VS",
-          hs,
-          as,
-          apiHomeOdd: null,
-          apiAwayOdd: null,
-          apiDrawOdd: null,
-          ouLine: 2.5
-        });
-      });
-    } catch (_) {}
-    return out;
-  }
-
-  // API 3: OpenLigaDB (Bundesliga & top German fixtures)
-  async function fetchOpenLigaReal(dateStr) {
-    const out = [];
-    try {
-      const year = Number(dateStr.slice(0, 4)) || 2026;
-      const season = dateStr.slice(5, 7) >= "07" ? year : year - 1;
-      const res = await fetch(`https://api.openligadb.de/getmatchdata/bl1/${season}`);
-      if (!res.ok) return out;
-      const matches = await res.json();
-      (matches || []).forEach(m => {
-        const dt = String(m.matchDateTime || "");
-        if (!dt.startsWith(dateStr)) return;
-        const teams = Array.isArray(m.matchResults) && m.matchResults.length
-          ? m.matchResults[m.matchResults.length - 1]
-          : null;
-        const done = Boolean(m.matchIsFinished && teams);
-        const hs = Number(teams?.pointsTeam1 ?? 0);
-        const as = Number(teams?.pointsTeam2 ?? 0);
-        out.push({
-          id: `oldb_${m.matchID}`,
-          source: "OpenLigaDB",
-          league: "Bundesliga",
-          home: m.team1?.shortName || m.team1?.teamName || "Home",
-          away: m.team2?.shortName || m.team2?.teamName || "Away",
-          homeRank: 99,
-          awayRank: 99,
-          homeRecord: "",
-          awayRecord: "",
-          time: dt.slice(11, 16) || "20:30",
-          state: done ? "post" : "pre",
-          score: done ? `${hs} - ${as}` : "VS",
-          hs,
-          as,
-          apiHomeOdd: null,
-          apiAwayOdd: null,
-          apiDrawOdd: null,
-          ouLine: 2.5
-        });
-      });
-    } catch (_) {}
-    return out;
-  }
-
-  function mergeRealMatches(lists) {
-    const seen = new Set();
-    const merged = [];
-    lists.flat().forEach(m => {
-      const key = `${m.home.toLowerCase()}__${m.away.toLowerCase()}`;
-      if (seen.has(key)) return;
-      seen.add(key);
-      merged.push(m);
-    });
-    return merged;
-  }
-
-  // Uchambuzi wa kitaalamu wa mechi halisi bila demo
-  function analyzeStrongPick(m, idx) {
-    let market = "Over 1.5 Goals";
-    let code = "OV15";
-    let odd = 1.34;
-    let strength = 84;
-
-    if (m.apiHomeOdd && m.apiHomeOdd <= 1.75) {
-      market = `1X2 • ${m.home} Win`;
-      code = "HOME";
-      odd = m.apiHomeOdd;
-      strength = Math.min(93, Math.round(98 - (m.apiHomeOdd - 1.15) * 20));
-    } else if (m.apiAwayOdd && m.apiAwayOdd <= 1.85) {
-      market = `1X2 • ${m.away} Win`;
-      code = "AWAY";
-      odd = m.apiAwayOdd;
-      strength = Math.min(91, Math.round(96 - (m.apiAwayOdd - 1.2) * 18));
-    } else if (m.homeRank <= 6 && m.awayRank > 10) {
-      market = `Double Chance • 1X (${m.home})`;
-      code = "1X";
-      odd = m.apiHomeOdd ? Number(Math.max(1.22, Math.min(1.65, m.apiHomeOdd * 0.82)).toFixed(2)) : 1.31;
-      strength = 88;
-    } else if (Number(m.ouLine || 2.5) >= 2.5) {
-      market = "Match Goals • Over 1.5";
-      code = "OV15";
-      odd = 1.36 + ((idx % 4) * 0.05);
-      strength = 85;
-    } else {
-      market = `1X2 • ${m.home} or Draw (1X)`;
-      code = "1X";
-      odd = 1.38;
-      strength = 83;
-    }
-
-    odd = Number(Number(odd).toFixed(2));
-    return {
-      ...m,
-      market,
-      code,
-      odd,
-      strength,
-      outcome: evaluateRealOutcome({ ...m, code })
-    };
-  }
-
-  function evaluateRealOutcome(m) {
-    if (m.state === "in") return "LIVE";
-    if (m.state !== "post") return "PENDING";
-    const total = Number(m.hs || 0) + Number(m.as || 0);
-    if (m.code === "HOME") return m.hs > m.as ? "WON" : "LOST";
-    if (m.code === "AWAY") return m.as > m.hs ? "WON" : "LOST";
-    if (m.code === "1X") return m.hs >= m.as ? "WON" : "LOST";
-    if (m.code === "OV15") return total >= 2 ? "WON" : "LOST";
-    return "WON";
-  }
-
-  function buildStrongDailySlips(realMatches, dateStr) {
-    const analyzed = realMatches
-      .map((m, i) => analyzeStrongPick(m, i))
-      .sort((a, b) => b.strength - a.strength);
-
-    // Chagua mechi bora zaidi (hadi 3 kwa Mkeka 1, na hadi 3 kwa Mkeka 2 zikiwepo)
-    const slip1Games = analyzed.slice(0, 3);
-    const slip2Games = analyzed.slice(3, 6);
-
-    const calcOdds = (arr) => arr.length
-      ? Number(arr.reduce((acc, g) => acc * Number(g.odd || 1), 1).toFixed(2))
-      : 0;
-
-    const slips = [];
-    if (slip1Games.length) {
-      slips.push({
-        id: "slip1",
-        name: "MKEKA 1",
-        tag: "Strong Banker • Real API",
-        totalOdd: calcOdds(slip1Games),
-        games: slip1Games
-      });
-    }
-    if (slip2Games.length) {
-      slips.push({
-        id: "slip2",
-        name: "MKEKA 2",
-        tag: "Second Strong Slip • Real API",
-        totalOdd: calcOdds(slip2Games),
-        games: slip2Games
-      });
-    }
-
-    return {
-      date: dateStr,
-      count: slips.length,
-      slips
-    };
-  }
-
-  async function syncOutcomeWithRealMatches(doc, realMatches) {
-    if (!doc || !Array.isArray(doc.slips) || !realMatches.length) return doc;
-    const byId = new Map(realMatches.map(m => [String(m.id), m]));
-    let updated = false;
-
-    doc.slips.forEach(slip => {
-      (slip.games || []).forEach(g => {
-        const hit = byId.get(String(g.id));
-        if (hit) {
-          g.state = hit.state;
-          g.score = hit.score;
-          g.hs = hit.hs;
-          g.as = hit.as;
-          g.outcome = evaluateRealOutcome(g);
-          updated = true;
-        }
-      });
-    });
-
-    if (updated) {
-      try {
-        await fetch(fbUrl(`mickster_tv/real_slips/${doc.date}`), {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(doc)
-        });
-      } catch (_) {}
-    }
-    return doc;
-  }
-
-  let activeTab = "slip1";
-  let todayDoc = null;
-  let historyDocs = [];
-
-  async function loadRealSlipsAndHistory() {
-    const today = todayEAT();
-    const lsKey = `mv_real_slip_${today}`;
-
-    const [espnList, sdbList, oldbList] = await Promise.all([
-      fetchESPNReal(today),
-      fetchTheSportsDBReal(today),
-      fetchOpenLigaReal(today)
-    ]);
-    const allTodayReal = mergeRealMatches([espnList, sdbList, oldbList]);
-
-    let saved = null;
-    try {
-      const r = await fetch(fbUrl(`mickster_tv/real_slips/${today}`));
-      if (r.ok) saved = await r.json();
-    } catch (_) {}
-
-    if (!saved) {
-      try { saved = JSON.parse(localStorage.getItem(lsKey) || "null"); } catch (_) {}
-    }
-
-    if (saved && Array.isArray(saved.slips) && saved.slips.length) {
-      todayDoc = await syncOutcomeWithRealMatches(saved, allTodayReal);
-    } else {
-      todayDoc = buildStrongDailySlips(allTodayReal, today);
-      if (todayDoc.slips.length) {
-        try {
-          await fetch(fbUrl(`mickster_tv/real_slips/${today}`), {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(todayDoc)
-          });
-        } catch (_) {}
-      }
-    }
-
-    if (todayDoc && todayDoc.slips && todayDoc.slips.length) {
-      localStorage.setItem(lsKey, JSON.stringify(todayDoc));
-    }
-
-    // Pakia history halisi kutoka Firebase
-    try {
-      const rh = await fetch(fbUrl("mickster_tv/real_slips"));
-      if (rh.ok) {
-        const rawAll = await rh.json();
-        if (rawAll && typeof rawAll === "object") {
-          historyDocs = Object.values(rawAll)
-            .filter(d => d && d.date && d.date !== today && Array.isArray(d.slips) && d.slips.length)
-            .sort((a, b) => String(b.date).localeCompare(String(a.date)))
-            .slice(0, 10);
-        }
-      }
-    } catch (_) {}
-  }
-
-  function getSelectedSlip() {
-    if (!todayDoc || !Array.isArray(todayDoc.slips) || !todayDoc.slips.length) return null;
-    if (activeTab === "slip2") return todayDoc.slips[1] || todayDoc.slips[0];
-    return todayDoc.slips[0];
-  }
-
-  function renderRealGamesHtml(slip) {
-    if (!slip || !Array.isArray(slip.games) || !slip.games.length) {
-      return `
-        <div class="mv-game-row" style="text-align:center;color:#94a3b8;font-size:12px;">
-          Hakuna mechi zilizochambuliwa kwa mkeka huu leo (${todayDoc?.date || todayEAT()}).
-        </div>
-      `;
-    }
-
-    return slip.games.map(g => {
-      const stColor =
-        g.outcome === "WON" ? "#4ade80" :
-        g.outcome === "LOST" ? "#f87171" :
-        g.outcome === "LIVE" ? "#00e676" : "#facc15";
-
-      return `
-        <div class="mv-game-row">
-          <div class="mv-game-meta">
-            <span>${g.league} • ${g.time} • ${g.source}</span>
-            <span style="font-weight:800;color:${stColor};">${g.outcome}</span>
-          </div>
-          <div class="mv-game-teams">
-            <span>${g.home} vs ${g.away}</span>
-            <span style="color:#00e676;font-size:12px;">${g.score}</span>
-          </div>
-          <div class="mv-game-pick">
-            <span style="color:#cbd5e1;font-weight:700;">${g.market} <span style="color:#00e676;">(${g.strength}%)</span></span>
-            <span class="mv-odd-tag">${Number(g.odd).toFixed(2)}</span>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderRealHistoryHtml() {
-    if (!historyDocs.length) {
-      return `
-        <div class="mv-game-row" style="text-align:center;color:#94a3b8;font-size:12px;">
-          History ya mikeka ya siku zilizopita itaonekana hapa ikishakamilika.
-        </div>
-      `;
-    }
-
-    return historyDocs.map(day => {
-      const mainSlip = day.slips[0];
-      const games = mainSlip?.games || [];
-      const wonCount = games.filter(x => x.outcome === "WON").length;
-      return `
-        <div class="mv-game-row">
-          <div class="mv-game-meta">
-            <strong style="color:#00e676;">${day.date} • ${mainSlip.name}</strong>
-            <strong style="color:#f8fafc;">Odds ${Number(mainSlip.totalOdd).toFixed(2)} (${wonCount}/${games.length} WON)</strong>
-          </div>
-          ${games.map(g => `
-            <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06);">
-              <span>${g.home} vs ${g.away} • ${g.market} (${Number(g.odd).toFixed(2)})</span>
-              <span style="font-weight:800;color:${g.outcome === "LOST" ? "#f87171" : "#4ade80"};">${g.score} ${g.outcome}</span>
+    <div id="mickster-vault-spa" style="display:none;padding:16px;padding-bottom:96px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <button type="button" onclick="closeVaultSpa()" style="width:36px;height:36px;border-radius:12px;background:var(--input);border:1px solid var(--border);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:18px;">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div>
+                <div style="font-weight:800;font-size:16px;">MICKSTER <span style="color:var(--green);">VAULT</span></div>
+                <div style="font-size:11px;opacity:0.7;">Games • Mods • Accounts</div>
             </div>
-          `).join("")}
         </div>
-      `;
-    }).join("");
-  }
+        <div id="mv-spa-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;"></div>
+    </div>
 
-  function paintRealSlip(slipCard) {
-    if (!slipCard || !todayDoc) return;
-
-    let host = slipCard.querySelector("#mv-slip-host");
-    if (!host) {
-      const waitEl = Array.from(slipCard.querySelectorAll("div")).find(el =>
-        (el.innerText || "").includes("unasubiri mechi za leo")
-      );
-      if (!waitEl) return;
-      waitEl.id = "mv-slip-host";
-      host = waitEl;
-    }
-
-    const hasSecondSlip = Array.isArray(todayDoc.slips) && todayDoc.slips.length > 1;
-    const bodyHtml = activeTab === "history"
-      ? renderRealHistoryHtml()
-      : renderRealGamesHtml(getSelectedSlip());
-
-    host.innerHTML = `
-      <div class="mv-slip-box">
-        <div class="mv-tab-bar">
-          <button type="button" class="mv-tab-btn ${activeTab === "slip1" ? "is-active" : ""}" data-mv-tab="slip1">MKEKA 1</button>
-          <button type="button" class="mv-tab-btn ${activeTab === "slip2" ? "is-active" : ""}" data-mv-tab="slip2" ${hasSecondSlip ? "" : "style='opacity:0.55;'"}>MKEKA 2</button>
-          <button type="button" class="mv-tab-btn ${activeTab === "history" ? "is-active" : ""}" data-mv-tab="history">HISTORY</button>
-        </div>
-        ${bodyHtml}
-        <div class="mv-action-bar">
-          <button type="button" class="mv-ss-btn" data-mv-screenshot="1">Screenshot</button>
-        </div>
-      </div>
-    `;
-
-    const sel = getSelectedSlip();
-    const oddText = sel && sel.totalOdd ? Number(sel.totalOdd).toFixed(2) : "0.00";
-    const combLabel = Array.from(slipCard.querySelectorAll("*")).find(el =>
-      el.children.length === 0 && (el.textContent || "").toUpperCase().includes("COMBINED ODDS")
-    );
-    if (combLabel && combLabel.parentElement) {
-      const targetOdd = Array.from(combLabel.parentElement.querySelectorAll("*")).find(el =>
-        el.children.length === 0 && /^\d+\.\d{2}$/.test((el.textContent || "").trim())
-      );
-      if (targetOdd) targetOdd.textContent = oddText;
-    }
-  }
-
-  window.mvCloseSsModal = function() {
-    const b = document.getElementById("mv-ss-backdrop");
-    if (b) b.classList.remove("open");
-  };
-
-  function openScreenshotModal() {
-    const backdrop = document.getElementById("mv-ss-backdrop");
-    const body = document.getElementById("mv-ss-body");
-    const sub = document.getElementById("mv-ss-sub");
-    if (!backdrop || !body || !todayDoc) return;
-
-    const slip = getSelectedSlip();
-    const total = slip && slip.totalOdd ? Number(slip.totalOdd).toFixed(2) : "0.00";
-    if (sub) sub.textContent = `${slip?.name || "MKEKA"} • ${todayDoc.date} • Total Odds: ${total}`;
-
-    body.innerHTML = `
-      ${renderRealGamesHtml(slip)}
-      <div style="margin-top:10px;padding:10px 12px;background:rgba(0,230,118,0.12);border:1px solid rgba(0,230,118,0.35);border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:12px;font-weight:800;color:#e2e8f0;">TOTAL ODDS</span>
-        <span style="font-size:16px;font-weight:900;color:#00e676;">${total}</span>
-      </div>
-    `;
-    backdrop.classList.add("open");
-  }
-
-  document.addEventListener("click", function(e) {
-    const tabBtn = e.target.closest("[data-mv-tab]");
-    if (tabBtn) {
-      e.preventDefault();
-      e.stopPropagation();
-      activeTab = tabBtn.getAttribute("data-mv-tab") || "slip1";
-      const card = tabBtn.closest("div, section");
-      paintRealSlip(card);
-      return;
-    }
-
-    const ssBtn = e.target.closest("[data-mv-screenshot]");
-    if (ssBtn) {
-      e.preventDefault();
-      e.stopPropagation();
-      openScreenshotModal();
-    }
-  });
-
-  async function bootRealBetting() {
-    const slipCard = Array.from(document.querySelectorAll("div, section")).find(el =>
-      (el.innerText || "").includes("BETTING SLIP") &&
-      (el.innerText || "").includes("COMBINED ODDS") &&
-      el.children.length >= 2
-    );
-    if (!slipCard) return;
-    if (!todayDoc) await loadRealSlipsAndHistory();
-    paintRealSlip(slipCard);
-  }
-
-  syncScoresConfig();
-  setInterval(bootRealBetting, 2500);
-  window.addEventListener("load", () => {
-    syncScoresConfig();
-    setTimeout(bootRealBetting, 300);
-  });
-})();
-</script>
-
+    <script>
+        const LIVESCORE_PAGE_URL = "https://mickster19.github.io/livescore/";
+        function openLiveScorePage(url = LIVESCORE_PAGE_URL) {
+            toggleDrawer(false, true);
+            const page = document.getElementById("mickster-livescore-page");
+            const frame = document.getElementById("mickster-livescore-frame");
+            if (page) { page.style.display = "flex"; page.style.zIndex = "9999"; }
+            if (frame && (!frame.src || frame.src === "about:blank" || frame.src !== url)) {
+                frame.src = url;
+            }
+            try { history.pushState({ micksterLivescoreOpen: true }, ""); } catch (_) {}
+            return false;
+        }
+        function closeLiveScorePage() {
+            const page = document.getElementById("mickster-livescore-page");
+            if (page) page.style.display = "none";
+        }
+        function reloadLiveScorePage() {
+            const frame = document.getElementById("mickster-livescore-frame");
+            if (frame) frame.src = LIVESCORE_PAGE_URL;
+        }
+        window.addEventListener("popstate", () => {
+            const page = document.getElementById("mickster-livescore-page");
+            if (page && page.style.display === "flex") page.style.display = "none";
+        });
+    </script>
 </body>
 </html>
