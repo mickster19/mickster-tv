@@ -15,12 +15,14 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.view.WindowManager;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
@@ -125,7 +127,6 @@ public class MainActivity extends AppCompatActivity {
 
     private String[] neededPermissions() {
         List<String> perms = new ArrayList<>();
-        perms.add(Manifest.permission.RECORD_AUDIO);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             perms.add(Manifest.permission.READ_MEDIA_IMAGES);
             perms.add(Manifest.permission.READ_MEDIA_AUDIO);
@@ -168,6 +169,46 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void requestAllPermissions() {
             runOnUiThread(MainActivity.this::requestAllPermissionsInternal);
+        }
+
+        @JavascriptInterface
+        public void setScreenBrightness(float value) {
+            final float clamped = Math.max(0.05f, Math.min(1.0f, value));
+            runOnUiThread(() -> {
+                WindowManager.LayoutParams lp = getWindow().getAttributes();
+                lp.screenBrightness = clamped;
+                getWindow().setAttributes(lp);
+            });
+        }
+
+        @JavascriptInterface
+        public boolean saveImageBase64(String dataUrl, String fileName) {
+            if (dataUrl == null || !dataUrl.contains(",")) return false;
+            try {
+                String base64 = dataUrl.substring(dataUrl.indexOf(",") + 1);
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                String name = (fileName == null || fileName.isEmpty())
+                    ? ("mickster_popup_" + System.currentTimeMillis() + ".png")
+                    : fileName;
+
+                ContentResolver cr = ctx.getContentResolver();
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/MicksterVault");
+                }
+                Uri outUri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (outUri == null) return false;
+                OutputStream out = cr.openOutputStream(outUri);
+                if (out == null) return false;
+                out.write(bytes);
+                out.flush();
+                out.close();
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
         }
 
         @JavascriptInterface
