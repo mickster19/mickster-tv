@@ -3,56 +3,65 @@ package com.mickstertv.portal;
 import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.webkit.CookieManager;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
-    private static final String CHANNEL_ID = "mickster_tv_alerts";
-    private static final int PERMISSION_REQ_CODE = 101;
+
+    private static final int REQ_PERMS = 1001;
+    private static final String CHANNEL_ID = "mickster_vault_channel";
     private WebView webView;
-    private int notifCounter = 1;
+    private int notifId = 10;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-
         createNotificationChannel();
-        requestAllAppPermissions();
 
-        webView = findViewById(R.id.webview);
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
-        settings.setLoadWithOverviewMode(true);
-        settings.setUseWideViewPort(true);
-        settings.setUserAgentString("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
+        webView = new WebView(this);
+        setContentView(webView);
 
-        CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
-        webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -61,84 +70,312 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.addJavascriptInterface(new AndroidBridge(this), "AndroidBridge");
+        webView.addJavascriptInterface(new AndroidBridge(this), "Android");
 
-        showSystemNotification("MICKSTER TV Live", "Karibu! Channels, Livescore na Mkeka viko tayari.");
+        requestAllPermissionsInternal();
+
+        try {
+            String[] assetList = getAssets().list("www");
+            boolean hasLocalIndex = false;
+            if (assetList != null) {
+                for (String name : assetList) {
+                    if ("index.html".equals(name)) {
+                        hasLocalIndex = true;
+                        break;
+                    }
+                }
+            }
+            if (hasLocalIndex) {
+                webView.loadUrl("file:///android_asset/www/index.html");
+            } else {
+                webView.loadUrl("https://mickster19.github.io/mickster-tv/www/index.html");
+            }
+        } catch (Exception e) {
+            webView.loadUrl("https://mickster19.github.io/mickster-tv/www/index.html");
+        }
     }
 
-    private void requestAllAppPermissions() {
-        List<String> needed = new ArrayList<>();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                needed.add(Manifest.permission.POST_NOTIFICATIONS);
-            }
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
-                needed.add(Manifest.permission.READ_MEDIA_IMAGES);
-            }
-        } else {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                needed.add(Manifest.permission.READ_EXTERNAL_STORAGE);
-            }
-        }
-
-        if (!needed.isEmpty()) {
-            ActivityCompat.requestPermissions(this, needed.toArray(new String[0]), PERMISSION_REQ_CODE);
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.evaluateJavascript(
+                "if(typeof loadStatus==='function')loadStatus(false);" +
+                "if(typeof loadA==='function')loadA(false);" +
+                "if(typeof loadV==='function')loadV(false);",
+                null
+            );
         }
     }
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(
+            NotificationChannel ch = new NotificationChannel(
                 CHANNEL_ID,
-                "MICKSTER TV Notifications",
-                NotificationManager.IMPORTANCE_HIGH
+                "MICKSTER VAULT",
+                NotificationManager.IMPORTANCE_DEFAULT
             );
-            channel.setDescription("Taarifa za mechi, channels na masasisho ya MICKSTER TV");
-            NotificationManager manager = getSystemService(NotificationManager.class);
-            if (manager != null) {
-                manager.createNotificationChannel(channel);
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                nm.createNotificationChannel(ch);
             }
         }
     }
 
-    public void showSystemNotification(String title, String message) {
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent pendingIntent = PendingIntent.getActivity(
-            this,
-            0,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
+    private String[] neededPermissions() {
+        List<String> perms = new ArrayList<>();
+        perms.add(Manifest.permission.RECORD_AUDIO);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            perms.add(Manifest.permission.READ_MEDIA_IMAGES);
+            perms.add(Manifest.permission.READ_MEDIA_AUDIO);
+            perms.add(Manifest.permission.READ_MEDIA_VIDEO);
+            perms.add(Manifest.permission.POST_NOTIFICATIONS);
+        } else {
+            perms.add(Manifest.permission.READ_EXTERNAL_STORAGE);
+            perms.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        }
+        return perms.toArray(new String[0]);
+    }
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(title)
-            .setContentText(message)
-            .setStyle(new NotificationCompat.BigTextStyle().bigText(message))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
-            .setContentIntent(pendingIntent);
-
-        NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (manager != null) {
-            manager.notify(notifCounter++, builder.build());
+    private void requestAllPermissionsInternal() {
+        List<String> missing = new ArrayList<>();
+        for (String p : neededPermissions()) {
+            if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {
+                missing.add(p);
+            }
+        }
+        if (!missing.isEmpty()) {
+            ActivityCompat.requestPermissions(this, missing.toArray(new String[0]), REQ_PERMS);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            try {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                intent.setData(Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+            } catch (Exception ignored) {
+            }
         }
     }
 
     public class AndroidBridge {
-        @JavascriptInterface
-        public void notify(String title, String body) {
-            runOnUiThread(() -> showSystemNotification(title, body));
-        }
-    }
+        private final Context ctx;
 
-    @Override
-    public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
+        AndroidBridge(Context ctx) {
+            this.ctx = ctx;
+        }
+
+        @JavascriptInterface
+        public void requestAllPermissions() {
+            runOnUiThread(MainActivity.this::requestAllPermissionsInternal);
+        }
+
+        @JavascriptInterface
+        public String getStorageMusic() {
+            JSONArray arr = new JSONArray();
+            try {
+                ContentResolver cr = ctx.getContentResolver();
+                Uri uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+                String[] proj = {
+                    MediaStore.Audio.Media._ID,
+                    MediaStore.Audio.Media.DISPLAY_NAME,
+                    MediaStore.Audio.Media.TITLE,
+                    MediaStore.Audio.Media.SIZE,
+                    MediaStore.Audio.Media.DATE_MODIFIED
+                };
+                Cursor c = cr.query(uri, proj, null, null, MediaStore.Audio.Media.TITLE + " ASC");
+                if (c != null) {
+                    int idCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID);
+                    int nameCol = c.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME);
+                    int titleCol = c.getColumnIndex(MediaStore.Audio.Media.TITLE);
+                    int sizeCol = c.getColumnIndex(MediaStore.Audio.Media.SIZE);
+                    int dateCol = c.getColumnIndex(MediaStore.Audio.Media.DATE_MODIFIED);
+                    while (c.moveToNext()) {
+                        long id = c.getLong(idCol);
+                        Uri itemUri = Uri.withAppendedPath(uri, String.valueOf(id));
+                        String name = nameCol >= 0 ? c.getString(nameCol) : null;
+                        if ((name == null || name.isEmpty()) && titleCol >= 0) {
+                            name = c.getString(titleCol);
+                        }
+                        if (name == null || name.isEmpty()) name = "Audio " + id;
+                        long size = sizeCol >= 0 ? c.getLong(sizeCol) : 0L;
+                        long mod = dateCol >= 0 ? c.getLong(dateCol) * 1000L : 0L;
+
+                        JSONObject o = new JSONObject();
+                        o.put("name", name);
+                        o.put("url", itemUri.toString());
+                        o.put("size", size);
+                        o.put("lastModified", mod);
+                        arr.put(o);
+                    }
+                    c.close();
+                }
+            } catch (Exception ignored) {
+            }
+            return arr.toString();
+        }
+
+        @JavascriptInterface
+        public String getStorageVideos() {
+            JSONArray arr = new JSONArray();
+            try {
+                ContentResolver cr = ctx.getContentResolver();
+                Uri uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
+                String[] proj = {
+                    MediaStore.Video.Media._ID,
+                    MediaStore.Video.Media.DISPLAY_NAME,
+                    MediaStore.Video.Media.SIZE,
+                    MediaStore.Video.Media.DATE_MODIFIED
+                };
+                Cursor c = cr.query(uri, proj, null, null, MediaStore.Video.Media.DATE_ADDED + " DESC");
+                if (c != null) {
+                    int idCol = c.getColumnIndexOrThrow(MediaStore.Video.Media._ID);
+                    int nameCol = c.getColumnIndex(MediaStore.Video.Media.DISPLAY_NAME);
+                    int sizeCol = c.getColumnIndex(MediaStore.Video.Media.SIZE);
+                    int dateCol = c.getColumnIndex(MediaStore.Video.Media.DATE_MODIFIED);
+                    while (c.moveToNext()) {
+                        long id = c.getLong(idCol);
+                        Uri itemUri = Uri.withAppendedPath(uri, String.valueOf(id));
+                        String name = nameCol >= 0 ? c.getString(nameCol) : null;
+                        if (name == null || name.isEmpty()) name = "Video " + id;
+                        long size = sizeCol >= 0 ? c.getLong(sizeCol) : 0L;
+                        long mod = dateCol >= 0 ? c.getLong(dateCol) * 1000L : 0L;
+
+                        JSONObject o = new JSONObject();
+                        o.put("name", name);
+                        o.put("url", itemUri.toString());
+                        o.put("size", size);
+                        o.put("lastModified", mod);
+                        arr.put(o);
+                    }
+                    c.close();
+                }
+            } catch (Exception ignored) {
+            }
+            return arr.toString();
+        }
+
+        @JavascriptInterface
+        public String getAllWhatsAppStatuses() {
+            JSONArray arr = new JSONArray();
+            try {
+                File root = Environment.getExternalStorageDirectory();
+                String[] statusDirs = {
+                    "Android/media/com.whatsapp/WhatsApp/Media/.Statuses",
+                    "WhatsApp/Media/.Statuses",
+                    "Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses",
+                    "WhatsApp Business/Media/.Statuses"
+                };
+
+                List<File> found = new ArrayList<>();
+                for (String rel : statusDirs) {
+                    File dir = new File(root, rel);
+                    if (dir.exists() && dir.isDirectory()) {
+                        File[] files = dir.listFiles();
+                        if (files != null) {
+                            for (File f : files) {
+                                if (f.isFile() && !f.getName().startsWith(".")) {
+                                    String lower = f.getName().toLowerCase();
+                                    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg") ||
+                                        lower.endsWith(".png") || lower.endsWith(".webp") ||
+                                        lower.endsWith(".mp4") || lower.endsWith(".3gp")) {
+                                        found.add(f);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Collections.sort(found, new Comparator<File>() {
+                    @Override
+                    public int compare(File a, File b) {
+                        return Long.compare(b.lastModified(), a.lastModified());
+                    }
+                });
+
+                for (File f : found) {
+                    JSONObject o = new JSONObject();
+                    o.put("name", f.getName());
+                    o.put("path", f.getAbsolutePath());
+                    o.put("url", Uri.fromFile(f).toString());
+                    o.put("size", f.length());
+                    o.put("lastModified", f.lastModified());
+                    arr.put(o);
+                }
+            } catch (Exception ignored) {
+            }
+            return arr.toString();
+        }
+
+        @JavascriptInterface
+        public void saveStatus(String pathOrUrl, String fileName) {
+            if (pathOrUrl == null || pathOrUrl.isEmpty()) return;
+            String cleanName = (fileName == null || fileName.isEmpty())
+                ? ("status_" + System.currentTimeMillis() + ".jpg")
+                : fileName;
+            boolean isVideo = cleanName.toLowerCase().matches(".*\\.(mp4|3gp|mkv|webm|mov)$");
+            try {
+                ContentResolver cr = ctx.getContentResolver();
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, cleanName);
+                values.put(
+                    MediaStore.MediaColumns.MIME_TYPE,
+                    isVideo ? "video/mp4" : "image/jpeg"
+                );
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    values.put(
+                        MediaStore.MediaColumns.RELATIVE_PATH,
+                        (isVideo ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES) + "/MicksterVaultStatuses"
+                    );
+                }
+
+                Uri collection = isVideo
+                    ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                    : MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+                Uri outUri = cr.insert(collection, values);
+                if (outUri == null) return;
+
+                InputStream in;
+                if (pathOrUrl.startsWith("content://") || pathOrUrl.startsWith("file://")) {
+                    in = cr.openInputStream(Uri.parse(pathOrUrl));
+                } else {
+                    in = new FileInputStream(new File(pathOrUrl));
+                }
+
+                if (in != null) {
+                    OutputStream out = cr.openOutputStream(outUri);
+                    if (out != null) {
+                        byte[] buf = new byte[8192];
+                        int len;
+                        while ((len = in.read(buf)) != -1) {
+                            out.write(buf, 0, len);
+                        }
+                        out.flush();
+                        out.close();
+                    }
+                    in.close();
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void notify(String title, String body, String imgUrl) {
+            try {
+                NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+                    .setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .setContentTitle(title != null ? title : "MICKSTER VAULT")
+                    .setContentText(body != null ? body : "")
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .setAutoCancel(true);
+
+                NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) {
+                    nm.notify(notifId++, b.build());
+                }
+            } catch (Exception ignored) {
+            }
         }
     }
 }
