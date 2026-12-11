@@ -1,4 +1,4 @@
-name: Build Mickster TV APK
+name: Build Mickster Vault APK
 
 on:
   push:
