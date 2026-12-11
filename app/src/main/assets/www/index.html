@@ -17,7 +17,7 @@ a{color:inherit;text-decoration:none}
 .top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;position:sticky;top:0;background:var(--bg);z-index:20}
 .top h1{font-size:24px;font-weight:800;letter-spacing:.3px}
 .ib{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
-.ib:active{background:var(--soft)}.ib.on{background:var(--green);color:#fff}
+.ib:active{background:var(--soft)}.ib.on{background:var(--green);color:#fff}.ib.fav{color:var(--red)}
 .card{background:var(--card);border-radius:20px;margin:0 12px 12px;padding:16px}
 .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .ch h2{font-size:19px;font-weight:800}
@@ -89,7 +89,7 @@ a{color:inherit;text-decoration:none}
 .np-a{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 12px}
 .seek{display:flex;align-items:center;gap:8px;padding:0 20px;font-size:12px;color:var(--muted)}
 .seek input{flex:1;accent-color:var(--green)}
-.npc{display:flex;justify-content:center;align-items:center;gap:22px;margin:12px 0 14px}
+.npc{display:flex;justify-content:center;align-items:center;gap:18px;margin:12px 0 14px}
 .npc .play{width:62px;height:62px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:22px}
 
 .eq-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:95;display:flex;align-items:flex-end}
@@ -209,7 +209,7 @@ iframe.full{width:100%;height:calc(100vh - 70px);border:0;display:block}
  <div class="seg" style="margin:0 12px 12px;grid-template-columns:repeat(3,1fr)"><button id="sb-1" class="on" onclick="slipTab(1)">Mkeka 1</button><button id="sb-2" onclick="slipTab(2)">Mkeka 2</button><button id="sb-h" onclick="slipTab('h')">History</button></div>
  <div id="slip-view"></div>
  <div id="slip-share" style="padding:0 12px"><button class="pill" style="width:100%;padding:12px" onclick="shareSlip()"><i class="fa-solid fa-share-nodes"></i> Share / Save image</button></div>
- <p class="note">Odds ni wastani wa bookmakers wengi kupitia API za soka. Hakuna uhakika wa kushinda. 18+ cheza kwa uwajibikaji.</p>
+ <p class="note">Odds halisi za soka kutoka API za odds na mechi. Hakuna uhakika wa kushinda. 18+ cheza kwa uwajibikaji.</p>
 </div>
 
 <!-- NEWS -->
@@ -257,7 +257,7 @@ iframe.full{width:100%;height:calc(100vh - 70px);border:0;display:block}
 
 <div id="sheet-music" class="sheet hidden">
  <div class="sh"><button class="ib" onclick="navBack()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Music</h3><button class="ib" onclick="pick('music')" aria-label="Chagua nyimbo"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadA(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
- <div class="ctr" id="sort"><button data-s="size" onclick="sortA('size')">Largest → Smallest</button><button data-s="new" onclick="sortA('new')">Newest</button><button class="on" data-s="az" onclick="sortA('az')">A to Z</button><button data-s="za" onclick="sortA('za')">Z to A</button></div>
+ <div class="ctr" id="sort"><button data-s="fav" onclick="sortA('fav')"><i class="fa-solid fa-heart" style="color:var(--red)"></i> Favorites</button><button data-s="size" onclick="sortA('size')">Largest → Smallest</button><button data-s="new" onclick="sortA('new')">Newest</button><button class="on" data-s="az" onclick="sortA('az')">A to Z</button><button data-s="za" onclick="sortA('za')">Z to A</button></div>
  <div class="list" id="m-list"></div>
 </div>
 
@@ -265,13 +265,18 @@ iframe.full{width:100%;height:calc(100vh - 70px);border:0;display:block}
  <div class="sh">
   <button class="ib" onclick="navBack()" aria-label="Funga"><i class="fa-solid fa-chevron-down"></i></button>
   <h3>Inacheza sasa</h3>
+  <button class="ib" id="np-fav-btn" onclick="toggleCurFav()" aria-label="Favorite"><i id="np-fav-i" class="fa-regular fa-heart"></i></button>
   <button class="ib" id="eq-btn" onclick="openEq()" aria-label="Equalizer"><i class="fa-solid fa-sliders"></i></button>
   <button class="ib" onclick="openPop()" aria-label="Pop up"><i class="fa-solid fa-expand"></i></button>
  </div>
  <div class="np-art"><i class="fa-solid fa-music"></i></div>
  <div class="np-t" id="np-t">—</div><div class="np-a" id="np-a">MICKSTER VAULT</div>
  <div class="seek"><span id="np-c">0:00</span><input type="range" id="np-s" min="0" max="100" value="0" step="0.1" aria-label="Seek"><span id="np-d">0:00</span></div>
- <div class="npc"><button class="ib" onclick="stepA(-1)"><i class="fa-solid fa-backward-step"></i></button><button class="play" onclick="togA()"><i id="np-i" class="fa-solid fa-play"></i></button><button class="ib" onclick="stepA(1)"><i class="fa-solid fa-forward-step"></i></button></div>
+ <div class="npc">
+  <button class="ib" onclick="stepA(-1)"><i class="fa-solid fa-backward-step"></i></button>
+  <button class="play" onclick="togA()"><i id="np-i" class="fa-solid fa-play"></i></button>
+  <button class="ib" onclick="stepA(1)"><i class="fa-solid fa-forward-step"></i></button>
+ </div>
 </div>
 
 <!-- EQUALIZER ICON SHEET WITH ON/OFF SWITCH -->
@@ -319,6 +324,7 @@ iframe.full{width:100%;height:calc(100vh - 70px);border:0;display:block}
 
 <div class="mini hidden" id="mini">
  <span class="ico" style="background:#f43f5e;cursor:pointer" onclick="openSheet('np')"><i class="fa-solid fa-music"></i></span><span class="n" id="mini-n" onclick="openSheet('np')"></span>
+ <button class="ib" id="mini-fav-btn" onclick="toggleCurFav()" aria-label="Favorite"><i id="mini-fav-i" class="fa-regular fa-heart"></i></button>
  <button class="ib" onclick="openPop()" aria-label="Pop up"><i class="fa-solid fa-expand"></i></button><button class="ib" onclick="stepA(-1)"><i class="fa-solid fa-backward-step"></i></button><button class="ib" onclick="togA()"><i id="mini-i" class="fa-solid fa-play"></i></button><button class="ib" onclick="stepA(1)"><i class="fa-solid fa-forward-step"></i></button>
 </div>
 
@@ -454,6 +460,7 @@ window.handleNativeBack = function() {
 
 /* MEDIA HELPERS */
 let V = [], vi = -1, A = [], ai = -1, S = [], cues = [], lastCue = null;
+let favs = load('mk_fav_songs', []), sortMode = 'az';
 function normMedia(x, fallback) {
   if (!x) return null;
   if (typeof x === 'string') return { name: x.split('/').pop() || fallback, url: x, size: 0 };
@@ -715,7 +722,43 @@ function onBandChange(idx, val) {
   if (eqFilters[idx]) eqFilters[idx].gain.value = eqEnabled ? Number(val) : 0;
 }
 
-/* MUSIC PLAYER */
+/* FAVORITES + MUSIC PLAYER + ANDROID MEDIA NOTIFICATION */
+function songKey(t) { return String(t?.name || t?.url || '').toLowerCase().trim(); }
+function isFav(t) { return !!(t && favs.includes(songKey(t))); }
+function toggleFavBySong(t) {
+  if (!t) return;
+  const k = songKey(t);
+  if (!k) return;
+  if (favs.includes(k)) {
+    favs = favs.filter(x => x !== k);
+    toast('Imeondolewa Favorites');
+  } else {
+    favs.push(k);
+    toast('Imeongezwa Favorites ❤️');
+  }
+  keep('mk_fav_songs', favs);
+  syncFavUi();
+  renderA();
+}
+function toggleCurFav() {
+  if (ai >= 0 && A[ai]) toggleFavBySong(A[ai]);
+  else toast('Chagua wimbo kwanza');
+}
+function syncFavUi() {
+  const curTrack = ai >= 0 ? A[ai] : null;
+  const active = isFav(curTrack);
+  $('np-fav-i').className = active ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+  $('np-fav-btn').classList.toggle('fav', active);
+  $('mini-fav-i').className = active ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+  $('mini-fav-btn').classList.toggle('fav', active);
+}
+function syncNativeMedia(playing) {
+  const curTrack = ai >= 0 ? A[ai] : null;
+  const pa = curTrack ? splitName(curTrack.name) : { title: 'MICKSTER VAULT', artist: 'MICKSTER VAULT' };
+  callB(['updateMediaState'], pa.title || curTrack?.name || 'MICKSTER VAULT', pa.artist || 'MICKSTER VAULT', !!playing);
+}
+window.syncNativeMedia = syncNativeMedia;
+
 function loadA(ask, force) {
   const raw = bridge(['getStorageMusic', 'getMusic', 'getAllMusic', 'getAudios']);
   if (raw && raw.length) {
@@ -724,7 +767,7 @@ function loadA(ask, force) {
       m.name = m.name.replace(/\.[^.]+$/, '');
       return m;
     }).filter(Boolean);
-    sortA('az');
+    sortA(sortMode);
   } else {
     renderA();
   }
@@ -734,20 +777,33 @@ function loadA(ask, force) {
 $('in-music').onchange = e => {
   const added = [...e.target.files].map(f => ({ name: f.name.replace(/\.[^.]+$/, ''), size: f.size, lastModified: f.lastModified, url: URL.createObjectURL(f), type: f.type }));
   if (!added.length) return;
-  A = added; ai = -1; sortA('az'); playA(0);
+  A = added; ai = -1; sortA(sortMode); playA(0);
 };
 function sortA(m) {
+  sortMode = m;
   const c = A[ai];
-  A.sort({ az: (a, b) => a.name.localeCompare(b.name), za: (a, b) => b.name.localeCompare(a.name), new: (a, b) => (b.lastModified || 0) - (a.lastModified || 0), size: (a, b) => (b.size || 0) - (a.size || 0) }[m]);
-  ai = c ? A.indexOf(c) : -1; document.querySelectorAll('#sort button').forEach(b => b.classList.toggle('on', b.dataset.s === m)); renderA();
+  if (m === 'fav') {
+    A.sort((a, b) => (isFav(b) ? 1 : 0) - (isFav(a) ? 1 : 0) || a.name.localeCompare(b.name));
+  } else {
+    A.sort({ az: (a, b) => a.name.localeCompare(b.name), za: (a, b) => b.name.localeCompare(a.name), new: (a, b) => (b.lastModified || 0) - (a.lastModified || 0), size: (a, b) => (b.size || 0) - (a.size || 0) }[m]);
+  }
+  ai = c ? A.indexOf(c) : -1;
+  document.querySelectorAll('#sort button').forEach(b => b.classList.toggle('on', b.dataset.s === m));
+  renderA();
 }
 function renderA() {
   $('c-music').textContent = A.length || '—';
   $('mu-all').textContent = A.length ? `Nyimbo zote ${A.length} ›` : 'Nyimbo zote ›';
   $('mu-top').innerHTML = A.length ? A.slice(0, 2).map((t, i) => `<button class="tr" onclick="playA(${i})"><span>${esc(t.name)}</span><i class="fa-regular fa-circle-play" style="font-size:22px"></i></button>`).join('') : `<div class="tr" style="color:var(--muted)"><span>Hakuna nyimbo bado</span></div>`;
-  $('m-list').innerHTML = A.length
-    ? A.map((t, i) => `<button class="li ${i === ai ? 'on' : ''}" onclick="playA(${i})"><span class="ico" style="background:#f43f5e"><i class="fa-solid fa-${i === ai && !aud.paused ? 'volume-high' : 'music'}"></i></span><span class="n">${esc(t.name)}</span><small>${mb(t.size)}</small></button>`).join('')
-    : `<div class="empty">Hakuna nyimbo zilizopatikana. Washa ruhusa za Media/Files kwenye Settings au gusa ikoni ya <b>folda</b> juu.</div>`;
+  const list = sortMode === 'fav' ? A.filter(isFav) : A;
+  $('m-list').innerHTML = list.length
+    ? list.map(t => {
+        const realIdx = A.indexOf(t);
+        const favNow = isFav(t);
+        return `<div class="li ${realIdx === ai ? 'on' : ''}"><button style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left" onclick="playA(${realIdx})"><span class="ico" style="background:#f43f5e"><i class="fa-solid fa-${realIdx === ai && !aud.paused ? 'volume-high' : 'music'}"></i></span><span class="n">${esc(t.name)}</span><small>${mb(t.size)}</small></button><button class="ib ${favNow ? 'fav' : ''}" onclick="event.stopPropagation();toggleFavBySong(A[${realIdx}])" aria-label="Favorite"><i class="fa-${favNow ? 'solid' : 'regular'} fa-heart"></i></button></div>`;
+      }).join('')
+    : `<div class="empty">${sortMode === 'fav' ? 'Hakuna nyimbo za Favorite bado. Gusa alama ya ❤️ kwenye wimbo wowote.' : 'Hakuna nyimbo zilizopatikana. Washa ruhusa za Media/Files kwenye Settings au gusa ikoni ya <b>folda</b> juu.'}</div>`;
+  syncFavUi();
 }
 function quickPlay() { if (A.length) playA(ai >= 0 ? ai : 0); else openSheet('music'); }
 function playA(i) {
@@ -762,10 +818,12 @@ function playA(i) {
   $('mini-n').textContent = t.name;
   $('np-t').textContent = pa.title;
   $('np-a').textContent = art;
+  syncFavUi();
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: pa.title, artist: art, album: 'MICKSTER VAULT' });
     [['play', () => aud.play()], ['pause', () => aud.pause()], ['nexttrack', () => stepA(1)], ['previoustrack', () => stepA(-1)]].forEach(([k, fn]) => { try { navigator.mediaSession.setActionHandler(k, fn); } catch (_) {} });
   }
+  syncNativeMedia(true);
   renderA(); popSync();
 }
 function stepA(d) { playA(ai + d); }
@@ -774,6 +832,7 @@ aud.onplay = aud.onpause = () => {
   const c = aud.paused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
   $('mini-i').className = c; $('np-i').className = c;
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = aud.paused ? 'paused' : 'playing';
+  syncNativeMedia(!aud.paused);
   renderA(); popSync();
 };
 const mmss = x => isFinite(x) ? Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0') : '0:00';
@@ -879,99 +938,229 @@ function notify(title, body, img = '') {
 $('brands').innerHTML = [['Betpawa','https://www.betpawa.co.tz','q2b6pe.png'],['1win','https://1win.com','2u1d2n.png'],['Helabet','https://helabet.com','dsf3id.png'],['Sportybet','https://www.sportybet.com','x7z1z0.webp'],['Fansport','https://fansport.com','1j2yw8.png']]
   .map(([n, u, i]) => `<a class="gi" href="${u}" target="_blank" rel="noopener"><span class="sq" style="background:var(--soft)"><img src="https://files.catbox.moe/${i}" alt=""></span><small>${n}</small></a>`).join('');
 
-/* DAILY SLIPS (MULTI-API ODDS FETCH EVERY DAY) */
+/* REAL MULTI-API ODDS ENGINE (NO FAKE / DEMO ODDS) */
 const ODDS_KEY = '5dacfa9e32458a9bb918d11f811d88cc';
-const SPORTS = ['soccer_epl', 'soccer_spain_la_liga', 'soccer_germany_bundesliga', 'soccer_italy_serie_a', 'soccer_france_ligue_one', 'soccer_uefa_champs_league'];
+const SPORTS = [
+  'soccer_epl',
+  'soccer_spain_la_liga',
+  'soccer_germany_bundesliga',
+  'soccer_italy_serie_a',
+  'soccer_france_ligue_one',
+  'soccer_uefa_champs_league',
+  'soccer_uefa_europa_league'
+];
+const ESPN_LEAGUES = [
+  ['eng.1', 'soccer_epl'],
+  ['esp.1', 'soccer_spain_la_liga'],
+  ['ger.1', 'soccer_germany_bundesliga'],
+  ['ita.1', 'soccer_italy_serie_a'],
+  ['fra.1', 'soccer_france_ligue_one'],
+  ['uefa.champions', 'soccer_uefa_champs_league']
+];
 const LBL = { won: 'WON ✓', lost: 'LOST ✗', pend: 'Inasubiri' };
 let slips = load('mk_slips', {}), slipT = 1, sd = today();
 const tot = L => (L || []).reduce((a, l) => a * l.odd, 1).toFixed(2);
 function status(L) { if (!L || !L.length) return 'pend'; if (L.some(l => l.res === 'lost')) return 'lost'; return L.every(l => l.res === 'won' || l.res === 'void') ? 'won' : 'pend'; }
 function agg(ev, key, pt) {
   const m = {}; let n = 0;
-  (ev.bookmakers || []).forEach(b => { const mk = (b.markets || []).find(x => x.key === key); if (!mk) return; const os = mk.outcomes.filter(o => pt == null || o.point === pt); if (os.length < 2) return;
-    const s = os.reduce((a, o) => a + 1 / o.price, 0); n++; os.forEach(o => { const r = m[o.name] ||= { p: 0, o: 0 }; r.p += 1 / o.price / s; r.o += o.price; }); });
-  return n >= 2 ? Object.entries(m).map(([name, r]) => ({ name, p: r.p / n, odd: r.o / n })) : [];
+  (ev.bookmakers || []).forEach(b => {
+    const mk = (b.markets || []).find(x => x.key === key);
+    if (!mk) return;
+    const os = mk.outcomes.filter(o => (pt == null || o.point === pt) && Number(o.price) > 1.01);
+    if (os.length < 2) return;
+    const s = os.reduce((a, o) => a + 1 / Number(o.price), 0);
+    if (s <= 0) return;
+    n++;
+    os.forEach(o => {
+      const pr = Number(o.price);
+      const r = m[o.name] ||= { p: 0, o: 0, cnt: 0 };
+      r.p += (1 / pr) / s;
+      r.o += pr;
+      r.cnt++;
+    });
+  });
+  return Object.entries(m)
+    .filter(([, r]) => r.cnt >= 1 && r.o / r.cnt > 1.01)
+    .map(([name, r]) => ({ name, p: r.p / Math.max(1, n), odd: r.o / r.cnt }));
 }
 function cands(ev) {
-  const base = { id: ev.id, sport: ev.sport_key, match: `${ev.home_team} vs ${ev.away_team}`, ts: ev.commence_time, time: hhmm(ev.commence_time) }, out = [];
-  agg(ev, 'h2h').filter(c => c.name !== 'Draw').forEach(c => out.push({ ...base, kind: 'h', team: c.name, pick: `1X2 • ${c.name} (${c.name === ev.home_team ? 1 : 2})`, odd: +c.odd.toFixed(2), p: c.p }));
-  agg(ev, 'totals', 2.5).forEach(c => out.push({ ...base, kind: c.name === 'Over' ? 'o' : 'u', pick: `${c.name} 2.5 Goals`, odd: +c.odd.toFixed(2), p: c.p }));
+  const base = { id: ev.id, sport: ev.sport_key, match: `${ev.home_team} vs ${ev.away_team}`, ts: ev.commence_time, time: hhmm(ev.commence_time) };
+  const out = [];
+  agg(ev, 'h2h').filter(c => c.name !== 'Draw').forEach(c => {
+    out.push({ ...base, kind: 'h', team: c.name, pick: `1X2 • ${c.name} (${c.name === ev.home_team ? 1 : 2})`, odd: +c.odd.toFixed(2), p: c.p });
+  });
+  agg(ev, 'totals', 2.5).forEach(c => {
+    out.push({ ...base, kind: c.name === 'Over' ? 'o' : 'u', pick: `${c.name} 2.5 Goals`, odd: +c.odd.toFixed(2), p: c.p });
+  });
   return out;
 }
-function choose(pool, f, n, used) { const out = [], m = new Set(); pool.filter(f).sort((a, b) => b.p - a.p).forEach(l => { if (out.length < n && !m.has(l.id) && !used.has(l.id)) { m.add(l.id); out.push(l); } }); return out.sort((a, b) => a.ts.localeCompare(b.ts)); }
-let slipErr = 0;
-async function activeSports() {
-  const c = load('mk_sports', null); if (c && Date.now() - c.t < 6 * 36e5) return c.l;
-  let l = SPORTS;
-  try { const r = await fetch(`https://api.the-odds-api.com/v4/sports/?apiKey=${ODDS_KEY}`);
-    if (r.ok) { const all = (await r.json()).filter(x => x.active && !x.has_outrights && /^soccer_/.test(x.key)).map(x => x.key); const pri = SPORTS.filter(k => all.includes(k)); l = [...pri, ...all.filter(k => !pri.includes(k))].slice(0, 6); if (!l.length) l = SPORTS; } } catch (_) {}
-  keep('mk_sports', { t: Date.now(), l }); return l;
+function choose(pool, f, n, used) {
+  const out = [], m = new Set();
+  pool.filter(f).sort((a, b) => b.p - a.p).forEach(l => {
+    if (out.length < n && !m.has(l.id) && !used.has(l.id)) {
+      m.add(l.id);
+      out.push(l);
+    }
+  });
+  return out.sort((a, b) => a.ts.localeCompare(b.ts));
 }
-async function fetchBackupOddsPool() {
+async function activeSports() {
+  const c = load('mk_sports', null);
+  if (c && Date.now() - c.t < 6 * 36e5) return c.l;
+  let l = SPORTS;
   try {
-    const r = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard');
-    if (!r.ok) return [];
-    const j = await r.json();
-    const events = j.events || [];
-    const out = [];
-    events.forEach((ev, idx) => {
-      const comp = (ev.competitions || [])[0];
-      const competitors = comp?.competitors || [];
-      const home = competitors.find(c => c.homeAway === 'home')?.team?.displayName;
-      const away = competitors.find(c => c.homeAway === 'away')?.team?.displayName;
-      const oddsObj = (comp?.odds || [])[0];
-      if (!home || !away) return;
-      const baseTs = ev.date || new Date().toISOString();
-      const hOdd = Number(oddsObj?.homeTeamOdds?.moneyLine) > 0 ? +(1 + Number(oddsObj.homeTeamOdds.moneyLine) / 100).toFixed(2) : 1.55;
-      const aOdd = Number(oddsObj?.awayTeamOdds?.moneyLine) > 0 ? +(1 + Number(oddsObj.awayTeamOdds.moneyLine) / 100).toFixed(2) : 2.35;
-      out.push({ id: ev.id || ('espn_' + idx), sport: 'soccer_epl', match: `${home} vs ${away}`, ts: baseTs, time: hhmm(baseTs), kind: 'h', team: home, pick: `1X2 • ${home} (1)`, odd: hOdd, p: 0.58 });
-      out.push({ id: (ev.id || ('espn_' + idx)) + '_o', sport: 'soccer_epl', match: `${home} vs ${away}`, ts: baseTs, time: hhmm(baseTs), kind: 'o', team: 'Over', pick: 'Over 2.5 Goals', odd: aOdd, p: 0.52 });
-    });
-    return out;
-  } catch (_) {
-    return [];
-  }
+    const r = await fetch(`https://api.the-odds-api.com/v4/sports/?apiKey=${ODDS_KEY}`);
+    if (r.ok) {
+      const all = (await r.json()).filter(x => x.active && !x.has_outrights && /^soccer_/.test(x.key)).map(x => x.key);
+      const pri = SPORTS.filter(k => all.includes(k));
+      l = [...pri, ...all.filter(k => !pri.includes(k))].slice(0, 7);
+      if (!l.length) l = SPORTS;
+    }
+  } catch (_) {}
+  keep('mk_sports', { t: Date.now(), l });
+  return l;
+}
+async function fetchEspnRealOdds() {
+  const out = [];
+  const calls = ESPN_LEAGUES.map(async ([code, spKey]) => {
+    try {
+      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard`);
+      if (!r.ok) return;
+      const j = await r.json();
+      for (const ev of (j.events || [])) {
+        const comp = (ev.competitions || [])[0];
+        if (!comp) continue;
+        const competitors = comp.competitors || [];
+        const homeObj = competitors.find(c => c.homeAway === 'home');
+        const awayObj = competitors.find(c => c.homeAway === 'away');
+        const home = homeObj?.team?.displayName;
+        const away = awayObj?.team?.displayName;
+        const oddsObj = (comp.odds || [])[0];
+        if (!home || !away || !oddsObj) continue;
+
+        const baseTs = ev.date || new Date().toISOString();
+        const base = { id: 'espn_' + (ev.id || `${home}_${away}`), sport: spKey, match: `${home} vs ${away}`, ts: baseTs, time: hhmm(baseTs) };
+
+        const hMl = Number(oddsObj.homeTeamOdds?.moneyLine);
+        const aMl = Number(oddsObj.awayTeamOdds?.moneyLine);
+        if (isFinite(hMl) && hMl !== 0) {
+          const decH = hMl > 0 ? +(1 + hMl / 100).toFixed(2) : +(1 + 100 / Math.abs(hMl)).toFixed(2);
+          if (decH > 1.05 && decH <= 12) {
+            const pH = +(1 / decH).toFixed(3);
+            out.push({ ...base, kind: 'h', team: home, pick: `1X2 • ${home} (1)`, odd: decH, p: pH });
+          }
+        }
+        if (isFinite(aMl) && aMl !== 0) {
+          const decA = aMl > 0 ? +(1 + aMl / 100).toFixed(2) : +(1 + 100 / Math.abs(aMl)).toFixed(2);
+          if (decA > 1.05 && decA <= 12) {
+            const pA = +(1 / decA).toFixed(3);
+            out.push({ ...base, id: base.id + '_a', kind: 'h', team: away, pick: `1X2 • ${away} (2)`, odd: decA, p: pA });
+          }
+        }
+        const totLine = Number(oddsObj.overUnder);
+        const overOdds = Number(oddsObj.overOdds);
+        const underOdds = Number(oddsObj.underOdds);
+        if (Math.abs((totLine || 2.5) - 2.5) < 0.01) {
+          if (isFinite(overOdds) && overOdds !== 0) {
+            const decO = overOdds > 0 ? +(1 + overOdds / 100).toFixed(2) : +(1 + 100 / Math.abs(overOdds)).toFixed(2);
+            if (decO > 1.05 && decO <= 10) out.push({ ...base, id: base.id + '_o', kind: 'o', team: 'Over', pick: 'Over 2.5 Goals', odd: decO, p: +(1 / decO).toFixed(3) });
+          }
+          if (isFinite(underOdds) && underOdds !== 0) {
+            const decU = underOdds > 0 ? +(1 + underOdds / 100).toFixed(2) : +(1 + 100 / Math.abs(underOdds)).toFixed(2);
+            if (decU > 1.05 && decU <= 10) out.push({ ...base, id: base.id + '_u', kind: 'u', team: 'Under', pick: 'Under 2.5 Goals', odd: decU, p: +(1 / decU).toFixed(3) });
+          }
+        }
+      }
+    } catch (_) {}
+  });
+  await Promise.allSettled(calls);
+  return out;
 }
 async function genSlips(force) {
   const t = today();
   if (!force && slips[t] && ((slips[t][1] || []).length || (slips[t][2] || []).length)) return;
   if (!force && Date.now() - load('mk_slip_try', 0) < 9e5) return;
-  keep('mk_slip_try', Date.now()); slipErr = 0;
-  const sp = await activeSports(), now = Date.now(); let pool = [];
-  const res = await Promise.allSettled(sp.map(k => fetch(`https://api.the-odds-api.com/v4/sports/${k}/odds/?regions=eu&markets=h2h,totals&oddsFormat=decimal&apiKey=${ODDS_KEY}`).then(r => { if (!r.ok) { slipErr = r.status; return []; } return r.json(); })));
-  const evs = res.flatMap(r => r.value || []);
-  for (const hrs of [48, 120]) { pool = []; evs.forEach(ev => { const x = new Date(ev.commence_time).getTime(); if (x > now - 36e5 && x < now + hrs * 36e5) pool.push(...cands(ev)); }); if (pool.length >= 8) break; }
-  if (pool.length < 4) {
-    const extra = await fetchBackupOddsPool();
-    pool = [...pool, ...extra];
+  keep('mk_slip_try', Date.now());
+
+  const sp = await activeSports();
+  const now = Date.now();
+  const res = await Promise.allSettled(
+    sp.map(k => fetch(`https://api.the-odds-api.com/v4/sports/${k}/odds/?regions=eu,uk&markets=h2h,totals&oddsFormat=decimal&apiKey=${ODDS_KEY}`).then(r => r.ok ? r.json() : []))
+  );
+  const evs = res.flatMap(r => Array.isArray(r.value) ? r.value : []);
+
+  let pool = [];
+  for (const hrs of [48, 120, 240]) {
+    pool = [];
+    evs.forEach(ev => {
+      const x = new Date(ev.commence_time).getTime();
+      if (x > now - 18e5 && x < now + hrs * 36e5) pool.push(...cands(ev));
+    });
+    if (pool.length >= 10) break;
   }
-  const used = new Set(); let s1 = [], s2 = [];
-  for (const [a, b, p] of [[1.15, 1.85, .55], [1.1, 2.2, .42], [1.05, 3.0, .3]]) { s1 = choose(pool, l => l.odd >= a && l.odd <= b && l.p >= p, 3, used); if (s1.length >= 2) break; }
+
+  const espnPool = await fetchEspnRealOdds();
+  const seenIds = new Set(pool.map(x => x.id));
+  espnPool.forEach(item => {
+    if (!seenIds.has(item.id)) {
+      seenIds.add(item.id);
+      pool.push(item);
+    }
+  });
+
+  if (!pool.length) return;
+
+  const used = new Set();
+  let s1 = [];
+  let s2 = [];
+  for (const [a, b, p] of [[1.18, 1.85, 0.55], [1.15, 2.15, 0.45], [1.12, 2.6, 0.35]]) {
+    s1 = choose(pool, l => l.odd >= a && l.odd <= b && l.p >= p, 3, used);
+    if (s1.length >= 2) break;
+  }
   s1.forEach(l => used.add(l.id));
-  for (const [a, b, p] of [[1.4, 2.8, .38], [1.25, 3.5, .28], [1.15, 4.5, .2]]) { s2 = choose(pool, l => l.odd >= a && l.odd <= b && l.p >= p, 4, used); if (s2.length >= 2) break; }
+
+  for (const [a, b, p] of [[1.45, 3.2, 0.32], [1.3, 4.0, 0.24], [1.2, 5.0, 0.18]]) {
+    s2 = choose(pool, l => l.odd >= a && l.odd <= b && l.p >= p, 4, used);
+    if (s2.length >= 2) break;
+  }
+
   if (!s1.length && !s2.length) return;
   slips[t] = { 1: s1, 2: s2 };
-  const ks = Object.keys(slips).sort(); ks.slice(0, Math.max(0, ks.length - 60)).forEach(k => delete slips[k]);
+  const ks = Object.keys(slips).sort();
+  ks.slice(0, Math.max(0, ks.length - 60)).forEach(k => delete slips[k]);
   keep('mk_slips', slips);
   notify('MICKSTER VAULT • Mkeka wa leo', `Mkeka 1: odds ${tot(s1)} • Mkeka 2: odds ${tot(s2)}`);
 }
 async function settle() {
   const need = new Set(), now = Date.now();
-  Object.values(slips).forEach(d => [1, 2].forEach(k => (d[k] || []).forEach(l => { if (l.res) return; const x = new Date(l.ts).getTime(); if (now > x + 4 * 864e5) l.res = 'void'; else if (now > x + 3 * 36e5) need.add(l.sport); })));
+  Object.values(slips).forEach(d => [1, 2].forEach(k => (d[k] || []).forEach(l => {
+    if (l.res) return;
+    const x = new Date(l.ts).getTime();
+    if (now > x + 4 * 864e5) l.res = 'void';
+    else if (now > x + 3 * 36e5) need.add(l.sport);
+  })));
   if (!need.size || now - load('mk_settle_t', 0) < 36e5) { keep('mk_slips', slips); return; }
   keep('mk_settle_t', now);
   for (const sp of need) {
-    try { const r = await fetch(`https://api.the-odds-api.com/v4/sports/${sp}/scores/?daysFrom=3&apiKey=${ODDS_KEY}`); if (!r.ok) continue;
-      const by = {}; (await r.json()).forEach(e => by[e.id] = e);
+    try {
+      const r = await fetch(`https://api.the-odds-api.com/v4/sports/${sp}/scores/?daysFrom=3&apiKey=${ODDS_KEY}`);
+      if (!r.ok) continue;
+      const by = {};
+      (await r.json()).forEach(e => by[e.id] = e);
       Object.values(slips).forEach(d => [1, 2].forEach(k => (d[k] || []).forEach(l => {
-        const e = by[l.id]; if (l.res || !e || !e.completed || !e.scores) return;
-        const h = +e.scores.find(s => s.name === e.home_team)?.score, a = +e.scores.find(s => s.name === e.away_team)?.score; if (isNaN(h) || isNaN(a)) return;
-        const t = h + a; l.score = `${h}-${a}`;
+        const e = by[l.id];
+        if (l.res || !e || !e.completed || !e.scores) return;
+        const h = +e.scores.find(s => s.name === e.home_team)?.score;
+        const a = +e.scores.find(s => s.name === e.away_team)?.score;
+        if (isNaN(h) || isNaN(a)) return;
+        const t = h + a;
+        l.score = `${h}-${a}`;
         l.res = l.kind === 'h' ? ((l.team === e.home_team ? h > a : a > h) ? 'won' : 'lost') : l.kind === 'o' ? (t > 2.5 ? 'won' : 'lost') : (t < 2.5 ? 'won' : 'lost');
       })));
     } catch (_) {}
   }
-  keep('mk_slips', slips); renderSlip();
+  keep('mk_slips', slips);
+  renderSlip();
 }
 async function loadSlip(force) { slips = load('mk_slips', {}); renderSlip(); await genSlips(force); renderSlip(); await settle(); }
 function slipTab(t) { slipT = t; sd = t === 'h' ? sd : today(); renderSlip(); }
@@ -981,9 +1170,10 @@ function renderSlip() {
   ['1', '2', 'h'].forEach(k => $('sb-' + k).classList.toggle('on', String(slipT) === k));
   $('slip-share').classList.toggle('hidden', slipT === 'h');
   const t = slips[today()] || {};
-  $('h-slip').innerHTML = (t[1] || t[2]) ? `Mkeka 1 • odds <b style="color:var(--green)">${tot(t[1])}</b><br>Mkeka 2 • odds <b style="color:var(--green)">${tot(t[2])}</b>` : '<span style="color:var(--muted)">Inavuta odds za leo…</span>';
+  $('h-slip').innerHTML = (t[1] || t[2]) ? `Mkeka 1 • odds <b style="color:var(--green)">${tot(t[1])}</b><br>Mkeka 2 • odds <b style="color:var(--green)">${tot(t[2])}</b>` : '<span style="color:var(--muted)">Inavuta odds halisi za leo…</span>';
   if (slipT === 'h') {
-    let w = 0, l = 0, p = 0; Object.values(slips).forEach(d => [1, 2].forEach(k => { if (!(d[k] || []).length) return; const s = status(d[k]); s === 'won' ? w++ : s === 'lost' ? l++ : p++; }));
+    let w = 0, l = 0, p = 0;
+    Object.values(slips).forEach(d => [1, 2].forEach(k => { if (!(d[k] || []).length) return; const s = status(d[k]); s === 'won' ? w++ : s === 'lost' ? l++ : p++; }));
     const days = Object.keys(slips).sort().reverse();
     $('slip-view').innerHTML = `<div class="stats"><div><b style="color:var(--green)">${w}</b>WON</div><div><b style="color:var(--red)">${l}</b>LOST</div><div><b>${p}</b>Pending</div></div>` +
       (days.map(d => `<section class="card"><div class="ch"><h2>${fmtD(d)}</h2></div>${[1, 2].map(k => { const L = slips[d][k] || []; if (!L.length) return ''; const s = status(L);
@@ -992,7 +1182,7 @@ function renderSlip() {
   }
   const L = (slips[sd] || {})[slipT] || [], s = status(L);
   $('slip-view').innerHTML = `<section class="card" id="slip-cap"><div class="ph" style="padding:0 0 10px"><span class="lg"><i class="fa-solid fa-ticket"></i></span><div style="flex:1"><b>MICKSTER VAULT • Mkeka ${slipT}</b><small>${fmtD(sd)} • ${slipT === 1 ? 'Salama' : 'Odds kubwa'}</small></div>${L.length ? `<span class="bd ${s}">${LBL[s]}</span>` : ''}</div>` +
-    (L.length ? L.map(x => `<div class="leg"><div><small>${esc(x.time)}${x.score ? ' • FT ' + esc(x.score) : ''}</small><b>${esc(x.match)}</b><small>${esc(x.pick)}</small></div><span class="odd">${x.odd.toFixed(2)}</span>${x.res === 'won' ? '<i class="fa-solid fa-circle-check" style="color:var(--green)"></i>' : x.res === 'lost' ? '<i class="fa-solid fa-circle-xmark" style="color:var(--red)"></i>' : ''}</div>`).join('') : `<div class="empty">Inavuta odds kutoka API za soka…</div>`) +
+    (L.length ? L.map(x => `<div class="leg"><div><small>${esc(x.time)}${x.score ? ' • FT ' + esc(x.score) : ''}</small><b>${esc(x.match)}</b><small>${esc(x.pick)}</small></div><span class="odd">${x.odd.toFixed(2)}</span>${x.res === 'won' ? '<i class="fa-solid fa-circle-check" style="color:var(--green)"></i>' : x.res === 'lost' ? '<i class="fa-solid fa-circle-xmark" style="color:var(--red)"></i>' : ''}</div>`).join('') : `<div class="empty">Hakuna mechi za API zilizopatikana kwa muda huu. Hakikisha intaneti ipo kisha jaribu tena.</div>`) +
     `<div class="tot"><span>Combined odds</span><b>${L.length ? tot(L) : '0.00'}</b></div></section>`;
 }
 async function shareSlip() {

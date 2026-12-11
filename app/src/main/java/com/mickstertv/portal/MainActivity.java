@@ -16,6 +16,9 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.support.v4.media.MediaMetadataCompat;
+import android.support.v4.media.session.MediaSessionCompat;
+import android.support.v4.media.session.PlaybackStateCompat;
 import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -29,6 +32,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
+import androidx.media.app.NotificationCompat.MediaStyle;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -46,13 +50,18 @@ public class MainActivity extends AppCompatActivity {
 
     private static final int REQ_PERMS = 1001;
     private static final String CHANNEL_ID = "mickster_vault_channel";
+    private static final String MEDIA_CHANNEL_ID = "mickster_media_channel";
+    private static final int MEDIA_NOTIF_ID = 777;
+
     private WebView webView;
+    private MediaSessionCompat mediaSession;
     private int notifId = 10;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        createNotificationChannel();
+        createNotificationChannels();
+        initMediaSession();
 
         webView = new WebView(this);
         setContentView(webView);
@@ -101,11 +110,137 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void initMediaSession() {
+        mediaSession = new MediaSessionCompat(this, "MicksterVaultMediaSession");
+        mediaSession.setFlags(
+            MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS |
+            MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS
+        );
+        mediaSession.setCallback(new MediaSessionCompat.Callback() {
+            @Override
+            public void onPlay() {
+                if (webView != null) {
+                    runOnUiThread(() -> webView.evaluateJavascript(
+                        "if(typeof aud!=='undefined' && aud.src){aud.play().catch(()=>{});} if(typeof syncNativeMedia==='function')syncNativeMedia(true);",
+                        null
+                    ));
+                }
+            }
+
+            @Override
+            public void onPause() {
+                if (webView != null) {
+                    runOnUiThread(() -> webView.evaluateJavascript(
+                        "if(typeof aud!=='undefined' && !aud.paused){aud.pause();} if(typeof syncNativeMedia==='function')syncNativeMedia(false);",
+                        null
+                    ));
+                }
+            }
+
+            @Override
+            public void onSkipToNext() {
+                if (webView != null) {
+                    runOnUiThread(() -> webView.evaluateJavascript("if(typeof stepA==='function')stepA(1);", null));
+                }
+            }
+
+            @Override
+            public void onSkipToPrevious() {
+                if (webView != null) {
+                    runOnUiThread(() -> webView.evaluateJavascript("if(typeof stepA==='function')stepA(-1);", null));
+                }
+            }
+        });
+        mediaSession.setActive(true);
+    }
+
+    private void updateMediaNotification(String title, String artist, boolean playing) {
+        String safeTitle = (title == null || title.isEmpty()) ? "MICKSTER VAULT" : title;
+        String safeArtist = (artist == null || artist.isEmpty()) ? "MICKSTER VAULT" : artist;
+
+        if (mediaSession != null) {
+            mediaSession.setMetadata(
+                new MediaMetadataCompat.Builder()
+                    .putString(MediaMetadataCompat.METADATA_KEY_TITLE, safeTitle)
+                    .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, safeArtist)
+                    .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "MICKSTER VAULT")
+                    .build()
+            );
+            long actions = PlaybackStateCompat.ACTION_PLAY |
+                PlaybackStateCompat.ACTION_PAUSE |
+                PlaybackStateCompat.ACTION_PLAY_PAUSE |
+                PlaybackStateCompat.ACTION_SKIP_TO_NEXT |
+                PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS;
+            int state = playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED;
+            mediaSession.setPlaybackState(
+                new PlaybackStateCompat.Builder()
+                    .setActions(actions)
+                    .setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, playing ? 1.0f : 0.0f)
+                    .build()
+            );
+            mediaSession.setActive(true);
+        }
+
+        Intent openIntent = new Intent(this, MainActivity.class);
+        openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            piFlags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent contentPi = PendingIntent.getActivity(this, MEDIA_NOTIF_ID, openIntent, piFlags);
+
+        Intent prevIntent = new Intent(this, MainActivity.class).setAction("MV_MEDIA_PREV");
+        Intent toggleIntent = new Intent(this, MainActivity.class).setAction(playing ? "MV_MEDIA_PAUSE" : "MV_MEDIA_PLAY");
+        Intent nextIntent = new Intent(this, MainActivity.class).setAction("MV_MEDIA_NEXT");
+
+        PendingIntent prevPi = PendingIntent.getActivity(this, MEDIA_NOTIF_ID + 1, prevIntent, piFlags);
+        PendingIntent togglePi = PendingIntent.getActivity(this, MEDIA_NOTIF_ID + 2, toggleIntent, piFlags);
+        PendingIntent nextPi = PendingIntent.getActivity(this, MEDIA_NOTIF_ID + 3, nextIntent, piFlags);
+
+        NotificationCompat.Builder nb = new NotificationCompat.Builder(this, MEDIA_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_media_play)
+            .setContentTitle(safeTitle)
+            .setContentText(safeArtist)
+            .setSubText("MICKSTER VAULT")
+            .setContentIntent(contentPi)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setOngoing(playing)
+            .addAction(android.R.drawable.ic_media_previous, "Prev", prevPi)
+            .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "Pause" : "Play", togglePi)
+            .addAction(android.R.drawable.ic_media_next, "Next", nextPi)
+            .setStyle(
+                new MediaStyle()
+                    .setMediaSession(mediaSession.getSessionToken())
+                    .setShowActionsInCompactView(0, 1, 2)
+            );
+
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            nm.notify(MEDIA_NOTIF_ID, nb.build());
+        }
+    }
+
+    private void handleMediaIntentAction(Intent intent) {
+        if (intent == null || webView == null) return;
+        String act = intent.getAction();
+        if ("MV_MEDIA_PREV".equals(act)) {
+            webView.evaluateJavascript("if(typeof stepA==='function')stepA(-1);", null);
+        } else if ("MV_MEDIA_NEXT".equals(act)) {
+            webView.evaluateJavascript("if(typeof stepA==='function')stepA(1);", null);
+        } else if ("MV_MEDIA_PAUSE".equals(act)) {
+            webView.evaluateJavascript("if(typeof aud!=='undefined' && !aud.paused){aud.pause();}", null);
+        } else if ("MV_MEDIA_PLAY".equals(act)) {
+            webView.evaluateJavascript("if(typeof aud!=='undefined' && aud.src){aud.play().catch(()=>{});}", null);
+        }
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (webView != null) {
+        handleMediaIntentAction(intent);
+        if (webView != null && (intent == null || intent.getAction() == null || !intent.getAction().startsWith("MV_MEDIA_"))) {
             webView.evaluateJavascript("if(typeof showPage==='function')showPage('home');", null);
         }
     }
@@ -139,16 +274,32 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void createNotificationChannel() {
+    @Override
+    protected void onDestroy() {
+        if (mediaSession != null) {
+            mediaSession.setActive(false);
+            mediaSession.release();
+        }
+        super.onDestroy();
+    }
+
+    private void createNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(
-                CHANNEL_ID,
-                "MICKSTER VAULT",
-                NotificationManager.IMPORTANCE_HIGH
-            );
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) {
+                NotificationChannel ch = new NotificationChannel(
+                    CHANNEL_ID,
+                    "MICKSTER VAULT",
+                    NotificationManager.IMPORTANCE_HIGH
+                );
                 nm.createNotificationChannel(ch);
+
+                NotificationChannel mch = new NotificationChannel(
+                    MEDIA_CHANNEL_ID,
+                    "MICKSTER VAULT Player",
+                    NotificationManager.IMPORTANCE_LOW
+                );
+                nm.createNotificationChannel(mch);
             }
         }
     }
@@ -192,6 +343,11 @@ public class MainActivity extends AppCompatActivity {
 
         AndroidBridge(Context ctx) {
             this.ctx = ctx;
+        }
+
+        @JavascriptInterface
+        public void updateMediaState(String title, String artist, boolean playing) {
+            runOnUiThread(() -> updateMediaNotification(title, artist, playing));
         }
 
         @JavascriptInterface
