@@ -1,1532 +1,668 @@
 <!DOCTYPE html>
 <html lang="sw" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MICKSTER VAULT</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
-    <link href="https://unpkg.com/@videojs/themes@1.0.1/dist/city/index.css" rel="stylesheet">
-
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-    <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/videojs-contrib-eme@5.0.1/dist/videojs-contrib-eme.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-
-    <style>
-        :root {
-            --green: #00b85c;
-            --green-dark: #009148;
-            --blue-tick: #1d9bf0;
-            --bg: #f4fbf7;
-            --bg-elevated: #ffffff;
-            --card: #ffffff;
-            --input: #eef6f1;
-            --text: #0b1912;
-            --text-soft: #1e3529;
-            --text-grey: #4b6557;
-            --border: rgba(0, 140, 72, 0.14);
-            --green-border: rgba(0, 184, 92, 0.32);
-            --accent: #e11d48;
-            --shadow: 0 10px 26px rgba(0, 110, 58, 0.09);
-            --ease-slide: cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        html[data-theme="dark"] {
-            --green: #00E676;
-            --green-dark: #00b85c;
-            --blue-tick: #1d9bf0;
-            --bg: #05080a;
-            --bg-elevated: #0b1016;
-            --card: #0f141a;
-            --input: #161d24;
-            --text: #ffffff;
-            --text-soft: #cbd5e1;
-            --text-grey: #94a3b8;
-            --border: rgba(255, 255, 255, 0.08);
-            --green-border: rgba(0, 230, 118, 0.24);
-            --accent: #ff3b30;
-            --shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            overflow-x: hidden;
-            padding-bottom: 86px;
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
-        .hidden { display: none !important; }
-
-        main section:not(.hidden) {
-            animation: appScreenIn 0.28s var(--ease-slide);
-        }
-        @keyframes appScreenIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 13px 15px; position: sticky; top: 0;
-            background: var(--bg-elevated);
-            backdrop-filter: blur(10px); z-index: 1000;
-            border-bottom: 1.5px solid var(--green-border);
-            box-shadow: var(--shadow);
-        }
-        .header-left { display: flex; align-items: center; gap: 11px; }
-        .menu-trigger {
-            width: 38px; height: 38px; border-radius: 11px; background: var(--input);
-            border: 1px solid var(--green-border); color: var(--green);
-            display: flex; align-items: center; justify-content: center; cursor: pointer;
-            transition: transform 0.2s var(--ease-slide);
-        }
-        .menu-trigger:active { transform: scale(0.92); }
-        .brand { color: var(--green); font-weight: 800; font-size: 17px; text-transform: uppercase; letter-spacing: 0.8px; }
-        .top-icons { display: flex; align-items: center; gap: 12px; }
-        .yt-link { color: #ff0000; font-size: 19px; text-decoration: none; }
-        .wa-link { color: #25D366; font-size: 19px; text-decoration: none; }
-        .tt-link { color: var(--text); font-size: 18px; text-decoration: none; }
-        .game-link { color: var(--green); font-size: 19px; text-decoration: none; }
-
-        .drawer-backdrop {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
-            backdrop-filter: blur(4px); z-index: 3900;
-            opacity: 0; pointer-events: none;
-            transition: opacity 0.34s var(--ease-slide);
-        }
-        .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-
-        .side-drawer {
-            position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 84vw;
-            background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg) 100%);
-            border-right: 1.5px solid var(--green-border);
-            z-index: 4000; padding: 20px 16px;
-            display: flex; flex-direction: column; justify-content: space-between;
-            transform: translateX(-105%);
-            transition: transform 0.38s var(--ease-slide);
-            box-shadow: 16px 0 40px rgba(0, 0, 0, 0.35);
-            overflow-y: auto;
-        }
-        .side-drawer.open { transform: translateX(0); }
-
-        .drawer-head {
-            display: flex; justify-content: space-between; align-items: center;
-            padding-bottom: 14px; border-bottom: 1px solid var(--border);
-        }
-        .drawer-close {
-            width: 34px; height: 34px; border-radius: 9px; background: var(--input);
-            border: 1px solid var(--border); color: var(--text); cursor: pointer;
-            transition: transform 0.25s ease, color 0.25s ease;
-        }
-        .drawer-close:hover { color: var(--green); transform: rotate(90deg); }
-
-        .drawer-nav { display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
-        .drawer-link {
-            display: flex; align-items: center; gap: 12px; padding: 11px 13px;
-            border-radius: 12px; color: var(--text-grey); font-size: 13.5px; font-weight: 700;
-            cursor: pointer; border: 1px solid transparent;
-            opacity: 0; transform: translateX(-16px);
-            transition: transform 0.32s var(--ease-slide), opacity 0.32s ease, background 0.22s ease, color 0.22s ease;
-        }
-        .side-drawer.open .drawer-link { opacity: 1; transform: translateX(0); }
-        .side-drawer.open .drawer-link:nth-child(1) { transition-delay: 0.04s; }
-        .side-drawer.open .drawer-link:nth-child(2) { transition-delay: 0.07s; }
-        .side-drawer.open .drawer-link:nth-child(3) { transition-delay: 0.1s; }
-        .side-drawer.open .drawer-link:nth-child(4) { transition-delay: 0.13s; }
-        .side-drawer.open .drawer-link:nth-child(5) { transition-delay: 0.16s; }
-
-        .drawer-link:hover { background: var(--input); color: var(--text); }
-        .drawer-link.active {
-            background: rgba(0, 184, 92, 0.14); color: var(--green);
-            border-color: var(--green-border);
-        }
-        .drawer-link i { width: 20px; text-align: center; font-size: 15px; }
-
-        .drawer-footer {
-            font-size: 11px; color: var(--text-grey); padding-top: 12px;
-            border-top: 1px solid var(--border); text-align: center; margin-top: 14px;
-        }
-
-        /* Inline Settings Page Controls (No Pop-up) */
-        .settings-card {
-            background: var(--card); border: 1.5px solid var(--green-border);
-            border-radius: 16px; padding: 14px; box-shadow: var(--shadow);
-        }
-        .settings-label {
-            font-size: 12.5px; font-weight: 800; color: var(--green);
-            margin-bottom: 10px; display: flex; align-items: center; gap: 7px;
-        }
-        .toggle-two-col {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-        }
-        .mode-pill-btn {
-            padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border);
-            background: var(--input); color: var(--text); font-size: 12.5px;
-            font-weight: 800; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 7px;
-            transition: all 0.2s ease;
-        }
-        .mode-pill-btn.active {
-            background: var(--green); color: #ffffff; border-color: var(--green);
-        }
-
-        .news-auto-slider {
-            width: 92%; height: 186px; margin: 14px auto 12px;
-            border-radius: 18px; overflow: hidden; position: relative;
-            background: var(--card); border: 1.5px solid var(--green-border);
-            box-shadow: var(--shadow);
-        }
-        .news-slide {
-            position: absolute; inset: 0; opacity: 0;
-            transition: opacity 0.7s ease;
-            background-size: cover; background-position: center; cursor: pointer;
-        }
-        .news-slide.active { opacity: 1; z-index: 2; }
-        .news-slide-overlay {
-            position: absolute; inset: 0;
-            background: linear-gradient(transparent 30%, rgba(5, 8, 10, 0.92));
-            display: flex; flex-direction: column; justify-content: flex-end; padding: 14px;
-        }
-        .news-slide-tag {
-            display: inline-block; width: fit-content;
-            background: var(--green); color: #ffffff;
-            font-size: 9px; font-weight: 900; padding: 3px 8px;
-            border-radius: 999px; text-transform: uppercase; margin-bottom: 5px;
-        }
-        .news-slide-title {
-            font-size: 13px; font-weight: 800; color: #ffffff;
-            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-        }
-
-        .brand-shortcuts-grid {
-            display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
-            padding: 0 15px 14px;
-        }
-        .brand-tile {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: 13px; padding: 8px 4px; text-align: center;
-            text-decoration: none; color: var(--text); display: flex; flex-direction: column;
-            align-items: center; gap: 5px; transition: transform 0.18s ease, border-color 0.18s ease;
-            box-shadow: var(--shadow);
-        }
-        .brand-tile:active { transform: scale(0.95); border-color: var(--green); }
-        .brand-img-icon {
-            width: 36px; height: 36px; border-radius: 10px;
-            object-fit: cover; background: var(--input);
-            border: 1px solid var(--border);
-        }
-        .brand-name { font-size: 10px; font-weight: 700; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-
-        .home-news-card {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: 15px; overflow: hidden; cursor: pointer;
-            transition: transform 0.18s ease, border-color 0.18s ease;
-            box-shadow: var(--shadow);
-        }
-        .home-news-card:active { transform: scale(0.985); border-color: var(--green); }
-        .home-news-cover { width: 100%; height: 170px; object-fit: cover; display: block; background: var(--input); }
-        .home-news-body { padding: 12px 14px; }
-        .home-news-meta { font-size: 10px; color: var(--green); font-weight: 800; text-transform: uppercase; margin-bottom: 4px; }
-        .home-news-title { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 5px; line-height: 1.35; }
-        .home-news-excerpt {
-            font-size: 12px; color: var(--text-soft); line-height: 1.45;
-            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-        }
-
-        #video-modal { position: fixed; inset: 0; background: black; display: flex; flex-direction: column; z-index: 8000; }
-        .player-bar {
-            width: 100%; padding: 13px 15px; display: flex; justify-content: space-between; align-items: center;
-            background: #0d1117; z-index: 8001; border-bottom: 1px solid rgba(255,255,255,0.08);
-        }
-
-        .section-title {
-            padding: 10px 15px; font-weight: 800; font-size: 14px;
-            border-left: 4px solid var(--green); margin: 10px 15px;
-            display: flex; justify-content: space-between; align-items: center;
-            color: var(--text);
-        }
-
-        .list-stack { padding: 0 15px 18px; display: flex; flex-direction: column; gap: 12px; }
-        .box-card {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: 14px; padding: 14px; color: var(--text); box-shadow: var(--shadow);
-        }
-        .box-card.pinned-card { border-color: var(--green); }
-
-        .read-more-wrap { padding: 4px 15px 22px; }
-        .read-more-btn {
-            width: 100%; padding: 12px 14px; background: var(--input);
-            border: 1px solid var(--green-border); border-radius: 12px;
-            color: var(--green); font-weight: 800; font-size: 13px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-        }
-        .read-more-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .slip-ticket {
-            background: var(--card);
-            border: 1.5px solid var(--green-border);
-            border-radius: 18px;
-            overflow: hidden;
-            box-shadow: var(--shadow);
-        }
-        .slip-top {
-            background: linear-gradient(90deg, rgba(0, 184, 92, 0.16), rgba(0, 184, 92, 0.03));
-            padding: 13px 15px;
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid var(--border);
-        }
-        .slip-brand { display: flex; align-items: center; gap: 9px; }
-        .slip-brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.6px; color: var(--text); }
-        .slip-brand-sub { font-size: 10px; color: var(--green); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
-        .slip-legs-wrap { padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
-        .slip-leg {
-            background: var(--input);
-            border: 1px solid var(--border);
-            border-left: 3.5px solid var(--green);
-            border-radius: 12px;
-            padding: 10px 12px;
-            display: flex; justify-content: space-between; align-items: center; gap: 10px;
-        }
-        .slip-idx { font-size: 10px; font-weight: 800; color: var(--text-grey); letter-spacing: 0.6px; margin-bottom: 2px; }
-        .slip-match { font-size: 13px; font-weight: 700; color: var(--text); }
-        .slip-pick { font-size: 11px; color: var(--text-grey); margin-top: 2px; font-weight: 600; }
-        .slip-odd-box {
-            background: rgba(0, 184, 92, 0.14);
-            border: 1px solid var(--green-border);
-            color: var(--green);
-            font-weight: 900; font-size: 13px;
-            padding: 6px 10px; border-radius: 10px;
-            white-space: nowrap;
-        }
-        .slip-divider { border-top: 1.5px dashed var(--border); margin: 0 14px; }
-        .slip-bottom {
-            padding: 13px 15px 15px;
-            display: flex; justify-content: space-between; align-items: center;
-            background: var(--input);
-        }
-        .slip-total-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-grey); font-weight: 700; }
-        .slip-total-val { font-size: 20px; font-weight: 900; color: var(--green); letter-spacing: 0.3px; }
-
-        .btn-dark {
-            width: 100%; margin-top: 12px; padding: 12px 14px; background: var(--card);
-            border: 1.5px solid var(--green-border);
-            border-radius: 12px; color: var(--green); font-weight: 800; font-size: 12px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 7px;
-            box-shadow: var(--shadow);
-        }
-
-        .fb-post {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: 16px; overflow: hidden; box-shadow: var(--shadow);
-        }
-        .fb-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; }
-        .fb-author { display: flex; align-items: center; gap: 10px; }
-        .news-dp-avatar {
-            width: 38px; height: 38px; border-radius: 50%;
-            object-fit: cover; flex-shrink: 0;
-            border: 2px solid var(--blue-tick);
-            background: var(--input);
-        }
-        .fb-name { font-size: 13px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 5px; }
-        .meta-blue-tick { color: var(--blue-tick); font-size: 13px; }
-        .fb-sub { font-size: 11px; color: var(--text-grey); }
-        .fb-body { padding: 0 14px 12px; cursor: pointer; }
-        .fb-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
-        .fb-desc { font-size: 12px; color: var(--text-soft); line-height: 1.48; }
-        .fb-img { width: 100%; max-height: 230px; object-fit: cover; display: block; background: var(--input); cursor: pointer; }
-        .fb-actions {
-            display: flex; border-top: 1px solid var(--border);
-            padding: 8px 12px; justify-content: space-around; align-items: center;
-        }
-        .fb-btn {
-            background: transparent; border: none; color: var(--text-grey);
-            font-size: 12px; font-weight: 700; cursor: pointer;
-            display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px;
-        }
-        .fb-btn.liked { color: var(--green); }
-
-        .comment-box {
-            border-top: 1px solid var(--border);
-            padding: 10px 14px 13px; background: var(--input);
-        }
-        .comment-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
-        .comment-item {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: 9px; padding: 7px 10px;
-            font-size: 12px; color: var(--text);
-        }
-        .comment-form { display: flex; gap: 8px; }
-        .comment-input {
-            flex: 1; background: var(--card); border: 1px solid var(--border);
-            border-radius: 9px; padding: 8px 10px; color: var(--text); font-size: 12px; outline: none;
-        }
-        .comment-send {
-            background: var(--green); color: #ffffff; border: none; border-radius: 9px;
-            padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
-        }
-
-        .bottom-nav {
-            position: fixed; bottom: 0; left: 0; right: 0;
-            background: var(--bg-elevated); backdrop-filter: blur(12px);
-            display: flex; padding: 9px 6px 11px;
-            border-top: 1.5px solid var(--green-border);
-            box-shadow: var(--shadow);
-            z-index: 2000;
-        }
-        .nav-item {
-            flex: 1; text-align: center; color: var(--text-grey);
-            font-size: 11px; cursor: pointer; font-weight: 700;
-            padding: 4px 2px; border-radius: 10px;
-            transition: color 0.2s ease, transform 0.18s ease, background 0.2s ease;
-        }
-        .nav-item:active { transform: scale(0.94); }
-        .nav-item.active { color: var(--green); background: rgba(0, 184, 92, 0.12); }
-        .nav-item i { font-size: 17px; display: block; margin-bottom: 3px; }
-
-        .video-js { width: 100%; height: 100%; }
-        .vjs-big-play-button { background-color: var(--green) !important; border-color: var(--green) !important; color: #ffffff !important; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MICKSTER VAULT</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+<style>
+:root{--bg:#f2f2f5;--card:#fff;--soft:#f4f4f6;--text:#111214;--muted:#8a8b90;--line:#ececef;--red:#f0503c;--green:#00b85c;--blue:#1d9bf0;--ink:#111214}
+html[data-theme="dark"]{--bg:#0b0d10;--card:#16191e;--soft:#1e2228;--text:#f2f3f5;--muted:#8d939c;--line:#252a31;--ink:#f2f3f5}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);padding-bottom:150px;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.hidden{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;position:sticky;top:0;background:var(--bg);z-index:20}
+.top h1{font-size:24px;font-weight:800;letter-spacing:.3px}
+.ib{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ib:active{background:var(--soft)}.ib.on{background:var(--green);color:#fff}
+.card{background:var(--card);border-radius:20px;margin:0 12px 12px;padding:16px}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.ch h2{font-size:19px;font-weight:800}
+.more{color:var(--muted);font-size:15px}
+.box{background:var(--soft);border-radius:16px;padding:14px;display:flex;align-items:center;gap:14px}
+.stack{display:flex}.stack>*{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--card);margin-left:-18px;background:#cfd8d3}
+.stack>*:first-child{margin-left:0}
+.big{font-size:18px;flex:1}.big b{color:var(--red);font-weight:500}
+.pill{border:1.5px solid var(--ink);border-radius:999px;padding:7px 18px;font-size:16px;font-weight:600}
+.mrow{display:flex;gap:16px}
+.tile{width:110px;height:110px;flex-shrink:0;border-radius:14px;background:linear-gradient(150deg,#b9a2ff,#e9dcff);color:#fff;padding:10px;font-weight:700;font-size:18px;line-height:1.15;text-align:left;position:relative}
+.tile i{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-size:12px}
+.tl{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.tr{display:flex;align-items:center;gap:10px;padding:14px 0;font-size:15.5px;width:100%;text-align:left}
+.tr+.tr{border-top:1px solid var(--line)}
+.tr span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:repeat(3,1fr)}.grid.g5{grid-template-columns:repeat(5,1fr)}
+.gi{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;font-size:15px;min-width:0}
+.gi .sq{width:46px;height:46px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;overflow:hidden}
+.gi .sq img{width:100%;height:100%;object-fit:cover}
+.gi small{color:var(--muted);font-size:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:50}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted)}
+.nav button i{font-size:20px}.nav button.on{color:var(--text)}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:40;overflow-y:auto;padding-bottom:150px;animation:up .22s ease}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sh{display:flex;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top)) 8px 12px;position:sticky;top:0;background:var(--bg);z-index:2}
+.sh h3{font-size:20px;font-weight:800;flex:1}
+.list{background:var(--card);border-radius:18px;margin:0 12px 12px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;font-size:14.5px;width:100%;text-align:left}
+.li+.li{border-top:1px solid var(--line)}
+.li .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li small{color:var(--muted);font-size:12px}
+.li.on .n{color:var(--green);font-weight:700}
+.ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;object-fit:cover}
+.empty{padding:28px 18px;text-align:center;color:var(--muted);font-size:14px}
+.stage{position:relative;background:#000;margin:0 12px 10px;border-radius:16px;overflow:hidden;aspect-ratio:16/9}
+.stage video{width:100%;height:100%;object-fit:contain;transition:transform .2s}
+.sub{position:absolute;left:8px;right:8px;bottom:40px;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none}
+.sub em{display:block;color:#7dffb4;font-style:normal;font-weight:700}
+.ctr{display:flex;gap:6px;overflow-x:auto;padding:0 12px 12px}
+.ctr button{flex-shrink:0;background:var(--card);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.ctr button.on{background:var(--ink);color:var(--bg)}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px}
+.st{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#000}
+.st img,.st video{width:100%;height:100%;object-fit:cover}
+.st a{position:absolute;right:6px;bottom:6px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center}
+.st a.ok{background:var(--green)}
+.st .v{position:absolute;left:7px;top:6px;color:#fff;font-size:12px;text-shadow:0 1px 2px #000}
+.st .src{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px}
+.mini{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--card);border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.14);z-index:45}
+.mini .n{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:4px;cursor:pointer}
+.toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;z-index:90;opacity:0;transition:.2s;pointer-events:none;max-width:86vw;text-align:center}
+.toast.show{opacity:1}
+.np-art{width:min(70vw,280px);aspect-ratio:1;border-radius:22px;margin:10px auto 16px;display:flex;align-items:center;justify-content:center;font-size:84px;color:#fff;background:linear-gradient(150deg,#f43f5e,#8b5cf6);box-shadow:0 14px 30px rgba(0,0,0,.2)}
+.np-t{text-align:center;font-size:19px;font-weight:800;padding:0 20px}
+.np-a{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 14px}
+.seek{display:flex;align-items:center;gap:8px;padding:0 20px;font-size:12px;color:var(--muted)}
+.seek input{flex:1;accent-color:var(--green)}
+.npc{display:flex;justify-content:center;align-items:center;gap:22px;margin:14px 0 18px}
+.npc .play{width:62px;height:62px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:22px}
+.slider{position:relative;height:190px;border-radius:20px;margin:0 12px 12px;overflow:hidden;background:var(--card)}
+.slide{position:absolute;inset:0;background:#333 center/cover;opacity:0;transition:opacity .7s;display:flex;align-items:flex-end;padding:16px;color:#fff;font-weight:800;font-size:16px;line-height:1.3}
+.slide::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.85))}
+.slide span{position:relative;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.slide.on{opacity:1}
+.nrow{display:flex;gap:12px;padding:12px 0;width:100%;text-align:left}
+.nrow+.nrow{border-top:1px solid var(--line)}
+.nrow img{width:76px;height:76px;border-radius:12px;object-fit:cover;flex-shrink:0;background:var(--soft)}
+.nrow b{font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nrow small{color:var(--muted);font-size:12px;display:block;margin-top:4px}
+.post{background:var(--card);border-radius:20px;margin:0 12px 12px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.ph img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--blue)}
+.ph .lg{width:38px;height:38px;border-radius:10px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ph b{font-size:14px}.ph b i{color:var(--blue);font-size:13px}.ph small{display:block;color:var(--muted);font-size:12px}
+.pb{padding:0 16px 12px}.pb b{font-size:15px;display:block;margin-bottom:4px;line-height:1.35}.pb p{font-size:13.5px;line-height:1.5;color:var(--muted)}
+.post>img{width:100%;max-height:240px;object-fit:cover;display:block;background:var(--soft)}
+.pa{display:flex;padding:6px 10px}.pa button{flex:1;padding:8px;font-size:14px;font-weight:600;color:var(--muted);display:flex;gap:6px;justify-content:center;align-items:center}
+.pa button.on{color:var(--green)}
+.leg{display:flex;align-items:center;gap:10px;padding:12px 0}.leg+.leg{border-top:1px solid var(--line)}
+.leg div{flex:1;min-width:0}.leg b{font-size:15px;display:block}.leg small{color:var(--muted);font-size:12.5px}
+.odd{background:var(--soft);border-radius:10px;padding:6px 10px;font-weight:800;color:var(--green)}
+.tot{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:16px;padding:14px;margin-top:8px}
+.tot b{font-size:24px;color:var(--green)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{background:var(--soft);border-radius:12px;padding:11px;font-weight:700;font-size:14px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.bd{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.bd.won{background:var(--green);color:#fff}.bd.lost{background:var(--red);color:#fff}
+.stats{display:flex;gap:8px;margin:0 12px 12px}.stats div{flex:1;background:var(--card);border-radius:16px;padding:12px;text-align:center;font-size:12px;color:var(--muted)}.stats b{display:block;font-size:22px;color:var(--text)}
+.note{font-size:11.5px;color:var(--muted);text-align:center;padding:10px 20px 0;line-height:1.5}
+#pop{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff;background:#0b0d10}
+#pop.clean .pctl{visibility:hidden}
+#pop-card{width:min(86vw,340px);padding:22px;border-radius:28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+#pop-art{width:100%;aspect-ratio:1;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:96px;margin-bottom:18px}
+#pop-t{font-size:22px;font-weight:800;line-height:1.25;word-break:break-word}
+#pop-a{font-size:15px;opacity:.8;margin:5px 0 16px}
+.pbar{height:5px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.pbar i{display:block;height:100%;background:#fff;width:0}
+.ptm{display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-top:6px}
+.pbrand{margin-top:16px;font-size:11px;font-weight:800;letter-spacing:2px;opacity:.7}
+.pbtns{display:flex;gap:18px;align-items:center;margin-top:22px}.pbtns .ib{background:rgba(255,255,255,.15);width:46px;height:46px}.pbtns .play{width:62px;height:62px;background:#fff;color:#111;font-size:22px}
+.phint{font-size:12px;opacity:.6;margin-top:14px}
+iframe.full{width:100%;height:calc(100vh - 70px);border:0;display:block}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+</style>
 </head>
 <body>
-
-    <div id="drawer-backdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
-    <aside id="side-drawer" class="side-drawer" aria-label="Slide Menu">
-        <div>
-            <div class="drawer-head">
-                <div style="display:flex; align-items:center; gap:9px;">
-                    <img src="https://files.catbox.moe/ceqt5d.jpg" alt="MICKSTER" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--blue-tick);">
-                    <div class="brand" style="font-size:15px;">MICKSTER VAULT</div>
-                </div>
-                <button class="drawer-close" onclick="toggleDrawer(false)" aria-label="Funga Menu">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="drawer-nav">
-                <div class="drawer-link" data-tab="scores" onclick="openLiveScorePage();">
-                    <i class="fa-solid fa-futbol"></i><span>Livescore</span>
-                </div>
-                <div class="drawer-link" data-tab="betting" onclick="selectMenuTab('betting')">
-                    <i class="fa-solid fa-ticket"></i><span data-i18n="bettingSlip">Betting Slip</span>
-                </div>
-                <div class="drawer-link" data-tab="news" onclick="selectMenuTab('news')">
-                    <i class="fa-solid fa-newspaper"></i><span data-i18n="soccerNews">Soccer News</span>
-                </div>
-                <div class="drawer-link" data-tab="community" onclick="selectMenuTab('community')">
-                    <i class="fa-solid fa-screwdriver-wrench"></i><span data-i18n="toolsTab">Tools</span>
-                </div>
-                <div class="drawer-link" data-tab="settings" onclick="selectMenuTab('settings')">
-                    <i class="fa-solid fa-gear"></i><span data-i18n="settings">Settings</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="drawer-footer">MICKSTER VAULT • Live Portal</div>
-    </aside>
-
-    <div id="video-modal" class="hidden">
-        <div class="player-bar">
-            <h3 id="playing-now" style="color:var(--green); font-size:13px; text-transform:uppercase;">MICKSTER VAULT LIVE</h3>
-            <i class="fa-solid fa-xmark" onclick="closePlayer()" style="font-size:22px; color:white;"></i>
-        </div>
-        <div style="flex:1; width:100%; display:flex; align-items:center; justify-content:center; background:#000; position:relative;">
-            <div id="video-container" class="hidden" style="width:100%; height:100%;">
-                <video id="boxfy-video" class="video-js vjs-theme-city vjs-big-play-centered" controls preload="auto" playsinline crossorigin="anonymous"></video>
-            </div>
-            <iframe id="boxfy-iframe" class="hidden" style="width:100%; height:100%; border:none;" allowfullscreen allow="autoplay; encrypted-media"></iframe>
-        </div>
-    </div>
-
-    <header>
-        <div class="header-left">
-            <button class="menu-trigger" onclick="toggleDrawer(true)" aria-label="Fungua Menu">
-                <i class="fa-solid fa-bars-staggered"></i>
-            </button>
-            <div class="brand">MICKSTER VAULT</div>
-        </div>
-        <div class="top-icons">
-            <a href="https://whatsapp.com/channel/0029Vb6MUtB6hENv28MTkw35" target="_blank" rel="noopener noreferrer" class="wa-link" title="WhatsApp Channel">
-                <i class="fa-brands fa-whatsapp"></i>
-            </a>
-            <a href="https://youtube.com/@mickstertz?si=Fc3U3acdmtyWea1W" target="_blank" rel="noopener noreferrer" class="yt-link" title="YouTube Channel">
-                <i class="fa-brands fa-youtube"></i>
-            </a>
-            <a href="https://www.tiktok.com/@mickster_5?_r=1&_t=ZS-9C1gJTH23SX" target="_blank" rel="noopener noreferrer" class="tt-link" title="TikTok">
-                <i class="fa-brands fa-tiktok"></i>
-            </a>
-            <a href="#" target="_blank" rel="noopener noreferrer" class="game-link" title="Vault">
-                <i class="fa-solid fa-gamepad"></i>
-            </a>
-        </div>
-    </header>
-
-    <main>
-        <section id="sec-home">
-            <div class="news-auto-slider" id="home-news-slider">
-                <div class="news-slide active" style="background-image:url('https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=80');">
-                    <div class="news-slide-overlay">
-                        <span class="news-slide-tag">News Slide</span>
-                        <div class="news-slide-title">Habari za Soka za Leo • MICKSTER VAULT</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="brand-shortcuts-grid">
-                <a href="https://www.betpawa.co.tz" target="_blank" rel="noopener noreferrer" class="brand-tile">
-                    <img src="https://files.catbox.moe/q2b6pe.png" alt="Betpawa" class="brand-img-icon">
-                    <span class="brand-name">Betpawa</span>
-                </a>
-                <a href="https://1win.com" target="_blank" rel="noopener noreferrer" class="brand-tile">
-                    <img src="https://files.catbox.moe/2u1d2n.png" alt="1win" class="brand-img-icon">
-                    <span class="brand-name">1win</span>
-                </a>
-                <a href="https://helabet.com" target="_blank" rel="noopener noreferrer" class="brand-tile">
-                    <img src="https://files.catbox.moe/dsf3id.png" alt="Helabet" class="brand-img-icon">
-                    <span class="brand-name">Helabet</span>
-                </a>
-                <a href="https://www.sportybet.com" target="_blank" rel="noopener noreferrer" class="brand-tile">
-                    <img src="https://files.catbox.moe/x7z1z0.webp" alt="SPORTYBET" class="brand-img-icon">
-                    <span class="brand-name">SPORTYBET</span>
-                </a>
-                <a href="https://fansport.com" target="_blank" rel="noopener noreferrer" class="brand-tile">
-                    <img src="https://files.catbox.moe/1j2yw8.png" alt="Fansport" class="brand-img-icon">
-                    <span class="brand-name">Fansport</span>
-                </a>
-            </div>
-
-            <div class="section-title">
-                <span>NEWS</span>
-                <span style="font-size:11px; color:var(--green); cursor:pointer;" onclick="switchTab('news')">Zote &gt;</span>
-            </div>
-            <div class="list-stack" id="home-some-news">
-                <div class="box-card" style="font-size:12px; color:var(--text-grey); text-align:center;">Inapakia habari za soka...</div>
-            </div>
-        </section>
-
-        <!-- LIVESCORE -->
-        <section id="sec-scores" class="hidden">
-            <div id="mickster-livescore-page" style="position:fixed;inset:0;width:100%;height:100%;z-index:9999;background:var(--bg);display:none;flex-direction:column;">
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:var(--card);border-bottom:1.5px solid var(--green-border);gap:8px;">
-                    <button type="button" onclick="closeLiveScorePage()" style="background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">
-                        <i class="fa-solid fa-arrow-left"></i> <span data-i18n="back">Rudi</span>
-                    </button>
-                    <span style="font-size:13px;font-weight:800;color:var(--green);letter-spacing:0.5px;">LIVESCORE</span>
-                    <button type="button" onclick="reloadLiveScorePage()" style="background:rgba(0,184,92,0.14);color:var(--green);border:1px solid var(--green-border);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">
-                        <i class="fa-solid fa-rotate-right"></i> Refresh
-                    </button>
-                </div>
-                <iframe id="mickster-livescore-frame" src="" style="flex:1;width:100%;height:100%;border:none;background:var(--bg);" allowfullscreen allow="autoplay; encrypted-media; fullscreen"></iframe>
-            </div>
-        </section>
-
-        <!-- BETTING SLIP -->
-        <section id="sec-betting" class="hidden">
-            <div class="section-title">
-                <span data-i18n="bettingSlip">BETTING SLIP</span>
-            </div>
-
-            <div style="margin:0 15px 14px;">
-                <div id="slip-capture-area" class="slip-ticket">
-                    <div class="slip-top">
-                        <div class="slip-brand">
-                            <img src="https://files.catbox.moe/ceqt5d.jpg" alt="MICKSTER" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid var(--blue-tick);">
-                            <div>
-                                <div class="slip-brand-title">MICKSTER VAULT</div>
-                                <div class="slip-brand-sub">PRIME GOAT TIPS • Mkeka wa Leo • 1X2 / BTTS / OV-UN</div>
-                            </div>
-                        </div>
-                        <span id="slip-badge" class="slip-odd-box">0.00</span>
-                    </div>
-
-                    <div id="daily-slip-legs" class="slip-legs-wrap">
-                        <div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">Inapakia mkeka wa leo...</div>
-                    </div>
-
-                    <div class="slip-divider"></div>
-
-                    <div class="slip-bottom">
-                        <div>
-                            <div class="slip-total-label">Combined Odds</div>
-                            <div style="font-size:11px; color:var(--text-grey); margin-top:2px;">Mkeka Mmoja wa Leo</div>
-                        </div>
-                        <div id="bet-total-odds" class="slip-total-val">0.00</div>
-                    </div>
-                </div>
-
-                <button class="btn-dark" onclick="saveSlipScreenshot()">
-                    <i class="fa-solid fa-camera"></i> Save Image
-                </button>
-            </div>
-        </section>
-
-        <!-- SOCCER NEWS -->
-        <section id="sec-news" class="hidden">
-            <div class="section-title">
-                <span data-i18n="soccerNews">SOCCER NEWS</span>
-            </div>
-            <div class="list-stack" id="news-list"></div>
-            <div class="read-more-wrap">
-                <button id="read-more-news-btn" type="button" class="read-more-btn" onclick="loadMoreSoccerNews()">
-                    <span>Read more</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- TOOLS (Former Notifications) -->
-        <section id="sec-community" class="hidden">
-            <div class="section-title">
-                <span data-i18n="toolsTitle">TOOLS</span>
-                <span style="font-size:11px; color:var(--green);">MICKSTER VAULT</span>
-            </div>
-            <div class="list-stack" id="community-list"></div>
-        </section>
-
-        <!-- SETTINGS (Inline section, no pop-up) -->
-        <section id="sec-settings" class="hidden">
-            <div class="section-title">
-                <span data-i18n="settings">SETTINGS</span>
-                <span style="font-size:11px; color:var(--green);">MICKSTER VAULT</span>
-            </div>
-            <div class="list-stack">
-                <div class="settings-card">
-                    <div class="settings-label">
-                        <i class="fa-solid fa-circle-half-stroke"></i>
-                        <span data-i18n="themeMode">Dark / White</span>
-                    </div>
-                    <div class="toggle-two-col">
-                        <button type="button" id="set-btn-light" class="mode-pill-btn active" onclick="setAppTheme('light')">
-                            <i class="fa-solid fa-sun"></i><span>White</span>
-                        </button>
-                        <button type="button" id="set-btn-dark" class="mode-pill-btn" onclick="setAppTheme('dark')">
-                            <i class="fa-solid fa-moon"></i><span>Dark</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="settings-card">
-                    <div class="settings-label">
-                        <i class="fa-solid fa-language"></i>
-                        <span data-i18n="language">Language</span>
-                    </div>
-                    <div class="toggle-two-col">
-                        <button type="button" id="lang-btn-sw" class="mode-pill-btn active" onclick="setAppLanguage('sw')">
-                            <span>Kiswahili</span>
-                        </button>
-                        <button type="button" id="lang-btn-en" class="mode-pill-btn" onclick="setAppLanguage('en')">
-                            <span>English</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <nav class="bottom-nav">
-        <div class="nav-item active" id="nav-home" onclick="switchTab('home')"><i class="fa-solid fa-house"></i><span data-i18n="navHome">Home</span></div>
-        <div class="nav-item" id="nav-scores" onclick="switchTab('scores')"><i class="fa-solid fa-futbol"></i><span data-i18n="navScores">Scores</span></div>
-        <div class="nav-item" id="nav-betting" onclick="switchTab('betting')"><i class="fa-solid fa-ticket"></i><span data-i18n="navSlip">Slip</span></div>
-        <div class="nav-item" id="nav-news" onclick="switchTab('news')"><i class="fa-solid fa-newspaper"></i><span data-i18n="navNews">News</span></div>
-        <div class="nav-item" id="nav-community" onclick="switchTab('community')"><i class="fa-solid fa-screwdriver-wrench"></i><span data-i18n="toolsTab">Tools</span></div>
-    </nav>
-
-    <script>
-        const NEWS_PROFILE_DP = "https://files.catbox.moe/ceqt5d.jpg";
-
-        const I18N_TEXT = {
-            sw: {
-                bettingSlip: "Betting Slip",
-                soccerNews: "Soccer News",
-                toolsTab: "Tools",
-                toolsTitle: "TOOLS",
-                settings: "Settings",
-                themeMode: "Dark / White",
-                language: "Language",
-                back: "Rudi",
-                navHome: "Home",
-                navScores: "Scores",
-                navSlip: "Slip",
-                navNews: "News"
-            },
-            en: {
-                bettingSlip: "Betting Slip",
-                soccerNews: "Soccer News",
-                toolsTab: "Tools",
-                toolsTitle: "TOOLS",
-                settings: "Settings",
-                themeMode: "Dark / White",
-                language: "Language",
-                back: "Back",
-                navHome: "Home",
-                navScores: "Scores",
-                navSlip: "Slip",
-                navNews: "News"
-            }
-        };
-
-        window.setAppTheme = function(mode) {
-            const cleanMode = mode === "dark" ? "dark" : "light";
-            document.documentElement.setAttribute("data-theme", cleanMode);
-            localStorage.setItem("mv_theme_mode", cleanMode);
-
-            document.getElementById("set-btn-light")?.classList.toggle("active", cleanMode === "light");
-            document.getElementById("set-btn-dark")?.classList.toggle("active", cleanMode === "dark");
-        };
-
-        window.setAppLanguage = function(lang) {
-            const cleanLang = lang === "en" ? "en" : "sw";
-            document.documentElement.setAttribute("lang", cleanLang);
-            localStorage.setItem("mv_lang", cleanLang);
-
-            document.getElementById("lang-btn-sw")?.classList.toggle("active", cleanLang === "sw");
-            document.getElementById("lang-btn-en")?.classList.toggle("active", cleanLang === "en");
-
-            const dict = I18N_TEXT[cleanLang] || I18N_TEXT.sw;
-            document.querySelectorAll("[data-i18n]").forEach(el => {
-                const key = el.getAttribute("data-i18n");
-                if (dict[key]) el.textContent = dict[key];
-            });
-        };
-
-        // Default White unless user switched to Dark
-        setAppTheme(localStorage.getItem("mv_theme_mode") || "light");
-        setAppLanguage(localStorage.getItem("mv_lang") || "sw");
-    </script>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-        import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-        const dbConfig = {
-            apiKey: "AIzaSyBXLW5Vq7dbpxh750DGCIia-camkIiJ1S8",
-            authDomain: "moby-42aca.firebaseapp.com",
-            databaseURL: "https://moby-42aca-default-rtdb.firebaseio.com",
-            projectId: "moby-42aca",
-            storageBucket: "moby-42aca.firebasestorage.app",
-            messagingSenderId: "170893692184",
-            appId: "1:170893692184:web:1ea7276b746260789da26d",
-            measurementId: "G-8VQR2W9EGM"
-        };
-
-        const app = initializeApp(dbConfig);
-        try { getAnalytics(app); } catch (_) {}
-        const db = getDatabase(app);
-
-        const DEFAULT_NEWS_IMG = 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=80';
-        const ODDS_KEY = '5dacfa9e32458a9bb918d11f811d88cc';
-        const SOCCER_NEWS_API_KEY = 'pub_c76f41a58e954c7cb2718fb6099bec72';
-        const SPORTSDB_LIVESCORE_URL = 'https://www.thesportsdb.com/api/v1/json/3/livescore.php?s=Soccer';
-
-        const LIVESCORE_API_ENDPOINTS = [
-            { provider: 'TheSportsDB Live', url: SPORTSDB_LIVESCORE_URL, kind: 'sportsdb' },
-            { provider: 'ESPN EPL Feed', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard', kind: 'espn_soccer', fallbackLeague: 'Premier League' },
-            { provider: 'ESPN UCL Feed', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard', kind: 'espn_soccer', fallbackLeague: 'Champions League' },
-            { provider: 'ESPN La Liga Feed', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard', kind: 'espn_soccer', fallbackLeague: 'La Liga' },
-            { provider: 'ESPN Bundesliga Feed', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard', kind: 'espn_soccer', fallbackLeague: 'Bundesliga' },
-            { provider: 'ESPN Serie A Feed', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard', kind: 'espn_soccer', fallbackLeague: 'Serie A' }
-        ];
-
-        const FEED_CFG = {
-            SOCCER_NEWS_SOURCES: [
-                { url: `https://newsdata.io/api/1/latest?apikey=${SOCCER_NEWS_API_KEY}&q=(%22Premier%20League%22%20OR%20EPL%20OR%20Arsenal%20OR%20Liverpool%20OR%20%22Manchester%20City%22%20OR%20Chelsea)%20AND%20(football%20OR%20soccer%20OR%20goal%20OR%20match)` },
-                { url: `https://newsdata.io/api/1/latest?apikey=${SOCCER_NEWS_API_KEY}&q=(Bundesliga%20OR%20%22Bayern%20Munich%22%20OR%20Dortmund%20OR%20Leverkusen)%20AND%20(football%20OR%20soccer%20OR%20match)` },
-                { url: `https://newsdata.io/api/1/latest?apikey=${SOCCER_NEWS_API_KEY}&q=(%22La%20Liga%22%20OR%20Laliga%20OR%20%22Real%20Madrid%22%20OR%20Barcelona%20OR%20Atletico)%20AND%20(football%20OR%20soccer%20OR%20match)` },
-                { url: `https://newsdata.io/api/1/latest?apikey=${SOCCER_NEWS_API_KEY}&q=(%22Serie%20A%22%20OR%20%22Ligue%201%22%20OR%20%22Champions%20League%22%20OR%20%22Europa%20League%22)%20AND%20(football%20OR%20soccer%20OR%20match)` },
-                { url: `https://newsdata.io/api/1/latest?apikey=${SOCCER_NEWS_API_KEY}&q=(CAF%20OR%20AFCON%20OR%20Simba%20OR%20Yanga)%20AND%20(football%20OR%20soccer%20OR%20match)` }
-            ]
-        };
-
-        let scoresData = [];
-        let lastMatchSnapshot = JSON.parse(localStorage.getItem('boxfy_last_match_snap') || '{}');
-        let pinnedMatchIds = JSON.parse(localStorage.getItem('boxfy_pinned_matches') || '[]');
-        let allTranslatedNewsPool = [];
-        let shownNewsCount = 5;
-        let newsData = [];
-        let notifiedNewsIds = JSON.parse(localStorage.getItem('boxfy_notified_news') || '[]');
-        let communityData = [];
-        let likedNews = JSON.parse(localStorage.getItem('boxfy_liked_news') || '[]');
-        let newsComments = JSON.parse(localStorage.getItem('boxfy_news_comments') || '{"s1":["Mechi ya leo itakuwa moto sana."],"s2":[]}');
-        let swahiliCache = JSON.parse(localStorage.getItem('boxfy_sw_cache') || '{}');
-        let openCommentPostId = null;
-        let currentSlipLegs = [];
-        let lastNotifiedSlipKey = '';
-        let hlsInstance = null;
-        let newsSliderTimer = null;
-        let currentTab = 'home';
-        let navStack = ['home'];
-        let isHandlingPopState = false;
-
-        const vjsPlayer = videojs('boxfy-video', {
-            autoplay: true, controls: true, responsive: true, fluid: true, preload: 'metadata',
-            html5: { vhs: { overrideNative: true }, nativeAudioTracks: false, nativeVideoTracks: false }
-        });
-        vjsPlayer.eme();
-
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-        }
-
-        function getLocalDateKey(dateObj = new Date()) {
-            const y = dateObj.getFullYear();
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const d = String(dateObj.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function isMatchToday(dateInput, statusStr = '') {
-            const upStatus = String(statusStr || '').toUpperCase();
-            if (upStatus.includes("'") || ['1H', '2H', 'HT', 'LIVE', 'IN PROGRESS', 'ET', 'PENALTIES'].some(t => upStatus.includes(t))) {
-                return true;
-            }
-            if (!dateInput) return false;
-            const dt = new Date(dateInput);
-            if (!Number.isNaN(dt.getTime())) {
-                return getLocalDateKey(dt) === getLocalDateKey(new Date());
-            }
-            return String(dateInput).startsWith(getLocalDateKey(new Date()));
-        }
-
-        function triggerSystemNotif(title, body, imageUrl = DEFAULT_NEWS_IMG) {
-            const cleanTitle = String(title || 'MICKSTER VAULT');
-            const cleanBody = String(body || '');
-            const cleanImg = imageUrl || DEFAULT_NEWS_IMG;
-
-            if (window.AndroidBridge && typeof window.AndroidBridge.notify === 'function') {
-                try { window.AndroidBridge.notify(cleanTitle, cleanBody, cleanImg); } catch (_) {}
-            }
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try {
-                    new Notification(cleanTitle, {
-                        body: cleanBody,
-                        icon: cleanImg,
-                        image: cleanImg,
-                        tag: 'boxfy-top-notif'
-                    });
-                } catch (_) {}
-            }
-        }
-
-        function checkPinnedMatchNotifications(matches) {
-            if (!Array.isArray(matches) || !matches.length) return;
-            const nextSnap = { ...lastMatchSnapshot };
-            matches.forEach(m => {
-                const isPinned = pinnedMatchIds.includes(m.id);
-                const prev = lastMatchSnapshot[m.id];
-                const curScore = `${m.hs}-${m.as}`;
-                if (isPinned && prev) {
-                    const prevHs = Number(prev.hs), prevAs = Number(prev.as);
-                    const curHs = Number(m.hs), curAs = Number(m.as);
-                    if (!Number.isNaN(prevHs) && !Number.isNaN(prevAs) && !Number.isNaN(curHs) && !Number.isNaN(curAs)) {
-                        if (curHs > prevHs || curAs > prevAs) {
-                            const scorer = curHs > prevHs ? m.home : m.away;
-                            triggerSystemNotif(`MICKSTER • GOAL: ${scorer}`, `${m.home} ${m.hs} - ${m.as} ${m.away} (${m.time})`, NEWS_PROFILE_DP);
-                        }
-                    }
-                }
-                nextSnap[m.id] = { status: m.status, time: m.time, hs: m.hs, as: m.as, score: curScore };
-            });
-            lastMatchSnapshot = nextSnap;
-            localStorage.setItem('boxfy_last_match_snap', JSON.stringify(lastMatchSnapshot));
-        }
-
-        function renderHomeNewsSlider() {
-            const box = document.getElementById('home-news-slider');
-            if (!box) return;
-            const slides = allTranslatedNewsPool.slice(0, 5);
-            if (!slides.length) return;
-
-            box.innerHTML = slides.map((n, i) => `
-                <div class="news-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${escapeHtml(n.img || DEFAULT_NEWS_IMG)}');">
-                    <div class="news-slide-overlay">
-                        <span class="news-slide-tag">News Slide</span>
-                        <div class="news-slide-title">${escapeHtml(n.title)}</div>
-                    </div>
-                </div>
-            `).join('');
-
-            if (newsSliderTimer) clearInterval(newsSliderTimer);
-            let idx = 0;
-            newsSliderTimer = setInterval(() => {
-                const els = box.querySelectorAll('.news-slide');
-                if (els.length > 1) {
-                    els[idx].classList.remove('active');
-                    idx = (idx + 1) % els.length;
-                    els[idx].classList.add('active');
-                }
-            }, 4000);
-        }
-
-        function renderHomeSomeNews() {
-            const box = document.getElementById('home-some-news');
-            if (!box) return;
-            const homeItems = allTranslatedNewsPool.slice(0, 8);
-            if (!homeItems.length) {
-                box.innerHTML = `<div class="box-card" style="font-size:12px; color:var(--text-grey); text-align:center;">Inapakia habari za soka...</div>`;
-                return;
-            }
-            box.innerHTML = homeItems.map(item => `
-                <article class="home-news-card">
-                    <img src="${escapeHtml(item.img || DEFAULT_NEWS_IMG)}" alt="${escapeHtml(item.title)}" loading="lazy" class="home-news-cover">
-                    <div class="home-news-body">
-                        <div class="home-news-meta">${escapeHtml(item.time)}</div>
-                        <div class="home-news-title">${escapeHtml(item.title)}</div>
-                        <p class="home-news-excerpt">${escapeHtml(item.desc)}</p>
-                    </div>
-                </article>
-            `).join('');
-        }
-
-        window.toggleDrawer = function toggleDrawer(open, fromPopState = false) {
-            const drawer = document.getElementById('side-drawer');
-            const backdrop = document.getElementById('drawer-backdrop');
-            if (open) {
-                backdrop.classList.add('open');
-                drawer.classList.add('open');
-                try { history.pushState({ boxfyOverlay: 'drawer' }, '', ''); } catch (_) {}
-            } else {
-                drawer.classList.remove('open');
-                backdrop.classList.remove('open');
-                if (!fromPopState && history.state && history.state.boxfyOverlay === 'drawer') {
-                    try { history.back(); } catch (_) {}
-                }
-            }
-        };
-
-        window.selectMenuTab = function selectMenuTab(tabName) {
-            toggleDrawer(false, true);
-            setTimeout(() => switchTab(tabName), 120);
-        };
-
-        function cleanupPlayerSources() {
-            if (hlsInstance) {
-                try { hlsInstance.destroy(); } catch (_) {}
-                hlsInstance = null;
-            }
-            try { vjsPlayer.pause(); vjsPlayer.src(""); } catch (_) {}
-            const nativeVideo = document.getElementById('boxfy-video')?.querySelector('video');
-            if (nativeVideo) {
-                try { nativeVideo.pause(); nativeVideo.removeAttribute('src'); nativeVideo.load(); } catch (_) {}
-            }
-            const iframe = document.getElementById('boxfy-iframe');
-            if (iframe) iframe.src = "";
-        }
-
-        function isPortalOrEmbedLink(urlStr) {
-            const lower = String(urlStr || '').toLowerCase();
-            return lower.includes('.php') || lower.includes('/play/') || lower.includes('/embed') || lower.includes('extension=ts') || lower.includes('play_token=');
-        }
-
-        window.playStream = function playStream(url, name, kid = null, key = null) {
-            const cleanUrl = String(url || '').trim();
-            if (!cleanUrl) return;
-            const videoContainer = document.getElementById('video-container');
-            const iframe = document.getElementById('boxfy-iframe');
-            const modal = document.getElementById('video-modal');
-
-            document.getElementById('playing-now').innerText = name || 'MICKSTER VAULT LIVE';
-            modal.classList.remove('hidden');
-            videoContainer.classList.add('hidden');
-            iframe.classList.add('hidden');
-            try { history.pushState({ boxfyOverlay: 'video' }, '', ''); } catch (_) {}
-            cleanupPlayerSources();
-
-            if (isPortalOrEmbedLink(cleanUrl)) {
-                iframe.classList.remove('hidden');
-                iframe.src = cleanUrl;
-                return;
-            }
-
-            videoContainer.classList.remove('hidden');
-            const lower = cleanUrl.toLowerCase();
-            const isMp4 = lower.includes('.mp4');
-            const isHls = lower.includes('.m3u8') || lower.includes('.mau8') || lower.includes('m3u8');
-            const isDash = lower.includes('.mpd');
-            const nativeVideo = document.getElementById('boxfy-video')?.querySelector('video');
-
-            if (isHls && window.Hls && window.Hls.isSupported() && nativeVideo) {
-                hlsInstance = new window.Hls({ enableWorker: true, lowLatencyMode: true });
-                hlsInstance.loadSource(cleanUrl);
-                hlsInstance.attachMedia(nativeVideo);
-                hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => nativeVideo.play().catch(() => {}));
-                return;
-            }
-
-            const mimeType = isMp4 ? 'video/mp4' : (isDash ? 'application/dash+xml' : 'application/x-mpegURL');
-            const sourceData = { src: cleanUrl, type: mimeType, handleManifestRedirects: true };
-            if (kid && key && isDash) {
-                sourceData.keySystems = { 'org.w3.clearkey': { clearkeys: { [kid]: key } } };
-            }
-            vjsPlayer.src(sourceData);
-            vjsPlayer.load();
-            vjsPlayer.play().catch(() => {});
-        };
-
-        window.closePlayer = function closePlayer(fromPopState = false) {
-            const modal = document.getElementById('video-modal');
-            if (modal.classList.contains('hidden')) return;
-            cleanupPlayerSources();
-            modal.classList.add('hidden');
-            if (!fromPopState) {
-                try { history.back(); } catch (_) {}
-            }
-        };
-
-        function formatUpcomingLabel(rawTime = 'NS') {
-            const cleanTime = String(rawTime || 'NS').trim();
-            return (!cleanTime || cleanTime === 'NS') ? 'Leo' : `${cleanTime} • Leo`;
-        }
-
-        function formatLocalKickoff(isoOrStr) {
-            if (!isoOrStr) return 'Leo';
-            const dt = new Date(isoOrStr);
-            if (!Number.isNaN(dt.getTime())) {
-                return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')} • Leo`;
-            }
-            return formatUpcomingLabel(isoOrStr);
-        }
-
-        function normalizeLiveMatch(ev, idx) {
-            const rawStatus = String(ev.strStatus || ev.strProgress || '').trim();
-            const dateCandidate = ev.strTimestamp || ev.dateEventLocal || ev.dateEvent || '';
-            if (!isMatchToday(dateCandidate, rawStatus)) return null;
-            const upper = rawStatus.toUpperCase();
-            let status = 'UPCOMING';
-            if (upper === 'FT' || upper === 'AET' || upper === 'PEN' || upper.includes('FINISHED')) status = 'FINISHED';
-            else if (rawStatus.includes("'") || ['1H', '2H', 'HT', 'LIVE', 'IN PROGRESS', 'ET', 'PENALTIES'].some(t => upper.includes(t))) status = 'LIVE';
-
-            return {
-                id: String(ev.idEvent || ev.id || `live-${idx}`),
-                league: String(ev.strLeague || 'Soccer Match').trim(),
-                status,
-                time: status === 'UPCOMING' ? formatUpcomingLabel(ev.strTime || ev.strTimestamp || 'NS') : (rawStatus || "LIVE'"),
-                home: String(ev.strHomeTeam || 'Home').trim(),
-                away: String(ev.strAwayTeam || 'Away').trim(),
-                hs: status === 'UPCOMING' ? '-' : (ev.intHomeScore ?? '-'),
-                as: status === 'UPCOMING' ? '-' : (ev.intAwayScore ?? '-')
-            };
-        }
-
-        function parseEspnScoreboard(json, fallbackLeague, idxOffset = 0) {
-            const events = Array.isArray(json?.events) ? json.events : [];
-            const leagueName = String(json?.leagues?.[0]?.name || fallbackLeague || 'Soccer').trim();
-            const out = [];
-            events.forEach((ev, i) => {
-                const comp = ev?.competitions?.[0] || {};
-                const competitors = Array.isArray(comp.competitors) ? comp.competitors : [];
-                const homeComp = competitors.find(c => c.homeAway === 'home') || competitors[0] || {};
-                const awayComp = competitors.find(c => c.homeAway === 'away') || competitors[1] || {};
-                const stateName = String(comp?.status?.type?.state || ev?.status?.type?.state || '').toLowerCase();
-                const shortDetail = String(comp?.status?.type?.shortDetail || ev?.status?.type?.detail || '').trim();
-                const dateVal = ev.date || comp.date || '';
-                if (!isMatchToday(dateVal, stateName === 'in' ? 'LIVE' : shortDetail)) return;
-
-                let status = 'UPCOMING';
-                if (stateName === 'in') status = 'LIVE';
-                else if (stateName === 'post') status = 'FINISHED';
-
-                out.push({
-                    id: String(ev.id || `espn-${fallbackLeague}-${idxOffset}-${i}`),
-                    league: leagueName,
-                    status,
-                    time: status === 'UPCOMING' ? formatLocalKickoff(dateVal) : (shortDetail || (status === 'LIVE' ? "LIVE'" : 'FT')),
-                    home: String(homeComp?.team?.shortDisplayName || homeComp?.team?.displayName || 'Home').trim(),
-                    away: String(awayComp?.team?.shortDisplayName || awayComp?.team?.displayName || 'Away').trim(),
-                    hs: status === 'UPCOMING' ? '-' : (homeComp.score ?? '-'),
-                    as: status === 'UPCOMING' ? '-' : (awayComp.score ?? '-')
-                });
-            });
-            return out;
-        }
-
-        async function fetchJsonWithTimeout(url, timeoutMs = 6500) {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs);
-            try {
-                const res = await fetch(url, { signal: controller.signal });
-                if (!res.ok) return null;
-                return await res.json();
-            } catch (_) {
-                return null;
-            } finally {
-                clearTimeout(timer);
-            }
-        }
-
-        window.loadLivescores = async function loadLivescores() {
-            const results = await Promise.allSettled(
-                LIVESCORE_API_ENDPOINTS.map(async (ep, idx) => {
-                    const json = await fetchJsonWithTimeout(ep.url);
-                    if (!json) return [];
-                    if (ep.kind === 'sportsdb') return (Array.isArray(json.events) ? json.events : []).map((ev, i) => normalizeLiveMatch(ev, i)).filter(Boolean);
-                    if (ep.kind === 'espn_soccer') return parseEspnScoreboard(json, ep.fallbackLeague, idx * 20);
-                    return [];
-                })
-            );
-            const merged = [];
-            const seenKeys = new Set();
-            results.forEach(r => {
-                if (r.status === 'fulfilled' && Array.isArray(r.value)) {
-                    r.value.forEach(m => {
-                        const key = `${String(m.home).toLowerCase()}__${String(m.away).toLowerCase()}`;
-                        if (!seenKeys.has(key)) { seenKeys.add(key); merged.push(m); }
-                    });
-                }
-            });
-            scoresData = merged;
-            checkPinnedMatchNotifications(scoresData);
-        };
-
-        function formatKickoffClock(isoTime) {
-            if (!isoTime) return 'Leo';
-            const dt = new Date(isoTime);
-            if (Number.isNaN(dt.getTime())) return 'Leo';
-            return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')} • Leo`;
-        }
-
-        function buildStandardMatchMarket(ev, legIndex) {
-            const markets = ev.bookmakers?.[0]?.markets || [];
-            const h2hMarket = markets.find(m => m.key === 'h2h');
-            const totalsMarket = markets.find(m => m.key === 'totals');
-
-            if (legIndex === 0 && h2hMarket?.outcomes?.length) {
-                const sensible = h2hMarket.outcomes
-                    .filter(o => Number(o.price) >= 1.25 && Number(o.price) <= 2.45)
-                    .sort((a, b) => Number(a.price) - Number(b.price))[0]
-                    || h2hMarket.outcomes.sort((a, b) => Number(a.price) - Number(b.price))[0];
-                if (sensible && Number(sensible.price) <= 3.20) {
-                    const tag = sensible.name === ev.home_team ? `1X2 • ${sensible.name} (1)` : sensible.name === ev.away_team ? `1X2 • ${sensible.name} (2)` : `1X2 • Draw (X)`;
-                    return { pick: tag, odd: Number(sensible.price) };
-                }
-            }
-            if (legIndex === 1) {
-                const rawTotal = totalsMarket?.outcomes?.find(o => o.name === 'Over' && o.point === 2.5);
-                const odd = rawTotal && Number(rawTotal.price) >= 1.45 && Number(rawTotal.price) <= 2.10 ? Number((Number(rawTotal.price) - 0.08).toFixed(2)) : 1.72;
-                return { pick: 'BTTS • Yes (GG)', odd };
-            }
-            if (legIndex === 2) {
-                const over25 = totalsMarket?.outcomes?.find(o => o.name === 'Over' && o.point === 2.5);
-                if (over25 && Number(over25.price) >= 1.40 && Number(over25.price) <= 2.30) {
-                    return { pick: 'Over/Under • Over 1.5 Goals', odd: Number(Math.max(1.25, Number(over25.price) - 0.35).toFixed(2)) };
-                }
-                return { pick: 'Over/Under • Over 1.5 Goals', odd: 1.32 };
-            }
-            return { pick: 'Corners • Over 8.5 Corners', odd: 1.65 };
-        }
-
-        async function loadFixedDailySlip() {
-            const cacheKey = `boxfy_fixed_slip_${getLocalDateKey()}`;
-            const cachedSlip = localStorage.getItem(cacheKey);
-            if (cachedSlip) {
-                try {
-                    const parsed = JSON.parse(cachedSlip);
-                    if (Array.isArray(parsed) && parsed.length) {
-                        currentSlipLegs = parsed;
-                        renderSlip();
-                        return;
-                    }
-                } catch (_) {}
-            }
-
-            const slipSources = [
-                `https://api.the-odds-api.com/v4/sports/soccer_epl/odds/?regions=uk,eu&markets=h2h,totals&oddsFormat=decimal&apiKey=${ODDS_KEY}`,
-                `https://api.the-odds-api.com/v4/sports/upcoming/odds/?regions=uk,eu&markets=h2h,totals&oddsFormat=decimal&apiKey=${ODDS_KEY}`
-            ];
-
-            for (const url of slipSources) {
-                try {
-                    const res = await fetch(url);
-                    if (!res.ok) continue;
-                    const events = await res.json();
-                    if (!Array.isArray(events) || !events.length) continue;
-                    const todayEvents = events.filter(ev => isMatchToday(ev?.commence_time, ''));
-                    if (!todayEvents.length) continue;
-
-                    const legs = [];
-                    for (let i = 0; i < todayEvents.length && legs.length < 4; i++) {
-                        const ev = todayEvents[i];
-                        const option = buildStandardMatchMarket(ev, legs.length);
-                        if (option) {
-                            legs.push({
-                                match: `${ev.home_team} vs ${ev.away_team}`,
-                                time: formatKickoffClock(ev.commence_time),
-                                pick: option.pick,
-                                odd: option.odd
-                            });
-                        }
-                    }
-
-                    if (legs.length >= 1) {
-                        currentSlipLegs = legs;
-                        localStorage.setItem(cacheKey, JSON.stringify(legs));
-                        renderSlip();
-                        const totalOdds = getTotalOdds().toFixed(2);
-                        const slipKey = `${getLocalDateKey()}_${totalOdds}_${legs.length}`;
-                        if (lastNotifiedSlipKey !== slipKey) {
-                            lastNotifiedSlipKey = slipKey;
-                            triggerSystemNotif(`MICKSTER • MKEKA WA LEO (ODDS ${totalOdds})`, legs.map(l => `${l.match} [${l.pick} @ ${Number(l.odd).toFixed(2)}]`).join(' • '), NEWS_PROFILE_DP);
-                        }
-                        return;
-                    }
-                } catch (_) {}
-            }
-
-            currentSlipLegs = [];
-            renderSlip("Mkeka wa siku husika unasubiri mechi za leo.");
-        }
-
-        function getTotalOdds() {
-            if (!currentSlipLegs.length) return 0;
-            return currentSlipLegs.reduce((acc, leg) => acc * Number(leg.odd), 1);
-        }
-
-        function renderSlip(emptyMessage = null) {
-            const total = currentSlipLegs.length ? getTotalOdds().toFixed(2) : '0.00';
-            if (!currentSlipLegs.length) {
-                document.getElementById('daily-slip-legs').innerHTML = `<div style="font-size:12px; color:var(--text-grey); text-align:center; padding:12px 6px;">${emptyMessage || 'Hakuna mkeka wa leo kwa sasa.'}</div>`;
-            } else {
-                document.getElementById('daily-slip-legs').innerHTML = currentSlipLegs.map((leg, i) => `
-                    <div class="slip-leg">
-                        <div>
-                            <div class="slip-idx">SELECTION #0${i + 1} • ${escapeHtml(leg.time || 'Leo')}</div>
-                            <div class="slip-match">${escapeHtml(leg.match)}</div>
-                            <div class="slip-pick">${escapeHtml(leg.pick)}</div>
-                        </div>
-                        <span class="slip-odd-box">${Number(leg.odd).toFixed(2)}</span>
-                    </div>
-                `).join('');
-            }
-            document.getElementById('bet-total-odds').innerText = total;
-            document.getElementById('slip-badge').innerText = total;
-        }
-
-        window.saveSlipScreenshot = async function saveSlipScreenshot() {
-            if (!currentSlipLegs.length) return;
-            const target = document.getElementById('slip-capture-area');
-            if (!target || typeof html2canvas === 'undefined') return;
-            try {
-                const canvas = await html2canvas(target, { scale: 2, useCORS: true });
-                const link = document.createElement('a');
-                link.download = `mickster-slip-${Date.now()}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            } catch (_) {}
-        };
-
-        async function translateToSwahili(text) {
-            const clean = String(text || '').trim();
-            if (!clean) return '';
-            if (swahiliCache[clean]) return swahiliCache[clean];
-            try {
-                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=sw&dt=t&q=${encodeURIComponent(clean.slice(0, 500))}`;
-                const res = await fetch(url);
-                if (!res.ok) return clean;
-                const data = await res.json();
-                if (!Array.isArray(data?.[0])) return clean;
-                const result = data[0].map(seg => seg?.[0] || '').join('').trim() || clean;
-                swahiliCache[clean] = result;
-                localStorage.setItem('boxfy_sw_cache', JSON.stringify(swahiliCache));
-                return result;
-            } catch (_) {
-                return clean;
-            }
-        }
-
-        function isPureFootballArticle(article) {
-            const blob = `${article?.title || ''} ${article?.description || ''} ${article?.content || ''}`.toLowerCase();
-            const nonFootballKeywords = ['nfl', 'nba', 'nhl', 'mlb', 'cricket', 'tennis', 'golf', 'formula 1', 'f1', 'ufc', 'mma', 'boxing', 'rugby', 'baseball', 'basketball', 'hockey'];
-            if (nonFootballKeywords.some(k => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(blob))) return false;
-            const footballKeywords = ['football', 'soccer', 'premier league', 'epl', 'bundesliga', 'la liga', 'laliga', 'serie a', 'ligue 1', 'champions league', 'europa league', 'caf', 'afcon', 'arsenal', 'liverpool', 'manchester city', 'manchester united', 'chelsea', 'real madrid', 'barcelona', 'bayern', 'dortmund', 'simba', 'yanga', 'goal', 'transfer'];
-            return footballKeywords.some(k => blob.includes(k));
-        }
-
-        async function loadSoccerNews() {
-            const sources = FEED_CFG.SOCCER_NEWS_SOURCES || [];
-            try {
-                const responses = await Promise.allSettled(
-                    sources.map(async src => {
-                        const json = await fetchJsonWithTimeout(src.url, 6500);
-                        if (!json) return [];
-                        return (Array.isArray(json.results || json.articles) ? (json.results || json.articles) : []).filter(isPureFootballArticle);
-                    })
-                );
-
-                const merged = [];
-                const seenTitles = new Set();
-                responses.forEach(r => {
-                    if (r.status === 'fulfilled' && Array.isArray(r.value)) {
-                        r.value.forEach(a => {
-                            const rawTitle = String(a.title || '').trim();
-                            if (!rawTitle) return;
-                            const key = rawTitle.toLowerCase();
-                            if (!seenTitles.has(key)) { seenTitles.add(key); merged.push(a); }
-                        });
-                    }
-                });
-
-                if (merged.length) {
-                    const rawItems = merged.slice(0, 20).map((a, i) => ({
-                        id: a.article_id || `s-${i}`,
-                        time: a.pubDate ? a.pubDate.slice(0, 16) : 'Soka',
-                        title: String(a.title || 'Habari ya Soka').trim(),
-                        desc: String(a.description || 'Habari mpya za soka zilizoangaziwa leo.').trim(),
-                        img: a.image_url || a.image || DEFAULT_NEWS_IMG
-                    }));
-
-                    allTranslatedNewsPool = await Promise.all(rawItems.map(async item => {
-                        const [swTitle, swDesc] = await Promise.all([translateToSwahili(item.title), translateToSwahili(item.desc)]);
-                        return { ...item, title: swTitle, desc: swDesc };
-                    }));
-
-                    const freshNewsList = allTranslatedNewsPool.filter(n => !notifiedNewsIds.includes(n.id));
-                    if (freshNewsList.length) {
-                        freshNewsList.slice(0, 2).forEach(fn => {
-                            notifiedNewsIds.push(fn.id);
-                            triggerSystemNotif(fn.title, fn.desc, fn.img || DEFAULT_NEWS_IMG);
-                        });
-                        localStorage.setItem('boxfy_notified_news', JSON.stringify(notifiedNewsIds.slice(-40)));
-                    }
-
-                    shownNewsCount = Math.min(5, allTranslatedNewsPool.length);
-                    newsData = allTranslatedNewsPool.slice(0, shownNewsCount);
-                    renderHomeNewsSlider();
-                    renderHomeSomeNews();
-                    renderSoccerNews();
-                    updateReadMoreButtonState();
-                    return;
-                }
-            } catch (_) {}
-
-            allTranslatedNewsPool = [];
-            newsData = [];
-            renderHomeSomeNews();
-            renderSoccerNews();
-            updateReadMoreButtonState();
-        }
-
-        function updateReadMoreButtonState() {
-            const btn = document.getElementById('read-more-news-btn');
-            if (!btn) return;
-            if (!allTranslatedNewsPool.length || shownNewsCount >= allTranslatedNewsPool.length) {
-                btn.innerHTML = `<span>Hakuna habari zaidi kwa sasa</span>`;
-                btn.disabled = true;
-            } else {
-                btn.innerHTML = `<span>Read more</span>`;
-                btn.disabled = false;
-            }
-        }
-
-        window.loadMoreSoccerNews = function loadMoreSoccerNews() {
-            if (shownNewsCount < allTranslatedNewsPool.length) {
-                shownNewsCount = Math.min(shownNewsCount + 5, allTranslatedNewsPool.length);
-                newsData = allTranslatedNewsPool.slice(0, shownNewsCount);
-                renderSoccerNews();
-            }
-            updateReadMoreButtonState();
-        };
-
-        function renderSoccerNews() {
-            const listEl = document.getElementById('news-list');
-            if (!newsData.length) {
-                listEl.innerHTML = `<div class="box-card" style="font-size:12px; color:var(--text-grey); text-align:center;">Inavuta habari za soka...</div>`;
-                return;
-            }
-
-            listEl.innerHTML = newsData.map(n => {
-                const isLiked = likedNews.includes(n.id);
-                const comments = newsComments[n.id] || [];
-                const isOpen = openCommentPostId === n.id;
-                const safeId = String(n.id).replace(/'/g, "\\'");
-
-                return `
-                    <article class="fb-post">
-                        <div class="fb-head">
-                            <div class="fb-author">
-                                <img src="${NEWS_PROFILE_DP}" alt="MICKSTER" class="news-dp-avatar">
-                                <div>
-                                    <div class="fb-name">MICKSTER <i class="fa-solid fa-circle-check meta-blue-tick" title="Verified"></i></div>
-                                    <div class="fb-sub">${escapeHtml(n.time)}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="fb-body">
-                            <div class="fb-title">${escapeHtml(n.title)}</div>
-                            <p class="fb-desc">${escapeHtml(n.desc)}</p>
-                        </div>
-                        <img src="${escapeHtml(n.img || DEFAULT_NEWS_IMG)}" alt="${escapeHtml(n.title)}" loading="lazy" class="fb-img">
-                        <div class="fb-actions">
-                            <button class="fb-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikeNews('${safeId}')">
-                                <i class="fa-${isLiked ? 'solid' : 'regular'} fa-thumbs-up"></i>
-                                <span>${isLiked ? 'Liked' : 'Like'}</span>
-                            </button>
-                            <button class="fb-btn" onclick="toggleCommentBox('${safeId}')">
-                                <i class="fa-regular fa-comment"></i>
-                                <span>Comment (${comments.length})</span>
-                            </button>
-                        </div>
-                        <div class="comment-box ${isOpen ? '' : 'hidden'}">
-                            <div class="comment-list">
-                                ${comments.length
-                                    ? comments.map(c => `<div class="comment-item">${escapeHtml(c)}</div>`).join('')
-                                    : `<div style="font-size:11px; color:var(--text-grey); margin-bottom:4px;">Bado hakuna comment. Kuwa wa kwanza.</div>`
-                                }
-                            </div>
-                            <form class="comment-form" onsubmit="addNewsComment(event, '${safeId}')">
-                                <input type="text" class="comment-input" placeholder="Andika comment yako..." required>
-                                <button type="submit" class="comment-send">Tuma</button>
-                            </form>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        window.toggleLikeNews = function toggleLikeNews(id) {
-            if (likedNews.includes(id)) likedNews = likedNews.filter(x => x !== id);
-            else likedNews.push(id);
-            localStorage.setItem('boxfy_liked_news', JSON.stringify(likedNews));
-            renderSoccerNews();
-        };
-
-        window.toggleCommentBox = function toggleCommentBox(id) {
-            openCommentPostId = openCommentPostId === id ? null : id;
-            renderSoccerNews();
-        };
-
-        window.addNewsComment = function addNewsComment(e, id) {
-            e.preventDefault();
-            const input = e.target.querySelector('.comment-input');
-            const text = input.value.trim();
-            if (!text) return;
-            if (!newsComments[id]) newsComments[id] = [];
-            newsComments[id].push(`Guest: ${text}`);
-            localStorage.setItem('boxfy_news_comments', JSON.stringify(newsComments));
-            openCommentPostId = id;
-            renderSoccerNews();
-        };
-
-        async function loadTools() {
-            const container = document.getElementById('community-list');
-            let items = [];
-            try {
-                const [updSnap, adminNotifSnap, notifGlobalSnap] = await Promise.all([
-                    get(ref(db, 'app_update')),
-                    get(ref(db, 'mv_admin_notifications')),
-                    get(ref(db, 'mv_notifications/all'))
-                ]);
-                if (updSnap.exists()) {
-                    const u = updSnap.val() || {};
-                    if (u.active !== false && (u.title || u.message)) {
-                        items.push({ title: u.title || 'Tool Update', desc: u.message || '', ts: Number(u.createdAt || Date.now()) });
-                    }
-                }
-                [adminNotifSnap, notifGlobalSnap].forEach(s => {
-                    if (s && s.exists()) {
-                        const val = s.val() || {};
-                        Object.keys(val).forEach(k => {
-                            const n = val[k] || {};
-                            if (n.title || n.body || n.message) {
-                                items.push({ title: n.title || 'Tool', desc: n.body || n.message || '', ts: Number(n.createdAt || n.ts || 0) });
-                            }
-                        });
-                    }
-                });
-            } catch (_) {}
-            items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-            communityData = items;
-            if (container) {
-                container.innerHTML = items.length
-                    ? items.map(n => `<div class="box-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><i class="fa-solid fa-screwdriver-wrench" style="color:var(--green);"></i><strong style="font-size:14px;">${escapeHtml(n.title)}</strong></div><p style="font-size:13px;color:var(--text-soft);line-height:1.5;">${escapeHtml(n.desc)}</p></div>`).join('')
-                    : `<div class="box-card" style="text-align:center;color:var(--text-grey);font-size:12px;">Hakuna tools mpya kwa sasa.</div>`;
-            }
-        }
-
-        function applyTabVisuals(t) {
-            const targetSec = document.getElementById('sec-' + t);
-            if (!targetSec) return;
-            currentTab = t;
-            document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
-            targetSec.classList.remove('hidden');
-            document.querySelectorAll('.bottom-nav .nav-item').forEach(n => n.classList.remove('active'));
-            document.getElementById('nav-' + t)?.classList.add('active');
-            document.querySelectorAll('.drawer-link').forEach(d => d.classList.toggle('active', d.dataset.tab === t));
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        window.switchTab = function switchTab(t) {
-            if (!document.getElementById('sec-' + t) || t === currentTab) return;
-            applyTabVisuals(t);
-            if (navStack[navStack.length - 1] !== t) navStack.push(t);
-            try { history.pushState({ boxfyTab: t }, '', ''); } catch (_) {}
-        };
-
-        window.addEventListener('popstate', () => {
-            if (isHandlingPopState) return;
-            isHandlingPopState = true;
-            try {
-                if (!document.getElementById('video-modal').classList.contains('hidden')) { window.closePlayer(true); return; }
-                if (document.getElementById('side-drawer').classList.contains('open')) { window.toggleDrawer(false, true); return; }
-                if (navStack.length > 1) {
-                    navStack.pop();
-                    applyTabVisuals(navStack[navStack.length - 1] || 'home');
-                } else if (currentTab !== 'home') {
-                    applyTabVisuals('home');
-                }
-            } finally {
-                isHandlingPopState = false;
-            }
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            try { history.replaceState({ boxfyTab: 'home' }, '', ''); } catch (_) {}
-            loadLivescores();
-            setInterval(loadLivescores, 60000);
-            loadFixedDailySlip();
-            loadSoccerNews();
-            loadTools();
-        });
-    </script>
-
-    <div id="mickster-vault-spa" style="display:none;padding:16px;padding-bottom:96px;">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-            <button type="button" onclick="closeVaultSpa()" style="width:36px;height:36px;border-radius:12px;background:var(--input);border:1px solid var(--border);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:18px;">
-                <i class="fa-solid fa-arrow-left"></i>
-            </button>
-            <div>
-                <div style="font-weight:800;font-size:16px;">MICKSTER <span style="color:var(--green);">VAULT</span></div>
-                <div style="font-size:11px;opacity:0.7;">Games • Mods • Accounts</div>
-            </div>
-        </div>
-        <div id="mv-spa-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;"></div>
-    </div>
-
-    <script>
-        const LIVESCORE_PAGE_URL = "https://mickster19.github.io/livescore/";
-        function openLiveScorePage(url = LIVESCORE_PAGE_URL) {
-            toggleDrawer(false, true);
-            const page = document.getElementById("mickster-livescore-page");
-            const frame = document.getElementById("mickster-livescore-frame");
-            if (page) { page.style.display = "flex"; page.style.zIndex = "9999"; }
-            if (frame && (!frame.src || frame.src === "about:blank" || frame.src !== url)) {
-                frame.src = url;
-            }
-            try { history.pushState({ micksterLivescoreOpen: true }, ""); } catch (_) {}
-            return false;
-        }
-        function closeLiveScorePage() {
-            const page = document.getElementById("mickster-livescore-page");
-            if (page) page.style.display = "none";
-        }
-        function reloadLiveScorePage() {
-            const frame = document.getElementById("mickster-livescore-frame");
-            if (frame) frame.src = LIVESCORE_PAGE_URL;
-        }
-        window.addEventListener("popstate", () => {
-            const page = document.getElementById("mickster-livescore-page");
-            if (page && page.style.display === "flex") page.style.display = "none";
-        });
-    </script>
+<header class="top"><h1 id="title">MICKSTER VAULT</h1><div><button id="mic" class="ib mic-btn hidden" onclick="toggleVoice()" aria-label="Sound Assistant"><i class="fa-solid fa-microphone"></i></button><button class="ib" onclick="toggleTheme()" aria-label="Dark / White"><i id="th-i" class="fa-solid fa-moon"></i></button><button class="ib" onclick="openSheet('settings')" aria-label="Settings"><i class="fa-solid fa-gear"></i></button></div></header>
+
+<main>
+<!-- HOME -->
+<div id="p-home">
+ <div class="slider" id="slider"><div class="slide on" style="background-image:url(https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=70)"><span>Habari za soka za leo</span></div></div>
+ <section class="card">
+  <div class="grid">
+   <button class="gi" onclick="openSheet('video')"><span class="sq" style="background:#8b5cf6"><i class="fa-solid fa-play"></i></span>Videos</button>
+   <button class="gi" onclick="openSheet('music')"><span class="sq" style="background:#f43f5e"><i class="fa-solid fa-music"></i></span>Music</button>
+   <button class="gi" onclick="openSheet('status')"><span class="sq" style="background:#22c55e"><i class="fa-brands fa-whatsapp"></i></span>Status</button>
+  </div>
+ </section>
+ <section class="card">
+  <div class="ch"><h2 data-i="slip">Mkeka wa leo</h2><button class="more" onclick="go('slip')">Fungua ›</button></div>
+  <div class="box"><div class="big" id="h-slip" style="font-size:15px;line-height:1.6">Inapakia…</div><button class="pill" onclick="go('slip')">View</button></div>
+ </section>
+ <section class="card">
+  <div class="ch"><h2>Betting</h2></div>
+  <div class="grid g5" id="brands"></div>
+ </section>
+ <section class="card">
+  <div class="ch"><h2 data-i="news">News</h2><button class="more" onclick="go('news')">Zote ›</button></div>
+  <div id="h-news"><div class="empty">Inapakia habari…</div></div>
+ </section>
+</div>
+
+<!-- TOOLS -->
+<div id="p-tools" class="hidden">
+ <section class="card">
+  <div class="ch"><h2>Status saver</h2><button class="more" onclick="openSheet('status')">Manage ›</button></div>
+  <div class="box"><div class="stack" id="st-stack"></div><div class="big" id="st-count"></div><button class="pill" onclick="openSheet('status')">View</button></div>
+ </section>
+ <section class="card">
+  <div class="ch"><h2>Music</h2><button class="more" id="mu-all" onclick="openSheet('music')">Nyimbo zote ›</button></div>
+  <div class="mrow"><button class="tile" onclick="quickPlay()">Tap to<br>play<i class="fa-solid fa-play"></i></button><div class="tl" id="mu-top"></div></div>
+ </section>
+ <section class="card">
+  <div class="ch"><h2>Media</h2></div>
+  <div class="grid">
+   <button class="gi" onclick="openSheet('video')"><span class="sq" style="background:#8b5cf6"><i class="fa-solid fa-play"></i></span>Videos<small id="c-video">—</small></button>
+   <button class="gi" onclick="openSheet('music')"><span class="sq" style="background:#f43f5e"><i class="fa-solid fa-music"></i></span>Music<small id="c-music">—</small></button>
+   <button class="gi" onclick="openSheet('status')"><span class="sq" style="background:#22c55e"><i class="fa-brands fa-whatsapp"></i></span>Status<small id="c-status">—</small></button>
+  </div>
+ </section>
+ <section class="card">
+  <div class="ch"><h2>Updates</h2></div>
+  <div id="updates"><div class="empty">Inapakia…</div></div>
+ </section>
+</div>
+
+<!-- SLIP -->
+<div id="p-slip" class="hidden">
+ <div class="seg" style="margin:0 12px 12px;grid-template-columns:repeat(3,1fr)"><button id="sb-1" class="on" onclick="slipTab(1)">Mkeka 1</button><button id="sb-2" onclick="slipTab(2)">Mkeka 2</button><button id="sb-h" onclick="slipTab('h')">History</button></div>
+ <div id="slip-view"></div>
+ <div id="slip-share" style="padding:0 12px"><button class="pill" style="width:100%;padding:12px" onclick="shareSlip()"><i class="fa-solid fa-share-nodes"></i> Share / Save image</button></div>
+ <p class="note">Odds ni wastani wa bookmakers wengi (the-odds-api). Hakuna uhakika wa kushinda. 18+ cheza kwa uwajibikaji.</p>
+</div>
+
+<!-- NEWS -->
+<div id="p-news" class="hidden"><div id="news"></div>
+ <div style="padding:0 12px"><button class="pill" id="more-btn" style="width:100%;padding:12px" onclick="moreNews()">Read more</button></div>
+</div>
+</main>
+
+<div id="sheet-video" class="sheet hidden">
+ <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Videos</h3><button class="ib" onclick="loadV(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
+ <div id="v-player" class="hidden">
+  <div class="stage"><video id="vid" controls playsinline></video><div class="sub" id="sub"></div></div>
+  <div class="ctr">
+   <button onclick="stepV(-1)"><i class="fa-solid fa-backward-step"></i></button>
+   <button onclick="stepV(1)"><i class="fa-solid fa-forward-step"></i></button>
+   <button onclick="vid.currentTime+=10">+10s</button>
+   <button onclick="zoom(.2)"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+   <button onclick="zoom(-.2)"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+   <button onclick="pip()"><i class="fa-solid fa-clone"></i> Overlay</button>
+   <button id="cc-btn" onclick="pick('sub')"><i class="fa-solid fa-closed-captioning"></i> Tafsiri</button>
+   <button id="read-btn" class="on" onclick="toggleRead()"><i class="fa-solid fa-volume-high"></i> AI Soma</button>
+  </div>
+ </div>
+ <div class="list" id="v-list"></div>
+</div>
+
+<div id="sheet-music" class="sheet hidden">
+ <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Music</h3><button class="ib" onclick="loadA(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
+ <div class="ctr" id="sort"><button data-s="size" onclick="sortA('size')">Largest → Smallest</button><button data-s="new" onclick="sortA('new')">Newest</button><button class="on" data-s="az" onclick="sortA('az')">A to Z</button><button data-s="za" onclick="sortA('za')">Z to A</button></div>
+ <div class="list" id="m-list"></div>
+</div>
+
+<div id="sheet-np" class="sheet hidden">
+ <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Funga"><i class="fa-solid fa-chevron-down"></i></button><h3>Inacheza sasa</h3><button class="ib" onclick="openPop()" aria-label="Pop up"><i class="fa-solid fa-expand"></i></button></div>
+ <div class="np-art"><i class="fa-solid fa-music"></i></div>
+ <div class="np-t" id="np-t">—</div><div class="np-a" id="np-a">MICKSTER VAULT</div>
+ <div class="seek"><span id="np-c">0:00</span><input type="range" id="np-s" min="0" max="100" value="0" step="0.1" aria-label="Seek"><span id="np-d">0:00</span></div>
+ <div class="npc"><button class="ib" onclick="stepA(-1)"><i class="fa-solid fa-backward-step"></i></button><button class="play" onclick="togA()"><i id="np-i" class="fa-solid fa-play"></i></button><button class="ib" onclick="stepA(1)"><i class="fa-solid fa-forward-step"></i></button></div>
+ </div>
+
+<div id="sheet-status" class="sheet hidden">
+ <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Status</h3><button class="ib" onclick="loadStatus(true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
+ <div class="ctr"><button class="on" data-f="all" onclick="setSF('all')">Zote</button><button data-f="wa" onclick="setSF('wa')"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button><button data-f="wb" onclick="setSF('wb')"><i class="fa-solid fa-briefcase"></i> Business</button></div>
+ <div class="sgrid" id="s-grid"></div>
+</div>
+
+<div id="sheet-scores" class="sheet hidden" style="padding-bottom:0">
+ <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Livescore</h3><button class="ib" onclick="$('ls').src=LS_URL" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
+ <iframe id="ls" class="full" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+</div>
+
+<div id="sheet-settings" class="sheet hidden">
+ <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3 data-i="settings">Settings</h3></div>
+ <section class="card"><div class="ch"><h2>Dark / White</h2></div><div class="seg"><button id="t-light" onclick="applyTheme('light')"><i class="fa-solid fa-sun"></i> White</button><button id="t-dark" onclick="applyTheme('dark')"><i class="fa-solid fa-moon"></i> Dark</button></div></section>
+ <section class="card"><div class="ch"><h2>Language</h2></div><div class="seg"><button id="l-sw" onclick="setLang('sw')">Kiswahili</button><button id="l-en" onclick="setLang('en')">English</button></div></section>
+ <section class="card"><div class="ch"><h2>Permissions</h2></div><p style="font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5">Media (video, music, picha), notifications, microphone na storage.</p><button class="pill" style="width:100%;padding:11px" onclick="askPerms(true)" id="nt-btn">Ruhusu zote</button></section>
+ <div class="list">
+  <a class="li" href="https://whatsapp.com/channel/0029Vb6MUtB6hENv28MTkw35" target="_blank" rel="noopener"><span class="ico" style="background:#25d366"><i class="fa-brands fa-whatsapp"></i></span><span class="n">WhatsApp Channel</span></a>
+  <a class="li" href="https://youtube.com/@mickstertz" target="_blank" rel="noopener"><span class="ico" style="background:#ff0000"><i class="fa-brands fa-youtube"></i></span><span class="n">YouTube</span></a>
+  <a class="li" href="https://www.tiktok.com/@mickster_5" target="_blank" rel="noopener"><span class="ico" style="background:#111"><i class="fa-brands fa-tiktok"></i></span><span class="n">TikTok</span></a>
+ </div>
+</div>
+
+<div class="mini hidden" id="mini">
+ <span class="ico" style="background:#f43f5e;cursor:pointer" onclick="openSheet('np')"><i class="fa-solid fa-music"></i></span><span class="n" id="mini-n" onclick="openSheet('np')"></span>
+ <button class="ib" onclick="openPop()" aria-label="Pop up"><i class="fa-solid fa-expand"></i></button><button class="ib" onclick="stepA(-1)"><i class="fa-solid fa-backward-step"></i></button><button class="ib" onclick="togA()"><i id="mini-i" class="fa-solid fa-play"></i></button><button class="ib" onclick="stepA(1)"><i class="fa-solid fa-forward-step"></i></button>
+</div>
+
+<nav class="nav">
+ <button data-k="home" class="on" onclick="go('home')"><i class="fa-solid fa-house"></i><span data-i="home">Home</span></button>
+ <button data-k="tools" onclick="go('tools')"><i class="fa-solid fa-toolbox"></i>Tools</button>
+ <button data-k="scores" onclick="openSheet('scores')"><i class="fa-solid fa-futbol"></i>Scores</button>
+ <button data-k="slip" onclick="go('slip')"><i class="fa-solid fa-ticket"></i><span data-i="slipNav">Mkeka</span></button>
+ <button data-k="news" onclick="go('news')"><i class="fa-solid fa-newspaper"></i><span data-i="news">News</span></button>
+</nav>
+
+<div id="pop" class="hidden">
+ <button class="ib pctl" style="position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.15)" onclick="closePop()" aria-label="Funga"><i class="fa-solid fa-xmark"></i></button>
+ <div id="pop-card" onclick="$('pop').classList.toggle('clean')">
+  <div id="pop-art"><i class="fa-solid fa-music"></i></div>
+  <div id="pop-t"></div><div id="pop-a"></div>
+  <div class="pbar"><i id="pop-b"></i></div><div class="ptm"><span id="pop-c">0:00</span><span id="pop-d">0:00</span></div>
+  <div class="pbrand">MICKSTER VAULT</div>
+ </div>
+ <div class="pctl pbtns"><button class="ib" onclick="stepA(-1)"><i class="fa-solid fa-backward-step"></i></button><button class="ib play" onclick="togA()"><i id="pop-i" class="fa-solid fa-play"></i></button><button class="ib" onclick="stepA(1)"><i class="fa-solid fa-forward-step"></i></button><button class="ib" onclick="savePop()" aria-label="Save image"><i class="fa-solid fa-download"></i></button></div>
+ <p class="pctl phint">Gusa kadi kuficha vitufe, kisha screenshot</p>
+</div>
+<audio id="aud"></audio>
+<div class="toast" id="toast"></div>
+<input type="file" id="in-video" accept="video/*" multiple hidden>
+<input type="file" id="in-music" accept="audio/*" multiple hidden>
+<input type="file" id="in-status" accept="image/*,video/*" multiple hidden>
+<input type="file" id="in-sub" accept=".srt,.vtt,.txt" hidden>
+
+<script>
+const $ = id => document.getElementById(id);
+const vid = $('vid'), aud = $('aud');
+const DP = 'https://files.catbox.moe/ceqt5d.jpg'; // used in NEWS only
+const IMG = 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=70';
+const LS_URL = 'https://mickster19.github.io/livescore/';
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (_) { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mb = b => b ? (b / 1048576).toFixed(1) + ' MB' : '';
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const hhmm = iso => { const d = new Date(iso); return isNaN(d) ? 'Leo' : `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); }
+function bridge(fn) { try { const B = window.AndroidBridge; if (B && typeof B[fn] === 'function') { const l = JSON.parse(B[fn]() || '[]'); if (Array.isArray(l)) return l; } } catch (_) {} return null; }
+function callB(fn, ...a) { try { const B = window.AndroidBridge; if (B && typeof B[fn] === 'function') B[fn](...a); } catch (_) {} }
+function pick(k) { $('in-' + k).value = ''; $('in-' + k).click(); }
+
+/* PERMISSIONS: media, notifications, microphone, storage */
+function askPerms(manual) {
+  const B = window.AndroidBridge, f = ['requestAllPermissions', 'requestPermissions'].find(x => B && typeof B[x] === 'function');
+  if (f) { try { B[f](); } catch (_) {} }
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+  if (manual) toast(f ? 'Ruhusa zimeombwa' : 'Ruhusa za kifaa zinaombwa na app');
+}
+function hasPerm() { return !window.AndroidBridge || bridge('getStorageMusic') !== null; }
+addEventListener('click', () => { if (!load('mk_perm', 0)) { keep('mk_perm', 1); askPerms(); } }, { once: true });
+askPerms();
+
+/* THEME + LANGUAGE */
+function applyTheme(m) { document.documentElement.dataset.theme = m; localStorage.setItem('mk_theme', m); $('th-i').className = m === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon'; $('t-light').classList.toggle('on', m === 'light'); $('t-dark').classList.toggle('on', m === 'dark'); }
+function toggleTheme() { applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); }
+applyTheme(localStorage.getItem('mk_theme') || localStorage.getItem('mv_tools_theme') || localStorage.getItem('mv_theme_mode') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+const I18N = { sw: { home: 'Nyumbani', news: 'Habari', slip: 'Mkeka wa leo', slipNav: 'Mkeka', settings: 'Mipangilio' }, en: { home: 'Home', news: 'News', slip: "Today's slips", slipNav: 'Slip', settings: 'Settings' } };
+let lang = localStorage.getItem('mv_lang') === 'en' ? 'en' : 'sw';
+function setLang(l) { lang = l; localStorage.setItem('mv_lang', l); document.documentElement.lang = l; document.querySelectorAll('[data-i]').forEach(e => e.textContent = I18N[l][e.dataset.i] || e.textContent); $('l-sw').classList.toggle('on', l === 'sw'); $('l-en').classList.toggle('on', l === 'en'); setTitle(); }
+
+/* NAVIGATION */
+let page = 'home', cur = null, skipPop = false;
+const TITLE = { home: 'MICKSTER VAULT', tools: 'TOOLS', slip: 'MKEKA', news: 'NEWS' };
+function setTitle() { $('title').textContent = page === 'slip' && lang === 'en' ? 'SLIP' : TITLE[page]; }
+function setNav() { const k = cur === 'scores' ? 'scores' : (['video','music','status','np'].includes(cur) ? 'tools' : page); document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
+/* Sound Assistant mic: only on Video / Music screens */
+function syncMic() { const show = ['video', 'music', 'np'].includes(cur); $('mic').classList.toggle('hidden', !show); if (!show && vOn) toggleVoice(); }
+function showPage(p) { page = p; ['home','tools','slip','news'].forEach(x => $('p-' + x).classList.toggle('hidden', x !== p)); setTitle(); setNav(); scrollTo({ top: 0 }); }
+function go(p) { if (cur) closeSheet(); if (p === page) return; showPage(p); history.pushState({ p }, ''); }
+function openSheet(k) {
+  const was = cur; if (cur) $('sheet-' + cur).classList.add('hidden');
+  cur = k; $('sheet-' + k).classList.remove('hidden'); setNav(); syncMic();
+  if (k === 'video') loadV(!V.length);
+  if (k === 'music') loadA(!A.length);
+  if (k === 'status') loadStatus(!S.length);
+  if (k === 'scores' && !$('ls').src) $('ls').src = LS_URL;
+  if (!was) history.pushState({ s: k }, '');
+}
+function closeSheet(fromPop) { if (!cur) return; $('sheet-' + cur).classList.add('hidden'); cur = null; setNav(); syncMic(); if (fromPop !== true) { skipPop = true; history.back(); } }
+addEventListener('popstate', () => { if (skipPop) { skipPop = false; return; } if (cur) closeSheet(true); else if (page !== 'home') showPage('home'); });
+
+/* VIDEOS: list shows automatically from device storage */
+let V = [], vi = -1, A = [], ai = -1, S = [], z = 1, cues = [], lastCue = null;
+function loadV(ask, force) {
+  const l = bridge('getStorageVideos');
+  if (l && l.length) { V = l; renderV(); }
+  else if (l && !l.length) { askPerms(); renderV(); if (force) toast('Hakuna video, hakikisha ruhusa ya Media'); }
+  else if (ask) pick('video');
+}
+$('in-video').onchange = e => { V = [...e.target.files].map(f => ({ name: f.name, size: f.size, url: URL.createObjectURL(f) })); vi = -1; renderV(); };
+function renderV() {
+  $('c-video').textContent = V.length || '—';
+  $('v-list').innerHTML = V.length ? V.map((v, i) => `<button class="li ${i === vi ? 'on' : ''}" onclick="playV(${i})"><span class="ico" style="background:#8b5cf6"><i class="fa-solid fa-play"></i></span><span class="n">${esc(v.name)}</span><small>${mb(v.size)}</small></button>`).join('') : `<div class="empty">Inatafuta videos… Hakikisha umeruhusu Media kwenye Settings.</div>`;
+}
+function playV(i) {
+  if (!V.length) return; if (!aud.paused) aud.pause();
+  vi = (i + V.length) % V.length; vid.src = V[vi].url; $('v-player').classList.remove('hidden'); vid.play().catch(() => {});
+  cues = []; lastCue = null; $('sub').innerHTML = ''; $('cc-btn').classList.remove('on'); renderV(); $('sheet-video').scrollTo({ top: 0, behavior: 'smooth' });
+}
+function stepV(d) { playV(vi + d); }
+function zoom(d) { z = Math.min(2.2, Math.max(.7, +(z + d).toFixed(1))); vid.style.transform = `scale(${z})`; }
+async function pip() { try { document.pictureInPictureElement ? await document.exitPictureInPicture() : await vid.requestPictureInPicture(); } catch (_) {} }
+
+/* Translation cache */
+let trCache = load('mk_tr', {});
+async function tr(t) {
+  t = String(t || '').trim(); if (!t) return ''; if (trCache[t]) return trCache[t];
+  try { const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=sw&dt=t&q=' + encodeURIComponent(t.slice(0, 500))); const d = await r.json(); const o = d[0].map(s => s[0]).join('').trim() || t;
+    trCache[t] = o; const k = Object.keys(trCache); if (k.length > 400) k.slice(0, 100).forEach(x => delete trCache[x]); keep('mk_tr', trCache); return o; } catch (_) { return t; }
+}
+
+/* Subtitles */
+$('in-sub').onchange = async e => { const f = e.target.files[0]; if (!f) return; cues = parseSubs(await f.text()); lastCue = null; $('cc-btn').classList.toggle('on', cues.length > 0); toast(cues.length ? `Subtitles ${cues.length} zimepakiwa` : 'Faili la subtitle halisomeki'); };
+function ts(t) { const p = t.replace(',', '.').split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; }
+function parseSubs(txt) { const out = []; txt.replace(/\r/g, '').split(/\n\n+/).forEach(b => { const m = b.match(/([\d:.,]+)\s*-->\s*([\d:.,]+)[^\n]*\n([\s\S]*)/); if (m) out.push({ a: ts(m[1]), b: ts(m[2]), t: m[3].replace(/<[^>]+>/g, '').trim() }); }); return out; }
+let readOn = true;
+function toggleRead() { readOn = !readOn; $('read-btn').classList.toggle('on', readOn); if (!readOn && 'speechSynthesis' in window) { speechSynthesis.cancel(); vid.volume = 1; } }
+vid.addEventListener('timeupdate', async () => {
+  if (!cues.length) return;
+  const c = cues.find(c => vid.currentTime >= c.a && vid.currentTime <= c.b) || null;
+  if (c === lastCue) return; lastCue = c;
+  if (!c) { $('sub').innerHTML = ''; return; }
+  $('sub').innerHTML = esc(c.t); const sw = await tr(c.t); if (lastCue !== c) return;
+  $('sub').innerHTML = `${esc(c.t)}<em>${esc(sw)}</em>`;
+  if (readOn && 'speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(sw); u.lang = 'sw-TZ'; u.rate = 1.05; u.onstart = () => { vid.volume = .3; }; u.onend = u.onerror = () => { vid.volume = 1; }; speechSynthesis.speak(u); }
+});
+
+/* Sound Assistant (Music + Video only) */
+let rec = null, vOn = false;
+const CMDS = [
+  [/next|inayofuata|ijayo/, 'Next', m => m === vid ? stepV(1) : stepA(1)],
+  [/previous|back|nyuma|iliyopita/, 'Previous', m => m === vid ? stepV(-1) : stepA(-1)],
+  [/rewind|rudisha/, '-10s', m => { m.currentTime = Math.max(0, m.currentTime - 10); }],
+  [/forward|mbele/, '+10s', m => { m.currentTime += 10; }],
+  [/stop|pause|simama|acha|zima/, 'Stop', m => m.pause()],
+  [/play|cheza|anza|endelea/, 'Play', m => m.play().catch(() => {})],
+  [/volume up|louder|sauti juu|ongeza/, 'Sauti +', m => { m.volume = Math.min(1, m.volume + .2); }],
+  [/volume down|quieter|sauti chini|punguza/, 'Sauti −', m => { m.volume = Math.max(0, m.volume - .2); }],
+  [/zoom in|kuza/, 'Zoom +', () => zoom(.2)], [/zoom out/, 'Zoom −', () => zoom(-.2)], [/overlay|picture/, 'Overlay', () => pip()]
+];
+function target() { return cur === 'video' ? vid : aud; }
+function toggleVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('Simu hii haina voice recognition'); return; }
+  vOn = !vOn; $('mic').classList.toggle('on', vOn); callB('setVoiceAssistant', vOn);
+  if (!vOn) { try { rec.stop(); } catch (_) {} toast('Sound Assistant imezimwa'); return; }
+  rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = false;
+  rec.onresult = e => { const c = e.results[e.results.length - 1][0].transcript.toLowerCase().trim(); const hit = CMDS.find(([re]) => re.test(c)); if (hit) { hit[2](target()); toast('🎙 ' + hit[1]); } else toast('🎙 "' + c + '"'); };
+  rec.onend = () => { if (vOn) try { rec.start(); } catch (_) {} };
+  try { rec.start(); toast('Sema: play, stop, next, forward, back…'); } catch (_) {}
+}
+window.mtVoice = c => { if (!['video', 'music', 'np'].includes(cur)) return; const hit = CMDS.find(([re]) => re.test(String(c).toLowerCase())); if (hit) hit[2](target()); };
+
+/* MUSIC: list shows automatically from device storage */
+function loadA(ask, force) {
+  const l = bridge('getStorageMusic');
+  if (l && l.length) { A = l; sortA('az'); }
+  else if (l && !l.length) { askPerms(); renderA(); if (force) toast('Hakuna nyimbo, hakikisha ruhusa ya Media'); }
+  else if (ask) pick('music');
+}
+$('in-music').onchange = e => { A = [...e.target.files].map(f => ({ name: f.name.replace(/\.[^.]+$/, ''), size: f.size, lastModified: f.lastModified, url: URL.createObjectURL(f) })); ai = -1; sortA('az'); };
+function sortA(m) {
+  const c = A[ai];
+  A.sort({ az: (a, b) => a.name.localeCompare(b.name), za: (a, b) => b.name.localeCompare(a.name), new: (a, b) => (b.lastModified || 0) - (a.lastModified || 0), size: (a, b) => (b.size || 0) - (a.size || 0) }[m]);
+  ai = c ? A.indexOf(c) : -1; document.querySelectorAll('#sort button').forEach(b => b.classList.toggle('on', b.dataset.s === m)); renderA();
+}
+function renderA() {
+  $('c-music').textContent = A.length || '—';
+  $('mu-all').textContent = A.length ? `Nyimbo zote ${A.length} ›` : 'Nyimbo zote ›';
+  $('mu-top').innerHTML = A.length ? A.slice(0, 2).map((t, i) => `<button class="tr" onclick="playA(${i})"><span>${esc(t.name)}</span><i class="fa-regular fa-circle-play" style="font-size:22px"></i></button>`).join('') : `<div class="tr" style="color:var(--muted)"><span>Gusa Tap to play kuleta nyimbo</span></div>`;
+  $('m-list').innerHTML = A.length ? A.map((t, i) => `<button class="li ${i === ai ? 'on' : ''}" onclick="playA(${i})"><span class="ico" style="background:#f43f5e"><i class="fa-solid fa-${i === ai && !aud.paused ? 'volume-high' : 'music'}"></i></span><span class="n">${esc(t.name)}</span><small>${mb(t.size)}</small></button>`).join('') : `<div class="empty">Inatafuta nyimbo… Hakikisha umeruhusu Media kwenye Settings.</div>`;
+}
+function quickPlay() { if (A.length) playA(ai >= 0 ? ai : 0); else { openSheet('music'); } }
+function playA(i) {
+  if (!A.length) return; if (!vid.paused) vid.pause();
+  ai = (i + A.length) % A.length; const t = A[ai], pa = splitName(t.name), art = pa.artist || 'MICKSTER VAULT';
+  aud.src = t.url; aud.play().catch(() => {});
+  $('mini').classList.remove('hidden'); $('mini-n').textContent = t.name; $('np-t').textContent = pa.title; $('np-a').textContent = art;
+  callB('showNowPlaying', pa.title, art); callB('enableBackgroundAudio', true);
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: pa.title, artist: art });
+    [['play', () => aud.play()], ['pause', () => aud.pause()], ['nexttrack', () => stepA(1)], ['previoustrack', () => stepA(-1)]].forEach(([k, fn]) => { try { navigator.mediaSession.setActionHandler(k, fn); } catch (_) {} });
+  }
+  renderA(); popSync();
+}
+function stepA(d) { playA(ai + d); }
+function togA() { if (!aud.src) return quickPlay(); aud.paused ? aud.play().catch(() => {}) : aud.pause(); }
+aud.onplay = aud.onpause = () => { const c = aud.paused ? 'fa-solid fa-play' : 'fa-solid fa-pause'; $('mini-i').className = c; $('np-i').className = c; renderA(); popSync(); };
+const mmss = x => isFinite(x) ? Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0') : '0:00';
+aud.ontimeupdate = () => {
+  popSync(); $('np-c').textContent = mmss(aud.currentTime); $('np-d').textContent = mmss(aud.duration);
+  if (aud.duration) $('np-s').value = aud.currentTime / aud.duration * 100;
+  try { if (aud.duration && 'mediaSession' in navigator) navigator.mediaSession.setPositionState({ duration: aud.duration, position: aud.currentTime, playbackRate: 1 }); } catch (_) {}
+};
+$('np-s').oninput = e => { if (aud.duration) aud.currentTime = e.target.value / 100 * aud.duration; };
+aud.onended = () => stepA(1);
+function hue(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function openPop() { if (!aud.src) { toast('Cheza wimbo kwanza'); return; } $('pop').classList.remove('hidden', 'clean'); popSync(); }
+function closePop() { $('pop').classList.add('hidden'); }
+function popSync() {
+  if ($('pop').classList.contains('hidden')) return;
+  const t = $('np-t').textContent, a = $('np-a').textContent, h = hue(t + a);
+  $('pop-card').style.background = `linear-gradient(165deg,hsl(${h},60%,34%),hsl(${(h + 50) % 360},65%,16%))`;
+  $('pop-art').style.background = `linear-gradient(150deg,hsl(${h},85%,62%),hsl(${(h + 60) % 360},75%,42%))`;
+  $('pop-t').textContent = t; $('pop-a').textContent = a; $('pop-c').textContent = mmss(aud.currentTime); $('pop-d').textContent = mmss(aud.duration);
+  $('pop-b').style.width = (aud.duration ? aud.currentTime / aud.duration * 100 : 0) + '%'; $('pop-i').className = aud.paused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+}
+async function savePop() {
+  if (!window.html2canvas) return toast('Imeshindikana');
+  try { const c = await html2canvas($('pop-card'), { scale: 2, backgroundColor: null }), blob = await new Promise(r => c.toBlob(r, 'image/png')), file = new File([blob], 'mickster-vault-song.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: $('np-t').textContent }).catch(() => {});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); toast('Picha imehifadhiwa');
+  } catch (_) { toast('Imeshindikana kutengeneza picha'); }
+}
+function splitName(name) {
+  const p = String(name).replace(/_/g, ' ').replace(/\s+/g, ' ').split(/\s+-\s+/);
+  const clean = x => x.replace(/\(.*?\)|\[.*?\]|\b(ft|feat)\b\.?.*$/gi, '').trim();
+  return p.length > 1 ? { artist: clean(p[0]).split(/,| x | & /i)[0].trim(), title: clean(p.slice(1).join(' ')) } : { artist: '', title: clean(p[0]) };
+}
+
+/* STATUS SAVER */
+let saved = load('mt_saved', []), sf = 'all';
+const isVid = s => /\.(mp4|3gp|mkv|webm)$/i.test(s.name || '') || String(s.type || '').startsWith('video/');
+const srcType = s => /business|w4b/i.test(`${s.source || ''} ${s.path || ''}`) ? 'wb' : 'wa';
+function setSF(f) { sf = f; document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f)); renderS(); }
+function loadStatus(ask) {
+  let l = bridge('getAllWhatsAppStatuses');
+  if (!l) { const wa = bridge('getWhatsAppStatuses'), wb = bridge('getBusinessStatuses'); if (wa || wb) l = [...(wa || []).map(x => ({ source: 'WhatsApp', ...x })), ...(wb || []).map(x => ({ source: 'Business', ...x }))]; }
+  if (l) S = l; renderS(); if (!l && ask && !S.length) pick('status');
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadStatus(false); loadSlip(); } });
+$('in-status').onchange = e => { S = [...e.target.files].map(f => ({ name: f.name, type: f.type, url: URL.createObjectURL(f) })); renderS(); };
+function renderS() {
+  const uns = S.filter(s => !saved.includes(s.name)).length;
+  $('c-status').textContent = S.length || '—';
+  $('st-count').innerHTML = S.length ? `<b>${uns}</b> unsaved` : '<span style="color:var(--muted)">Status za watu</span>';
+  $('st-stack').innerHTML = (S.length ? S.slice(0, 3) : [{}, {}, {}]).map(s => s.url && !isVid(s) ? `<img src="${esc(s.url)}" alt="">` : '<div></div>').join('');
+  const list = S.map((s, i) => [s, i]).filter(([s]) => sf === 'all' || srcType(s) === sf);
+  $('s-grid').innerHTML = list.length ? list.map(([s, i]) => { const ok = saved.includes(s.name);
+    const media = isVid(s) ? `<video src="${esc(s.url)}#t=0.5" muted playsinline preload="metadata"></video><span class="v"><i class="fa-solid fa-play"></i></span>` : `<img src="${esc(s.url)}" alt="" loading="lazy">`;
+    return `<div class="st">${media}<span class="src">${srcType(s) === 'wb' ? 'Business' : 'WhatsApp'}</span><a href="${esc(s.url)}" download="${esc(s.name)}" class="${ok ? 'ok' : ''}" onclick="markSaved(${i})" aria-label="Save"><i class="fa-solid fa-${ok ? 'check' : 'download'}"></i></a></div>`; }).join('')
+    : `<div class="empty" style="grid-column:1/-1">Hakuna status bado. Fungua status kwenye WhatsApp au WhatsApp Business kwanza, kisha rudi hapa.</div>`;
+}
+function markSaved(i) { const s = S[i]; if (!s) return; callB('saveStatus', s.path || s.url, s.name); if (!saved.includes(s.name)) { saved.push(s.name); keep('mt_saved', saved.slice(-500)); } toast('Imehifadhiwa'); setTimeout(renderS, 60); }
+
+/* NOTIFICATIONS (DP image only for news) */
+function notify(title, body, img = '') {
+  callB('notify', String(title), String(body || ''), img);
+  if (!window.AndroidBridge && 'Notification' in window && Notification.permission === 'granted') try { new Notification(title, { body, ...(img ? { icon: img } : {}), tag: 'mickster' }); } catch (_) {}
+}
+
+/* BETTING BRANDS */
+$('brands').innerHTML = [['Betpawa','https://www.betpawa.co.tz','q2b6pe.png'],['1win','https://1win.com','2u1d2n.png'],['Helabet','https://helabet.com','dsf3id.png'],['Sportybet','https://www.sportybet.com','x7z1z0.webp'],['Fansport','https://fansport.com','1j2yw8.png']]
+  .map(([n, u, i]) => `<a class="gi" href="${u}" target="_blank" rel="noopener"><span class="sq" style="background:var(--soft)"><img src="https://files.catbox.moe/${i}" alt=""></span><small>${n}</small></a>`).join('');
+
+/* DAILY SLIPS: Mkeka 1 (salama) + Mkeka 2 (odds kubwa) + history WON/LOST
+   Data: The Odds API. Price = consensus ya bookmakers wengi (min 2), probability bila margin. Results: /scores endpoint. */
+const ODDS_KEY = '5dacfa9e32458a9bb918d11f811d88cc';
+const SPORTS = ['soccer_epl', 'soccer_spain_la_liga', 'soccer_germany_bundesliga', 'soccer_italy_serie_a', 'soccer_france_ligue_one', 'soccer_uefa_champs_league'];
+const LBL = { won: 'WON ✓', lost: 'LOST ✗', pend: 'Inasubiri' };
+let slips = load('mk_slips', {}), slipT = 1, sd = today();
+const tot = L => (L || []).reduce((a, l) => a * l.odd, 1).toFixed(2);
+function status(L) { if (!L || !L.length) return 'pend'; if (L.some(l => l.res === 'lost')) return 'lost'; return L.every(l => l.res === 'won' || l.res === 'void') ? 'won' : 'pend'; }
+function agg(ev, key, pt) {
+  const m = {}; let n = 0;
+  (ev.bookmakers || []).forEach(b => { const mk = (b.markets || []).find(x => x.key === key); if (!mk) return; const os = mk.outcomes.filter(o => pt == null || o.point === pt); if (os.length < 2) return;
+    const s = os.reduce((a, o) => a + 1 / o.price, 0); n++; os.forEach(o => { const r = m[o.name] ||= { p: 0, o: 0 }; r.p += 1 / o.price / s; r.o += o.price; }); });
+  return n >= 2 ? Object.entries(m).map(([name, r]) => ({ name, p: r.p / n, odd: r.o / n })) : [];
+}
+function cands(ev) {
+  const base = { id: ev.id, sport: ev.sport_key, match: `${ev.home_team} vs ${ev.away_team}`, ts: ev.commence_time, time: hhmm(ev.commence_time) }, out = [];
+  agg(ev, 'h2h').filter(c => c.name !== 'Draw').forEach(c => out.push({ ...base, kind: 'h', team: c.name, pick: `1X2 • ${c.name} (${c.name === ev.home_team ? 1 : 2})`, odd: +c.odd.toFixed(2), p: c.p }));
+  agg(ev, 'totals', 2.5).forEach(c => out.push({ ...base, kind: c.name === 'Over' ? 'o' : 'u', pick: `${c.name} 2.5 Goals`, odd: +c.odd.toFixed(2), p: c.p }));
+  return out;
+}
+function choose(pool, f, n, used) { const out = [], m = new Set(); pool.filter(f).sort((a, b) => b.p - a.p).forEach(l => { if (out.length < n && !m.has(l.id) && !used.has(l.id)) { m.add(l.id); out.push(l); } }); return out.sort((a, b) => a.ts.localeCompare(b.ts)); }
+let slipErr = 0;
+async function activeSports() {
+  const c = load('mk_sports', null); if (c && Date.now() - c.t < 6 * 36e5) return c.l;
+  let l = SPORTS;
+  try { const r = await fetch(`https://api.the-odds-api.com/v4/sports/?apiKey=${ODDS_KEY}`);
+    if (r.ok) { const all = (await r.json()).filter(x => x.active && !x.has_outrights && /^soccer_/.test(x.key)).map(x => x.key); const pri = SPORTS.filter(k => all.includes(k)); l = [...pri, ...all.filter(k => !pri.includes(k))].slice(0, 6); if (!l.length) l = SPORTS; } } catch (_) {}
+  keep('mk_sports', { t: Date.now(), l }); return l;
+}
+async function genSlips() {
+  const t = today(); if (slips[t] && ((slips[t][1] || []).length || (slips[t][2] || []).length)) return;
+  if (Date.now() - load('mk_slip_try', 0) < 18e5) return; keep('mk_slip_try', Date.now()); slipErr = 0;
+  const sp = await activeSports(), now = Date.now(); let pool = [];
+  const res = await Promise.allSettled(sp.map(k => fetch(`https://api.the-odds-api.com/v4/sports/${k}/odds/?regions=eu&markets=h2h,totals&oddsFormat=decimal&apiKey=${ODDS_KEY}`).then(r => { if (!r.ok) { slipErr = r.status; return []; } return r.json(); })));
+  const evs = res.flatMap(r => r.value || []);
+  for (const hrs of [30, 72]) { pool = []; evs.forEach(ev => { const x = new Date(ev.commence_time).getTime(); if (x > now && x < now + hrs * 36e5) pool.push(...cands(ev)); }); if (pool.length >= 8) break; }
+  const used = new Set(); let s1 = [], s2 = [];
+  for (const [a, b, p] of [[1.15, 1.65, .6], [1.1, 1.8, .5], [1.1, 2.2, .4]]) { s1 = choose(pool, l => l.odd >= a && l.odd <= b && l.p >= p, 3, used); if (s1.length >= 2) break; }
+  s1.forEach(l => used.add(l.id));
+  for (const [a, b, p] of [[1.5, 2.4, .42], [1.4, 2.8, .33], [1.3, 3.2, .25]]) { s2 = choose(pool, l => l.odd >= a && l.odd <= b && l.p >= p, 4, used); if (s2.length >= 3) break; }
+  if (!s1.length && !s2.length) return;
+  slips[t] = { 1: s1, 2: s2 };
+  const ks = Object.keys(slips).sort(); ks.slice(0, Math.max(0, ks.length - 60)).forEach(k => delete slips[k]);
+  keep('mk_slips', slips);
+  notify('MICKSTER VAULT • Mkeka wa leo', `Mkeka 1: odds ${tot(s1)} • Mkeka 2: odds ${tot(s2)}`);
+}
+async function settle() {
+  const need = new Set(), now = Date.now();
+  Object.values(slips).forEach(d => [1, 2].forEach(k => (d[k] || []).forEach(l => { if (l.res) return; const x = new Date(l.ts).getTime(); if (now > x + 4 * 864e5) l.res = 'void'; else if (now > x + 3 * 36e5) need.add(l.sport); })));
+  if (!need.size || now - load('mk_settle_t', 0) < 36e5) { keep('mk_slips', slips); return; }
+  keep('mk_settle_t', now);
+  for (const sp of need) {
+    try { const r = await fetch(`https://api.the-odds-api.com/v4/sports/${sp}/scores/?daysFrom=3&apiKey=${ODDS_KEY}`); if (!r.ok) continue;
+      const by = {}; (await r.json()).forEach(e => by[e.id] = e);
+      Object.values(slips).forEach(d => [1, 2].forEach(k => (d[k] || []).forEach(l => {
+        const e = by[l.id]; if (l.res || !e || !e.completed || !e.scores) return;
+        const h = +e.scores.find(s => s.name === e.home_team)?.score, a = +e.scores.find(s => s.name === e.away_team)?.score; if (isNaN(h) || isNaN(a)) return;
+        const t = h + a; l.score = `${h}-${a}`;
+        l.res = l.kind === 'h' ? ((l.team === e.home_team ? h > a : a > h) ? 'won' : 'lost') : l.kind === 'o' ? (t > 2.5 ? 'won' : 'lost') : (t < 2.5 ? 'won' : 'lost');
+      })));
+    } catch (_) {}
+  }
+  keep('mk_slips', slips); renderSlip();
+}
+async function loadSlip() { slips = load('mk_slips', {}); renderSlip(); await genSlips(); renderSlip(); await settle(); }
+function slipTab(t) { slipT = t; sd = t === 'h' ? sd : today(); renderSlip(); }
+function openDay(d, k) { sd = d; slipT = k; renderSlip(); scrollTo({ top: 0 }); }
+const fmtD = d => new Date(d + 'T12:00').toLocaleDateString(lang === 'en' ? 'en-GB' : 'sw-TZ', { weekday: 'short', day: 'numeric', month: 'short' });
+function renderSlip() {
+  ['1', '2', 'h'].forEach(k => $('sb-' + k).classList.toggle('on', String(slipT) === k));
+  $('slip-share').classList.toggle('hidden', slipT === 'h');
+  const t = slips[today()] || {};
+  $('h-slip').innerHTML = (t[1] || t[2]) ? `Mkeka 1 • odds <b style="color:var(--green)">${tot(t[1])}</b><br>Mkeka 2 • odds <b style="color:var(--green)">${tot(t[2])}</b>` : '<span style="color:var(--muted)">Hakuna mkeka bado</span>';
+  if (slipT === 'h') {
+    let w = 0, l = 0, p = 0; Object.values(slips).forEach(d => [1, 2].forEach(k => { if (!(d[k] || []).length) return; const s = status(d[k]); s === 'won' ? w++ : s === 'lost' ? l++ : p++; }));
+    const days = Object.keys(slips).sort().reverse();
+    $('slip-view').innerHTML = `<div class="stats"><div><b style="color:var(--green)">${w}</b>WON</div><div><b style="color:var(--red)">${l}</b>LOST</div><div><b>${p}</b>Pending</div></div>` +
+      (days.map(d => `<section class="card"><div class="ch"><h2>${fmtD(d)}</h2></div>${[1, 2].map(k => { const L = slips[d][k] || []; if (!L.length) return ''; const s = status(L);
+        return `<button class="li" style="padding:12px 0" onclick="openDay('${d}',${k})"><span class="n"><b>Mkeka ${k}</b><br><small>${L.length} mechi • odds ${tot(L)}</small></span><span class="bd ${s}">${LBL[s]}</span></button>`; }).join('')}</section>`).join('') || '<div class="empty">History itaonekana hapa mkeka ukianza kutoka.</div>');
+    return;
+  }
+  const L = (slips[sd] || {})[slipT] || [], s = status(L);
+  $('slip-view').innerHTML = `<section class="card" id="slip-cap"><div class="ph" style="padding:0 0 10px"><span class="lg"><i class="fa-solid fa-ticket"></i></span><div style="flex:1"><b>MICKSTER VAULT • Mkeka ${slipT}</b><small>${fmtD(sd)} • ${slipT === 1 ? 'Salama' : 'Odds kubwa'}</small></div>${L.length ? `<span class="bd ${s}">${LBL[s]}</span>` : ''}</div>` +
+    (L.length ? L.map(x => `<div class="leg"><div><small>${esc(x.time)}${x.score ? ' • FT ' + esc(x.score) : ''}</small><b>${esc(x.match)}</b><small>${esc(x.pick)}</small></div><span class="odd">${x.odd.toFixed(2)}</span>${x.res === 'won' ? '<i class="fa-solid fa-circle-check" style="color:var(--green)"></i>' : x.res === 'lost' ? '<i class="fa-solid fa-circle-xmark" style="color:var(--red)"></i>' : ''}</div>`).join('') : `<div class="empty">${slipErr ? 'API haijajibu (code ' + slipErr + '), angalia key au credits. Itajaribu tena yenyewe.' : 'Mkeka unatengenezwa auto kila siku. Hakuna mechi zenye odds za kuaminika kwa sasa, itajaribu tena.'}</div>`) +
+    `<div class="tot"><span>Combined odds</span><b>${L.length ? tot(L) : '0.00'}</b></div></section>`;
+}
+async function shareSlip() {
+  const L = (slips[sd] || {})[slipT] || [];
+  if (!L.length || !window.html2canvas) return toast('Hakuna mkeka wa kushare');
+  try { const c = await html2canvas($('slip-cap'), { scale: 2, useCORS: true, backgroundColor: getComputedStyle(document.body).backgroundColor });
+    const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = new File([blob], `mickster-vault-mkeka${slipT}-${sd}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: `Mkeka ${slipT}` }).catch(() => {});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); toast('Picha imehifadhiwa');
+  } catch (_) { toast('Imeshindikana kutengeneza picha'); }
+}
+
+/* SOCCER NEWS: cached 30 min (DP shown here only) */
+const NEWS_KEY = 'pub_c76f41a58e954c7cb2718fb6099bec72';
+const NQ = ['("Premier League" OR Arsenal OR Liverpool OR Chelsea OR "Manchester City")', '(Bundesliga OR "La Liga" OR "Real Madrid" OR Barcelona OR Bayern)', '("Serie A" OR "Champions League" OR "Ligue 1")', '(Simba OR Yanga OR CAF OR AFCON)'];
+const NOT_FOOTBALL = /\b(nfl|nba|nhl|mlb|cricket|tennis|golf|f1|formula 1|ufc|mma|boxing|rugby|baseball|basketball|hockey)\b/i;
+let pool = [], shown = 5, liked = load('boxfy_liked_news', []), seenNews = load('boxfy_notified_news', []);
+async function loadNews() {
+  const c = load('mk_news', null);
+  if (c && Date.now() - c.t < 18e5 && c.items.length) pool = c.items;
+  else {
+    const res = await Promise.allSettled(NQ.map(q => fetch(`https://newsdata.io/api/1/latest?apikey=${NEWS_KEY}&q=${encodeURIComponent(q + ' AND (football OR soccer)')}`).then(r => r.ok ? r.json() : {})));
+    const seen = new Set(), raw = [];
+    res.forEach(r => (r.value?.results || []).forEach(a => { const k = String(a.title || '').toLowerCase().trim(); if (k && !seen.has(k) && !NOT_FOOTBALL.test(`${a.title} ${a.description}`)) { seen.add(k); raw.push(a); } }));
+    raw.sort((a, b) => String(b.pubDate).localeCompare(String(a.pubDate)));
+    pool = await Promise.all(raw.slice(0, 20).map(async (a, i) => ({ id: a.article_id || 'n' + i, time: a.pubDate ? a.pubDate.slice(0, 16) : 'Soka', link: a.link || '', img: a.image_url || IMG, title: await tr(a.title), desc: await tr(a.description || '') })));
+    if (pool.length) keep('mk_news', { t: Date.now(), items: pool }); else if (c) pool = c.items;
+  }
+  pool.filter(n => !seenNews.includes(n.id)).slice(0, 2).forEach(n => { seenNews.push(n.id); notify(n.title, n.desc, n.img); });
+  keep('boxfy_notified_news', seenNews.slice(-60));
+  renderNews();
+}
+function renderNews() {
+  const top = pool.slice(0, 5);
+  if (top.length) {
+    $('slider').innerHTML = top.map((n, i) => `<div class="slide ${i ? '' : 'on'}" style="background-image:url('${esc(n.img)}')" onclick="go('news')"><span>${esc(n.title)}</span></div>`).join('');
+    $('h-news').innerHTML = pool.slice(0, 4).map(n => `<button class="nrow" onclick="openNews('${esc(n.id)}')"><img src="${esc(n.img)}" alt="" loading="lazy"><div><b>${esc(n.title)}</b><small>${esc(n.time)}</small></div></button>`).join('');
+  } else $('h-news').innerHTML = '<div class="empty">Habari hazijapatikana. Angalia mtandao kisha fungua app tena.</div>';
+  $('news').innerHTML = pool.slice(0, shown).map(n => { const on = liked.includes(n.id);
+    return `<article class="post" id="n-${esc(n.id)}"><div class="ph"><img src="${DP}" alt=""><div><b>MICKSTER VAULT <i class="fa-solid fa-circle-check"></i></b><small>${esc(n.time)}</small></div></div>
+    <div class="pb"><b>${esc(n.title)}</b><p>${esc(n.desc)}</p></div><img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.src='${IMG}'">
+    <div class="pa"><button class="${on ? 'on' : ''}" onclick="like('${esc(n.id)}')"><i class="fa-${on ? 'solid' : 'regular'} fa-thumbs-up"></i>${on ? 'Liked' : 'Like'}</button><button onclick="shareNews('${esc(n.id)}')"><i class="fa-solid fa-share"></i>Share</button></div></article>`; }).join('') || '<div class="empty">Inavuta habari za soka…</div>';
+  const b = $('more-btn'); b.disabled = shown >= pool.length; b.textContent = b.disabled ? 'Hakuna habari zaidi kwa sasa' : 'Read more'; b.style.opacity = b.disabled ? .5 : 1;
+}
+let sIdx = 0; setInterval(() => { const s = $('slider').children; if (s.length > 1 && page === 'home' && !document.hidden) { s[sIdx % s.length].classList.remove('on'); sIdx++; s[sIdx % s.length].classList.add('on'); } }, 4000);
+function moreNews() { shown = Math.min(shown + 5, pool.length); renderNews(); }
+function like(id) { liked = liked.includes(id) ? liked.filter(x => x !== id) : [...liked, id]; keep('boxfy_liked_news', liked); renderNews(); }
+function openNews(id) { const i = pool.findIndex(n => n.id === id); if (i >= shown) shown = i + 1; go('news'); renderNews(); setTimeout(() => $('n-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
+function shareNews(id) { const n = pool.find(x => x.id === id); if (!n) return; const t = `${n.title}\n\n${n.desc}${n.link ? '\n' + n.link : ''}\n\n— MICKSTER VAULT`;
+  if (navigator.share) navigator.share({ title: n.title, text: t }).catch(() => {}); else open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); }
+
+/* TOOL UPDATES from Firebase */
+async function loadUpdates() {
+  let items = [];
+  try {
+    const [{ initializeApp }, { getDatabase, ref, get }] = await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'), import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js')]);
+    const db = getDatabase(initializeApp({ apiKey: 'AIzaSyBXLW5Vq7dbpxh750DGCIia-camkIiJ1S8', authDomain: 'moby-42aca.firebaseapp.com', databaseURL: 'https://moby-42aca-default-rtdb.firebaseio.com', projectId: 'moby-42aca', appId: '1:170893692184:web:1ea7276b746260789da26d' }));
+    const [u, a, g] = await Promise.all(['app_update', 'mv_admin_notifications', 'mv_notifications/all'].map(p => get(ref(db, p)).catch(() => null)));
+    const uv = u?.val(); if (uv && uv.active !== false && (uv.title || uv.message)) items.push({ title: uv.title || 'Update', desc: uv.message || '', ts: +uv.createdAt || Date.now() });
+    [a, g].forEach(s => Object.values(s?.val() || {}).forEach(n => { if (n && (n.title || n.body || n.message)) items.push({ title: n.title || 'Tool', desc: n.body || n.message || '', ts: +(n.createdAt || n.ts || 0) }); }));
+  } catch (_) {}
+  items.sort((x, y) => y.ts - x.ts);
+  $('updates').innerHTML = items.length ? items.slice(0, 10).map(n => `<div class="li" style="padding:12px 0;align-items:flex-start"><span class="ico" style="background:var(--green)"><i class="fa-solid fa-bell"></i></span><div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(n.title)}</b><div style="color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px">${esc(n.desc)}</div></div></div>`).join('') : '<div class="empty">Hakuna updates mpya kwa sasa.</div>';
+}
+
+/* START */
+setLang(lang); history.replaceState({ p: 'home' }, '');
+loadV(false); loadA(false); loadStatus(false); renderV(); renderA(); renderS();
+loadSlip(); loadNews(); loadUpdates(); callB('scheduleDailySlip', 7, 0);
+let curDay = today(); setInterval(() => { if (today() !== curDay) { curDay = today(); sd = curDay; } loadSlip(); }, 6e4);
+</script>
 </body>
 </html>
