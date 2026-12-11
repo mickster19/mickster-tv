@@ -1473,6 +1473,7 @@ function pushMatchAlert(uniqueKey, title, body, img = '') {
 }
 function processMatchStateNotifications(match) {
   if (!match || !match.id) return;
+  if (!pinnedMatchIds.includes(match.id)) return;
   const prev = matchSnapshots[match.id];
   const hsNum = Number(match.hs);
   const asNum = Number(match.as);
@@ -1511,7 +1512,8 @@ function processMatchStateNotifications(match) {
   keep('mk_match_snaps', matchSnapshots);
 }
 async function pollLiveEventsForAlerts(matches) {
-  const targets = matches.filter(m => m.source === 'espn' && m.leagueSlug && m.eventId && (m.status === 'LIVE' || pinnedMatchIds.includes(m.id))).slice(0, 8);
+  if (!pinnedMatchIds.length) return;
+  const targets = matches.filter(m => m.source === 'espn' && m.leagueSlug && m.eventId && pinnedMatchIds.includes(m.id)).slice(0, 8);
   await Promise.allSettled(targets.map(async m => {
     try {
       const r = await fetch(LS_APIS.espnSummary(m.leagueSlug, m.eventId));
