@@ -54,7 +54,7 @@ a{color:inherit;text-decoration:none}
 .li small{color:var(--muted);font-size:12px}
 .li.on .n{color:var(--green);font-weight:700}
 .ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;object-fit:cover}
-.empty{padding:28px 18px;text-align:center;color:var(--muted);font-size:14px}
+.empty{padding:28px 18px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
 .stage{position:relative;background:#000;margin:0 12px 10px;border-radius:16px;overflow:hidden;aspect-ratio:16/9}
 .stage video{width:100%;height:100%;object-fit:contain;transition:transform .2s}
 .sub{position:absolute;left:8px;right:8px;bottom:40px;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none}
@@ -65,10 +65,9 @@ a{color:inherit;text-decoration:none}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px}
 .st{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#000}
 .st img,.st video{width:100%;height:100%;object-fit:cover}
-.st a{position:absolute;right:6px;bottom:6px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center}
+.st a{position:absolute;right:6px;bottom:6px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center}
 .st a.ok{background:var(--green)}
 .st .v{position:absolute;left:7px;top:6px;color:#fff;font-size:12px;text-shadow:0 1px 2px #000}
-.st .src{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px}
 .mini{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--card);border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.14);z-index:45}
 .mini .n{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:4px;cursor:pointer}
 .toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;z-index:90;opacity:0;transition:.2s;pointer-events:none;max-width:86vw;text-align:center}
@@ -193,7 +192,7 @@ iframe.full{width:100%;height:calc(100vh - 70px);border:0;display:block}
 </main>
 
 <div id="sheet-video" class="sheet hidden">
- <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Videos</h3><button class="ib" onclick="loadV(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
+ <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Videos</h3><button class="ib" onclick="pick('video')" aria-label="Chagua video"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadV(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
  <div id="v-player" class="hidden">
   <div class="stage"><video id="vid" controls playsinline></video><div class="sub" id="sub"></div></div>
   <div class="ctr">
@@ -211,7 +210,7 @@ iframe.full{width:100%;height:calc(100vh - 70px);border:0;display:block}
 </div>
 
 <div id="sheet-music" class="sheet hidden">
- <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Music</h3><button class="ib" onclick="loadA(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
+ <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Music</h3><button class="ib" onclick="pick('music')" aria-label="Chagua nyimbo"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadA(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
  <div class="ctr" id="sort"><button data-s="size" onclick="sortA('size')">Largest → Smallest</button><button data-s="new" onclick="sortA('new')">Newest</button><button class="on" data-s="az" onclick="sortA('az')">A to Z</button><button data-s="za" onclick="sortA('za')">Z to A</button></div>
  <div class="list" id="m-list"></div>
 </div>
@@ -225,8 +224,7 @@ iframe.full{width:100%;height:calc(100vh - 70px);border:0;display:block}
  </div>
 
 <div id="sheet-status" class="sheet hidden">
- <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Status</h3><button class="ib" onclick="loadStatus(true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
- <div class="ctr"><button class="on" data-f="all" onclick="setSF('all')">Zote</button><button data-f="wa" onclick="setSF('wa')"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button><button data-f="wb" onclick="setSF('wb')"><i class="fa-solid fa-briefcase"></i> Business</button></div>
+ <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Status (Zote)</h3><button class="ib" onclick="pick('status')" aria-label="Chagua status"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadStatus(true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
  <div class="sgrid" id="s-grid"></div>
 </div>
 
@@ -239,7 +237,7 @@ iframe.full{width:100%;height:calc(100vh - 70px);border:0;display:block}
  <div class="sh"><button class="ib" onclick="closeSheet()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3 data-i="settings">Settings</h3></div>
  <section class="card"><div class="ch"><h2>Dark / White</h2></div><div class="seg"><button id="t-light" onclick="applyTheme('light')"><i class="fa-solid fa-sun"></i> White</button><button id="t-dark" onclick="applyTheme('dark')"><i class="fa-solid fa-moon"></i> Dark</button></div></section>
  <section class="card"><div class="ch"><h2>Language</h2></div><div class="seg"><button id="l-sw" onclick="setLang('sw')">Kiswahili</button><button id="l-en" onclick="setLang('en')">English</button></div></section>
- <section class="card"><div class="ch"><h2>Permissions</h2></div><p style="font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5">Media (video, music, picha), notifications, microphone na storage.</p><button class="pill" style="width:100%;padding:11px" onclick="askPerms(true)" id="nt-btn">Ruhusu zote</button></section>
+ <section class="card"><div class="ch"><h2>Permissions</h2></div><p style="font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5">Files, Media (video, music, picha, status), Notifications, Microphone na Storage.</p><button class="pill" style="width:100%;padding:11px" onclick="askPerms(true)" id="nt-btn">Ruhusu zote</button></section>
  <div class="list">
   <a class="li" href="https://whatsapp.com/channel/0029Vb6MUtB6hENv28MTkw35" target="_blank" rel="noopener"><span class="ico" style="background:#25d366"><i class="fa-brands fa-whatsapp"></i></span><span class="n">WhatsApp Channel</span></a>
   <a class="li" href="https://youtube.com/@mickstertz" target="_blank" rel="noopener"><span class="ico" style="background:#ff0000"><i class="fa-brands fa-youtube"></i></span><span class="n">YouTube</span></a>
@@ -273,9 +271,9 @@ iframe.full{width:100%;height:calc(100vh - 70px);border:0;display:block}
 </div>
 <audio id="aud"></audio>
 <div class="toast" id="toast"></div>
-<input type="file" id="in-video" accept="video/*" multiple hidden>
-<input type="file" id="in-music" accept="audio/*" multiple hidden>
-<input type="file" id="in-status" accept="image/*,video/*" multiple hidden>
+<input type="file" id="in-video" accept="video/*,.mp4,.mkv,.3gp,.webm,.mov" multiple hidden>
+<input type="file" id="in-music" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" multiple hidden>
+<input type="file" id="in-status" accept="image/*,video/*,.jpg,.jpeg,.png,.webp,.mp4,.3gp" multiple hidden>
 <input type="file" id="in-sub" accept=".srt,.vtt,.txt" hidden>
 
 <script>
@@ -291,18 +289,44 @@ const mb = b => b ? (b / 1048576).toFixed(1) + ' MB' : '';
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const hhmm = iso => { const d = new Date(iso); return isNaN(d) ? 'Leo' : `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); }
-function bridge(fn) { try { const B = window.AndroidBridge; if (B && typeof B[fn] === 'function') { const l = JSON.parse(B[fn]() || '[]'); if (Array.isArray(l)) return l; } } catch (_) {} return null; }
-function callB(fn, ...a) { try { const B = window.AndroidBridge; if (B && typeof B[fn] === 'function') B[fn](...a); } catch (_) {} }
+function bridges() { return [window.AndroidBridge, window.Android, window.AppBridge].filter(Boolean); }
+function bridge(fns) {
+  const list = Array.isArray(fns) ? fns : [fns];
+  for (const B of bridges()) {
+    for (const fn of list) {
+      try {
+        if (typeof B[fn] === 'function') {
+          const raw = B[fn]();
+          const l = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw;
+          if (Array.isArray(l)) return l;
+        }
+      } catch (_) {}
+    }
+  }
+  return null;
+}
+function callB(fns, ...a) {
+  const list = Array.isArray(fns) ? fns : [fns];
+  for (const B of bridges()) {
+    for (const fn of list) {
+      try { if (typeof B[fn] === 'function') { B[fn](...a); return; } } catch (_) {}
+    }
+  }
+}
 function pick(k) { $('in-' + k).value = ''; $('in-' + k).click(); }
 
-/* PERMISSIONS: media, notifications, microphone, storage */
+/* PERMISSIONS: files, media, notifications, microphone, storage */
 function askPerms(manual) {
-  const B = window.AndroidBridge, f = ['requestAllPermissions', 'requestPermissions'].find(x => B && typeof B[x] === 'function');
-  if (f) { try { B[f](); } catch (_) {} }
+  const permFns = ['requestAllPermissions', 'requestPermissions', 'requestMediaPermissions', 'requestStoragePermissions', 'requestNotificationPermission'];
+  let called = false;
+  for (const B of bridges()) {
+    for (const fn of permFns) {
+      try { if (typeof B[fn] === 'function') { B[fn](); called = true; } } catch (_) {}
+    }
+  }
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
-  if (manual) toast(f ? 'Ruhusa zimeombwa' : 'Ruhusa za kifaa zinaombwa na app');
+  if (manual) toast(called ? 'Ruhusa za files, media na notifications zimeombwa' : 'Hakikisha ruhusa za Files, Media, Mic na Notifications zimewashwa');
 }
-function hasPerm() { return !window.AndroidBridge || bridge('getStorageMusic') !== null; }
 addEventListener('click', () => { if (!load('mk_perm', 0)) { keep('mk_perm', 1); askPerms(); } }, { once: true });
 askPerms();
 
@@ -326,27 +350,45 @@ function go(p) { if (cur) closeSheet(); if (p === page) return; showPage(p); his
 function openSheet(k) {
   const was = cur; if (cur) $('sheet-' + cur).classList.add('hidden');
   cur = k; $('sheet-' + k).classList.remove('hidden'); setNav(); syncMic();
-  if (k === 'video') loadV(!V.length);
-  if (k === 'music') loadA(!A.length);
-  if (k === 'status') loadStatus(!S.length);
+  if (k === 'video') loadV(true);
+  if (k === 'music') loadA(true);
+  if (k === 'status') loadStatus(true);
   if (k === 'scores' && !$('ls').src) $('ls').src = LS_URL;
   if (!was) history.pushState({ s: k }, '');
 }
 function closeSheet(fromPop) { if (!cur) return; $('sheet-' + cur).classList.add('hidden'); cur = null; setNav(); syncMic(); if (fromPop !== true) { skipPop = true; history.back(); } }
 addEventListener('popstate', () => { if (skipPop) { skipPop = false; return; } if (cur) closeSheet(true); else if (page !== 'home') showPage('home'); });
 
-/* VIDEOS: list shows automatically from device storage */
+/* VIDEOS: list from device storage + file fallback */
 let V = [], vi = -1, A = [], ai = -1, S = [], z = 1, cues = [], lastCue = null;
-function loadV(ask, force) {
-  const l = bridge('getStorageVideos');
-  if (l && l.length) { V = l; renderV(); }
-  else if (l && !l.length) { askPerms(); renderV(); if (force) toast('Hakuna video, hakikisha ruhusa ya Media'); }
-  else if (ask) pick('video');
+function normMedia(x, fallback) {
+  if (!x) return null;
+  if (typeof x === 'string') return { name: x.split('/').pop() || fallback, url: x, size: 0 };
+  const url = x.url || x.uri || x.contentUri || x.path || '';
+  const name = x.name || x.title || x.displayName || (url ? url.split('/').pop() : '') || fallback;
+  return { name, size: Number(x.size || 0), lastModified: Number(x.lastModified || x.dateModified || 0), url, path: x.path || url, type: x.type || x.mimeType || '' };
 }
-$('in-video').onchange = e => { V = [...e.target.files].map(f => ({ name: f.name, size: f.size, url: URL.createObjectURL(f) })); vi = -1; renderV(); };
+function loadV(ask, force) {
+  const raw = bridge(['getStorageVideos', 'getVideos', 'getAllVideos']);
+  if (raw && raw.length) {
+    V = raw.map((x, i) => normMedia(x, `Video ${i + 1}`)).filter(Boolean);
+    renderV();
+    return;
+  }
+  renderV();
+  if (force) { askPerms(); toast('Inatafuta video… unaweza pia kugusa ikoni ya folda kuchagua'); }
+  else if (ask && !V.length) pick('video');
+}
+$('in-video').onchange = e => {
+  const added = [...e.target.files].map(f => ({ name: f.name, size: f.size, lastModified: f.lastModified, url: URL.createObjectURL(f), type: f.type }));
+  if (!added.length) return;
+  V = added; vi = -1; renderV(); playV(0);
+};
 function renderV() {
   $('c-video').textContent = V.length || '—';
-  $('v-list').innerHTML = V.length ? V.map((v, i) => `<button class="li ${i === vi ? 'on' : ''}" onclick="playV(${i})"><span class="ico" style="background:#8b5cf6"><i class="fa-solid fa-play"></i></span><span class="n">${esc(v.name)}</span><small>${mb(v.size)}</small></button>`).join('') : `<div class="empty">Inatafuta videos… Hakikisha umeruhusu Media kwenye Settings.</div>`;
+  $('v-list').innerHTML = V.length
+    ? V.map((v, i) => `<button class="li ${i === vi ? 'on' : ''}" onclick="playV(${i})"><span class="ico" style="background:#8b5cf6"><i class="fa-solid fa-play"></i></span><span class="n">${esc(v.name)}</span><small>${mb(v.size)}</small></button>`).join('')
+    : `<div class="empty">Hakuna video zilizopatikana kwenye orodha. Gusa ikoni ya <b>folda</b> juu kufungua video kutoka kwenye simu.</div>`;
 }
 function playV(i) {
   if (!V.length) return; if (!aud.paused) aud.pause();
@@ -398,7 +440,7 @@ function target() { return cur === 'video' ? vid : aud; }
 function toggleVoice() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { toast('Simu hii haina voice recognition'); return; }
-  vOn = !vOn; $('mic').classList.toggle('on', vOn); callB('setVoiceAssistant', vOn);
+  vOn = !vOn; $('mic').classList.toggle('on', vOn); callB(['setVoiceAssistant', 'setVoice'], vOn);
   if (!vOn) { try { rec.stop(); } catch (_) {} toast('Sound Assistant imezimwa'); return; }
   rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = false;
   rec.onresult = e => { const c = e.results[e.results.length - 1][0].transcript.toLowerCase().trim(); const hit = CMDS.find(([re]) => re.test(c)); if (hit) { hit[2](target()); toast('🎙 ' + hit[1]); } else toast('🎙 "' + c + '"'); };
@@ -407,14 +449,27 @@ function toggleVoice() {
 }
 window.mtVoice = c => { if (!['video', 'music', 'np'].includes(cur)) return; const hit = CMDS.find(([re]) => re.test(String(c).toLowerCase())); if (hit) hit[2](target()); };
 
-/* MUSIC: list shows automatically from device storage */
+/* MUSIC: list from device storage + file fallback */
 function loadA(ask, force) {
-  const l = bridge('getStorageMusic');
-  if (l && l.length) { A = l; sortA('az'); }
-  else if (l && !l.length) { askPerms(); renderA(); if (force) toast('Hakuna nyimbo, hakikisha ruhusa ya Media'); }
-  else if (ask) pick('music');
+  const raw = bridge(['getStorageMusic', 'getMusic', 'getAllMusic', 'getAudios']);
+  if (raw && raw.length) {
+    A = raw.map((x, i) => {
+      const m = normMedia(x, `Wimbo ${i + 1}`);
+      m.name = m.name.replace(/\.[^.]+$/, '');
+      return m;
+    }).filter(Boolean);
+    sortA('az');
+    return;
+  }
+  renderA();
+  if (force) { askPerms(); toast('Inatafuta nyimbo… unaweza pia kugusa ikoni ya folda kuchagua'); }
+  else if (ask && !A.length) pick('music');
 }
-$('in-music').onchange = e => { A = [...e.target.files].map(f => ({ name: f.name.replace(/\.[^.]+$/, ''), size: f.size, lastModified: f.lastModified, url: URL.createObjectURL(f) })); ai = -1; sortA('az'); };
+$('in-music').onchange = e => {
+  const added = [...e.target.files].map(f => ({ name: f.name.replace(/\.[^.]+$/, ''), size: f.size, lastModified: f.lastModified, url: URL.createObjectURL(f), type: f.type }));
+  if (!added.length) return;
+  A = added; ai = -1; sortA('az'); playA(0);
+};
 function sortA(m) {
   const c = A[ai];
   A.sort({ az: (a, b) => a.name.localeCompare(b.name), za: (a, b) => b.name.localeCompare(a.name), new: (a, b) => (b.lastModified || 0) - (a.lastModified || 0), size: (a, b) => (b.size || 0) - (a.size || 0) }[m]);
@@ -423,8 +478,8 @@ function sortA(m) {
 function renderA() {
   $('c-music').textContent = A.length || '—';
   $('mu-all').textContent = A.length ? `Nyimbo zote ${A.length} ›` : 'Nyimbo zote ›';
-  $('mu-top').innerHTML = A.length ? A.slice(0, 2).map((t, i) => `<button class="tr" onclick="playA(${i})"><span>${esc(t.name)}</span><i class="fa-regular fa-circle-play" style="font-size:22px"></i></button>`).join('') : `<div class="tr" style="color:var(--muted)"><span>Gusa Tap to play kuleta nyimbo</span></div>`;
-  $('m-list').innerHTML = A.length ? A.map((t, i) => `<button class="li ${i === ai ? 'on' : ''}" onclick="playA(${i})"><span class="ico" style="background:#f43f5e"><i class="fa-solid fa-${i === ai && !aud.paused ? 'volume-high' : 'music'}"></i></span><span class="n">${esc(t.name)}</span><small>${mb(t.size)}</small></button>`).join('') : `<div class="empty">Inatafuta nyimbo… Hakikisha umeruhusu Media kwenye Settings.</div>`;
+  $('mu-top').innerHTML = A.length ? A.slice(0, 2).map((t, i) => `<button class="tr" onclick="playA(${i})"><span>${esc(t.name)}</span><i class="fa-regular fa-circle-play" style="font-size:22px"></i></button>`).join('') : `<div class="tr" style="color:var(--muted)"><span>Gusa Tap to play kuchagua nyimbo</span></div>`;
+  $('m-list').innerHTML = A.length ? A.map((t, i) => `<button class="li ${i === ai ? 'on' : ''}" onclick="playA(${i})"><span class="ico" style="background:#f43f5e"><i class="fa-solid fa-${i === ai && !aud.paused ? 'volume-high' : 'music'}"></i></span><span class="n">${esc(t.name)}</span><small>${mb(t.size)}</small></button>`).join('') : `<div class="empty">Hakuna nyimbo zilizopatikana kwenye orodha. Gusa ikoni ya <b>folda</b> juu kuchagua nyimbo za simu.</div>`;
 }
 function quickPlay() { if (A.length) playA(ai >= 0 ? ai : 0); else { openSheet('music'); } }
 function playA(i) {
@@ -432,7 +487,7 @@ function playA(i) {
   ai = (i + A.length) % A.length; const t = A[ai], pa = splitName(t.name), art = pa.artist || 'MICKSTER VAULT';
   aud.src = t.url; aud.play().catch(() => {});
   $('mini').classList.remove('hidden'); $('mini-n').textContent = t.name; $('np-t').textContent = pa.title; $('np-a').textContent = art;
-  callB('showNowPlaying', pa.title, art); callB('enableBackgroundAudio', true);
+  callB(['showNowPlaying'], pa.title, art); callB(['enableBackgroundAudio'], true);
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: pa.title, artist: art });
     [['play', () => aud.play()], ['pause', () => aud.pause()], ['nexttrack', () => stepA(1)], ['previoustrack', () => stepA(-1)]].forEach(([k, fn]) => { try { navigator.mediaSession.setActionHandler(k, fn); } catch (_) {} });
@@ -474,35 +529,55 @@ function splitName(name) {
   return p.length > 1 ? { artist: clean(p[0]).split(/,| x | & /i)[0].trim(), title: clean(p.slice(1).join(' ')) } : { artist: '', title: clean(p[0]) };
 }
 
-/* STATUS SAVER */
-let saved = load('mt_saved', []), sf = 'all';
-const isVid = s => /\.(mp4|3gp|mkv|webm)$/i.test(s.name || '') || String(s.type || '').startsWith('video/');
-const srcType = s => /business|w4b/i.test(`${s.source || ''} ${s.path || ''}`) ? 'wb' : 'wa';
-function setSF(f) { sf = f; document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f)); renderS(); }
+/* STATUS SAVER: WhatsApp Messenger + Business combined into one list */
+let saved = load('mt_saved', []);
+const isVid = s => /\.(mp4|3gp|mkv|webm|mov)$/i.test(s.name || s.url || '') || String(s.type || '').startsWith('video/');
 function loadStatus(ask) {
-  let l = bridge('getAllWhatsAppStatuses');
-  if (!l) { const wa = bridge('getWhatsAppStatuses'), wb = bridge('getBusinessStatuses'); if (wa || wb) l = [...(wa || []).map(x => ({ source: 'WhatsApp', ...x })), ...(wb || []).map(x => ({ source: 'Business', ...x }))]; }
-  if (l) S = l; renderS(); if (!l && ask && !S.length) pick('status');
+  let l = bridge(['getAllWhatsAppStatuses', 'getWhatsAppStatusesCombined', 'getStatuses']);
+  if (!l) {
+    const wa = bridge(['getWhatsAppStatuses']), wb = bridge(['getBusinessStatuses', 'getWhatsAppBusinessStatuses']);
+    if (wa || wb) l = [...(wa || []), ...(wb || [])];
+  }
+  if (l && l.length) {
+    S = l.map((x, i) => normMedia(x, `Status ${i + 1}`)).filter(Boolean);
+    renderS();
+    return;
+  }
+  renderS();
+  if (ask && !S.length) askPerms();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadStatus(false); loadSlip(); } });
-$('in-status').onchange = e => { S = [...e.target.files].map(f => ({ name: f.name, type: f.type, url: URL.createObjectURL(f) })); renderS(); };
+$('in-status').onchange = e => {
+  const added = [...e.target.files].map(f => ({ name: f.name, type: f.type, url: URL.createObjectURL(f) }));
+  if (added.length) { S = added; renderS(); }
+};
 function renderS() {
   const uns = S.filter(s => !saved.includes(s.name)).length;
   $('c-status').textContent = S.length || '—';
-  $('st-count').innerHTML = S.length ? `<b>${uns}</b> unsaved` : '<span style="color:var(--muted)">Status za watu</span>';
+  $('st-count').innerHTML = S.length ? `<b>${uns}</b> unsaved` : '<span style="color:var(--muted)">Status za WhatsApp</span>';
   $('st-stack').innerHTML = (S.length ? S.slice(0, 3) : [{}, {}, {}]).map(s => s.url && !isVid(s) ? `<img src="${esc(s.url)}" alt="">` : '<div></div>').join('');
-  const list = S.map((s, i) => [s, i]).filter(([s]) => sf === 'all' || srcType(s) === sf);
-  $('s-grid').innerHTML = list.length ? list.map(([s, i]) => { const ok = saved.includes(s.name);
-    const media = isVid(s) ? `<video src="${esc(s.url)}#t=0.5" muted playsinline preload="metadata"></video><span class="v"><i class="fa-solid fa-play"></i></span>` : `<img src="${esc(s.url)}" alt="" loading="lazy">`;
-    return `<div class="st">${media}<span class="src">${srcType(s) === 'wb' ? 'Business' : 'WhatsApp'}</span><a href="${esc(s.url)}" download="${esc(s.name)}" class="${ok ? 'ok' : ''}" onclick="markSaved(${i})" aria-label="Save"><i class="fa-solid fa-${ok ? 'check' : 'download'}"></i></a></div>`; }).join('')
-    : `<div class="empty" style="grid-column:1/-1">Hakuna status bado. Fungua status kwenye WhatsApp au WhatsApp Business kwanza, kisha rudi hapa.</div>`;
+  $('s-grid').innerHTML = S.length
+    ? S.map((s, i) => {
+        const ok = saved.includes(s.name);
+        const media = isVid(s)
+          ? `<video src="${esc(s.url)}#t=0.5" muted playsinline preload="metadata"></video><span class="v"><i class="fa-solid fa-play"></i></span>`
+          : `<img src="${esc(s.url)}" alt="" loading="lazy">`;
+        return `<div class="st">${media}<a href="${esc(s.url)}" download="${esc(s.name)}" class="${ok ? 'ok' : ''}" onclick="markSaved(${i})" aria-label="Save"><i class="fa-solid fa-${ok ? 'check' : 'download'}"></i></a></div>`;
+      }).join('')
+    : `<div class="empty" style="grid-column:1/-1">Hakuna status zilizopatikana bado. Fungua status kwenye WhatsApp au WhatsApp Business, hakikisha ruhusa za Files/Media zimewashwa, au gusa ikoni ya <b>folda</b> juu.</div>`;
 }
-function markSaved(i) { const s = S[i]; if (!s) return; callB('saveStatus', s.path || s.url, s.name); if (!saved.includes(s.name)) { saved.push(s.name); keep('mt_saved', saved.slice(-500)); } toast('Imehifadhiwa'); setTimeout(renderS, 60); }
+function markSaved(i) {
+  const s = S[i]; if (!s) return;
+  callB(['saveStatus', 'saveWhatsAppStatus'], s.path || s.url, s.name);
+  if (!saved.includes(s.name)) { saved.push(s.name); keep('mt_saved', saved.slice(-500)); }
+  toast('Status imehifadhiwa');
+  setTimeout(renderS, 60);
+}
 
 /* NOTIFICATIONS (DP image only for news) */
 function notify(title, body, img = '') {
-  callB('notify', String(title), String(body || ''), img);
-  if (!window.AndroidBridge && 'Notification' in window && Notification.permission === 'granted') try { new Notification(title, { body, ...(img ? { icon: img } : {}), tag: 'mickster' }); } catch (_) {}
+  callB(['notify', 'showNotification'], String(title), String(body || ''), img);
+  if (!bridges().length && 'Notification' in window && Notification.permission === 'granted') try { new Notification(title, { body, ...(img ? { icon: img } : {}), tag: 'mickster' }); } catch (_) {}
 }
 
 /* BETTING BRANDS */
@@ -661,7 +736,7 @@ async function loadUpdates() {
 /* START */
 setLang(lang); history.replaceState({ p: 'home' }, '');
 loadV(false); loadA(false); loadStatus(false); renderV(); renderA(); renderS();
-loadSlip(); loadNews(); loadUpdates(); callB('scheduleDailySlip', 7, 0);
+loadSlip(); loadNews(); loadUpdates(); callB(['scheduleDailySlip'], 7, 0);
 let curDay = today(); setInterval(() => { if (today() !== curDay) { curDay = today(); sd = curDay; } loadSlip(); }, 6e4);
 </script>
 </body>
