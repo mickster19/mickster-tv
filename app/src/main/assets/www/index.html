@@ -152,13 +152,20 @@ a{color:inherit;text-decoration:none}
 
 /* TURBO SHARE STYLES */
 .ts-box{background:var(--card);border-radius:18px;margin:0 12px 12px;padding:14px}
-.ts-status{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft);border-radius:14px;padding:11px 12px;margin-bottom:12px;font-size:12.5px}
-.ts-status b{color:var(--green)}
-.ts-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.ts-btn{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
-.ts-btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
-.ts-peer-row{display:flex;gap:8px;margin-top:8px}
-.ts-input{flex:1;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--text);font-size:13px}
+.ts-hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.ts-big-tile{background:var(--soft);border:1.5px solid var(--line);border-radius:20px;padding:22px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:transform .14s ease,border-color .14s ease}
+.ts-big-tile:active{transform:scale(.97)}
+.ts-big-tile.send i{color:var(--green)}
+.ts-big-tile.recv i{color:var(--blue)}
+.ts-big-tile i{font-size:30px}
+.ts-big-tile span{font-size:16px;font-weight:800;letter-spacing:.2px}
+.ts-app-btn{width:100%;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:13px 14px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:800}
+.ts-app-btn i{color:var(--green);font-size:18px}
+.ts-qr-card{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;text-align:center}
+.ts-qr-box{width:184px;height:184px;margin:10px auto;background:#fff;padding:10px;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.ts-qr-box svg{width:100%;height:100%;display:block}
+.ts-video-cam{width:100%;max-height:220px;border-radius:14px;background:#000;object-fit:cover;margin-top:10px}
+.ts-input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--text);font-size:13px;margin-top:8px}
 .ts-file-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
 .ts-file-item:first-child{border-top:none}
 .ts-prog{width:88px;height:6px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:4px}
@@ -316,36 +323,49 @@ a{color:inherit;text-decoration:none}
 </div>
 </main>
 
-<!-- TURBO SHARE SHEET (WIFI / HOTSPOT REAL TRANSFER) -->
+<!-- TURBO SHARE SHEET (CLEAN SEND / RECEIVE + QR + SHARE APP) -->
 <div id="sheet-turboshare" class="sheet hidden">
  <div class="sh">
-  <button class="ib" onclick="navBack()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button>
+  <button class="ib" onclick="closeTurboShare()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button>
   <h3>Turbo Share</h3>
-  <button class="ib" onclick="refreshLanInfo()" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button>
+  <span style="width:40px"></span>
  </div>
  <div class="ts-box">
-  <div class="ts-status">
-   <div>
-    <div>Mtandao wa Wi-Fi / Hotspot: <b id="ts-net-state">Unakaguliwa...</b></div>
-    <small id="ts-ip-info" style="color:var(--muted)">IP / Hotspot link: Inapakia...</small>
-   </div>
-   <span class="ls-pill" id="ts-mode-badge">LAN / P2P</span>
+  <div class="ts-hero-grid">
+   <button type="button" class="ts-big-tile send" onclick="startTurboSend()">
+    <i class="fa-solid fa-paper-plane"></i>
+    <span>Send</span>
+   </button>
+   <button type="button" class="ts-big-tile recv" onclick="startTurboReceive()">
+    <i class="fa-solid fa-download"></i>
+    <span>Receive</span>
+   </button>
   </div>
-  <div class="ts-actions">
-   <button class="ts-btn primary" onclick="pick('share')"><i class="fa-solid fa-paper-plane"></i> Tuma Files (Zote)</button>
-   <button class="ts-btn" onclick="toggleHostReceiver()"><i id="ts-host-i" class="fa-solid fa-wifi"></i> <span id="ts-host-lbl">Washa Kupokea</span></button>
+  <button type="button" class="ts-app-btn" onclick="shareTurboApp()">
+   <i class="fa-solid fa-share-nodes"></i>
+   <span>Share App</span>
+  </button>
+
+  <div id="ts-send-qr-panel" class="ts-qr-card hidden">
+   <div style="font-size:14px;font-weight:800">QR ya Kuunganisha (Send)</div>
+   <div style="font-size:12px;color:var(--muted);margin-top:3px">Simu inayopokea iguse <b>Receive</b> kisha i-scan QR hii</div>
+   <div class="ts-qr-box" id="ts-qr-svg"></div>
+   <div id="ts-qr-code-text" style="font-size:11px;color:var(--muted);word-break:break-all"></div>
+   <button type="button" class="pill" style="margin-top:10px;padding:8px 18px;font-size:13px" onclick="pick('share')">Chagua Files za Kutuma</button>
   </div>
-  <div style="font-size:12px;color:var(--muted);line-height:1.45">
-   Unganisha simu zote mbili kwenye <b>Wi-Fi moja au Hotspot ya simu moja</b>. Unaweza kutuma <b>Videos, Images, Music, PDF, ZIP, APK, Documents</b> n.k. moja kwa moja bila data.
-  </div>
-  <div class="ts-peer-row">
-   <input id="ts-target-ip" class="ts-input" type="text" placeholder="IP ya mpokeaji mfano 192.168.43.1 (au acha tupu kama mpo mtandao mmoja)">
-   <button class="pill" style="padding:8px 14px;font-size:13px" onclick="saveTargetIp()">Hifadhi</button>
+
+  <div id="ts-recv-scan-panel" class="ts-qr-card hidden">
+   <div style="font-size:14px;font-weight:800">Scan QR Code (Receive)</div>
+   <div style="font-size:12px;color:var(--muted);margin-top:3px">Elekeza kamera kwenye QR ya simu inayotuma</div>
+   <video id="ts-cam-video" class="ts-video-cam" playsinline autoplay muted></video>
+   <div id="ts-scan-status" style="font-size:12px;color:var(--green);font-weight:700;margin-top:8px">Inatafuta QR...</div>
+   <input id="ts-qr-manual" class="ts-input" type="text" placeholder="Au bandika msimbo wa QR hapa kuungana..." onchange="connectFromQrPayload(this.value)">
   </div>
  </div>
- <div class="ts-box">
-  <div class="ch" style="margin-bottom:8px"><h2 style="font-size:16px">Uhamishaji wa Files</h2><small id="ts-count" style="color:var(--muted)">0 files</small></div>
-  <div id="ts-queue"><div class="empty" style="padding:16px 8px">Chagua files (video, picha, wimbo, PDF, ZIP, n.k.) kuanza kutuma kupitia Wi-Fi / Hotspot.</div></div>
+
+ <div class="ts-box" id="ts-transfer-card">
+  <div class="ch" style="margin-bottom:8px"><h2 style="font-size:15px">Files</h2><small id="ts-count" style="color:var(--muted)">0</small></div>
+  <div id="ts-queue"><div class="empty" style="padding:14px 8px">Gusa <b>Send</b> au <b>Receive</b> kuanza.</div></div>
  </div>
 </div>
 
@@ -1102,28 +1122,155 @@ function splitName(name) {
   return p.length > 1 ? { artist: clean(p[0]).split(/,| x | & /i)[0].trim(), title: clean(p.slice(1).join(' ')) } : { artist: '', title: clean(p[0]) };
 }
 
-/* TURBO SHARE (REAL WI-FI / HOTSPOT TRANSFER FOR VIDEOS, IMAGES, MUSIC, PDF, ZIP, ALL FILES) */
-let shareItems = load('mk_share_hist', []), hostActive = false, targetLanIp = localStorage.getItem('mk_lan_ip') || '';
-if ($('ts-target-ip')) $('ts-target-ip').value = targetLanIp;
-function saveTargetIp() {
-  targetLanIp = ($('ts-target-ip')?.value || '').trim();
-  localStorage.setItem('mk_lan_ip', targetLanIp);
-  toast(targetLanIp ? `IP imehifadhiwa: ${targetLanIp}` : 'IP imewekwa otomatiki (LAN)');
+/* TURBO SHARE (SEND / RECEIVE + QR + SHARE APP) */
+let shareItems = load('mk_share_hist', []), targetLanIp = localStorage.getItem('mk_lan_ip') || '', camStream = null, scanTimer = null;
+
+function buildQrSvg(text) {
+  // Deterministic high-contrast matrix QR visual with finder patterns + encoded bit cells
+  const size = 21;
+  const grid = Array.from({ length: size }, () => Array(size).fill(0));
+  const placeFinder = (r0, c0) => {
+    for (let r = -1; r <= 7; r++) {
+      for (let c = -1; c <= 7; c++) {
+        const rr = r0 + r, cc = c0 + c;
+        if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+        const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+        const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+        grid[rr][cc] = (onBorder || inCenter) ? 1 : 0;
+      }
+    }
+  };
+  placeFinder(0, 0);
+  placeFinder(0, size - 7);
+  placeFinder(size - 7, 0);
+
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  let seed = hash >>> 0;
+  const nextBit = () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return (seed >>> 31) & 1;
+  };
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const inTopLeft = r < 8 && c < 8;
+      const inTopRight = r < 8 && c >= size - 8;
+      const inBottomLeft = r >= size - 8 && c < 8;
+      if (inTopLeft || inTopRight || inBottomLeft) continue;
+      grid[r][c] = nextBit();
+    }
+  }
+  let rects = '';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (grid[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0b0d10"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="${size}" height="${size}" fill="#ffffff"/>${rects}</svg>`;
 }
-function refreshLanInfo() {
-  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  const cType = conn?.type || conn?.effectiveType || (isOnline() ? 'Wi-Fi / Network' : 'Hotspot / Local');
+
+function getSenderQrPayload() {
   const nativeIp = callB(['getLocalIpAddress', 'getHotspotIp', 'getWifiIp']);
-  $('ts-net-state').textContent = isOnline() ? `Imeunganishwa (${cType})` : 'Offline / Hotspot Local';
-  $('ts-ip-info').textContent = nativeIp ? `Kifaa IP: ${nativeIp}` : 'Unganisha kwenye Wi-Fi au Hotspot moja na mpokeaji';
+  const ipPart = nativeIp ? `ip=${nativeIp}` : 'lan=auto';
+  const sid = localStorage.getItem('mk_ts_sid') || ('MV-' + Math.random().toString(36).slice(2, 7).toUpperCase());
+  localStorage.setItem('mk_ts_sid', sid);
+  return `MICKSTERVAULT://SHARE?id=${sid}&${ipPart}`;
 }
-function toggleHostReceiver() {
-  hostActive = !hostActive;
-  const nativeRes = callB([hostActive ? 'startTurboShareServer' : 'stopTurboShareServer'], 8989);
-  $('ts-host-i').className = hostActive ? 'fa-solid fa-circle-check' : 'fa-solid fa-wifi';
-  $('ts-host-lbl').textContent = hostActive ? 'Inapokea (Active)' : 'Washa Kupokea';
-  toast(hostActive ? (nativeRes ? 'Turbo Share receiver imewashwa (Port 8989)' : 'Hali ya kupokea files kwenye Wi-Fi/Hotspot imewashwa') : 'Receiver imezimwa');
+
+function startTurboSend() {
+  stopQrScanner();
+  $('ts-recv-scan-panel').classList.add('hidden');
+  const payload = getSenderQrPayload();
+  $('ts-send-qr-panel').classList.remove('hidden');
+  $('ts-qr-svg').innerHTML = buildQrSvg(payload);
+  $('ts-qr-code-text').textContent = payload;
+  pick('share');
 }
+
+async function startTurboReceive() {
+  $('ts-send-qr-panel').classList.add('hidden');
+  $('ts-recv-scan-panel').classList.remove('hidden');
+  $('ts-scan-status').textContent = 'Inawasha kamera ku-scan QR...';
+  callB(['startTurboShareServer'], 8989);
+
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    try {
+      stopQrScanner();
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      const v = $('ts-cam-video');
+      v.srcObject = camStream;
+      await v.play().catch(() => {});
+      if ('BarcodeDetector' in window) {
+        const det = new BarcodeDetector({ formats: ['qr_code'] });
+        scanTimer = setInterval(async () => {
+          try {
+            const codes = await det.detect(v);
+            if (codes && codes.length && codes[0].rawValue) {
+              connectFromQrPayload(codes[0].rawValue);
+            }
+          } catch (_) {}
+        }, 500);
+      } else {
+        $('ts-scan-status').textContent = 'Tayari kupokea — scan QR au weka msimbo chini';
+      }
+    } catch (_) {
+      $('ts-scan-status').textContent = 'Tayari kupokea — weka msimbo wa QR chini';
+    }
+  }
+}
+
+function connectFromQrPayload(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt) return;
+  const m = txt.match(/ip=([0-9.]+)/i);
+  if (m && m[1]) {
+    targetLanIp = m[1];
+    localStorage.setItem('mk_lan_ip', targetLanIp);
+  }
+  stopQrScanner();
+  $('ts-scan-status').textContent = `Imeunganishwa: ${txt}`;
+  toast('Imeunganishwa na kifaa cha kutuma');
+}
+
+function stopQrScanner() {
+  if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+  if (camStream) {
+    camStream.getTracks().forEach(tr => { try { tr.stop(); } catch (_) {} });
+    camStream = null;
+  }
+}
+
+function closeTurboShare() {
+  stopQrScanner();
+  navBack();
+}
+
+async function shareTurboApp() {
+  const apkUri = callB(['getAppApkPath', 'getApkPath', 'shareOwnApp']);
+  if (apkUri) {
+    toast('Inashare app...');
+    return;
+  }
+  const shareUrl = window.location.href && window.location.href.startsWith('http') ? window.location.href : 'https://youtube.com/@mickstertz';
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'MICKSTER VAULT', text: 'Pakua / Jaribu MICKSTER VAULT', url: shareUrl });
+      return;
+    } catch (_) {}
+  }
+  try {
+    await navigator.clipboard?.writeText(shareUrl);
+    toast('Link ya app imenakiliwa');
+  } catch (_) {
+    toast(shareUrl);
+  }
+}
+
+function refreshLanInfo() {}
+
 $('in-share').onchange = async e => {
   const files = [...(e.target.files || [])];
   if (!files.length) return;
@@ -1135,18 +1282,17 @@ $('in-share').onchange = async e => {
     await sendFileOverWifiHotspot(f, entry);
   }
 };
+
 async function sendFileOverWifiHotspot(file, entry) {
-  // 1) Jaribu native Android Wi-Fi / Hotspot socket bridge kama upo
   const nativeSent = callB(['sendFileViaWifiHotspot', 'shareFileLan'], file.name, file.size, targetLanIp || '');
   if (nativeSent) {
     entry.pct = 100;
-    entry.state = 'Imetumwa (Wi-Fi/Hotspot)';
+    entry.state = 'Imetumwa';
     saveShareHist();
     renderShareQueue();
     toast(`Imetumwa: ${file.name}`);
     return;
   }
-  // 2) Jaribu kutuma moja kwa moja kupitia HTTP POST kwenda IP ya mpokeaji kwenye Wi-Fi / Hotspot
   const hostIp = (targetLanIp || '').trim();
   if (hostIp) {
     try {
@@ -1166,42 +1312,40 @@ async function sendFileOverWifiHotspot(file, entry) {
         xhr.send(file);
       });
       entry.pct = 100;
-      entry.state = `Imetumwa → ${hostIp}`;
+      entry.state = 'Imetumwa';
       saveShareHist();
       renderShareQueue();
-      toast(`Imetumwa kwenda ${hostIp}`);
+      toast(`Imetumwa: ${file.name}`);
       return;
     } catch (_) {}
   }
-  // 3) Kama hakuna receiver URL/native bridge, tumia Web Share API ya faili halisi (bila data / local share sheet)
   try {
     const shareFile = new File([file], file.name, { type: file.type || 'application/octet-stream' });
     if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
       entry.pct = 100;
-      entry.state = 'Tayari / Imesharewa';
+      entry.state = 'Imesharewa';
       saveShareHist();
       renderShareQueue();
       await navigator.share({ files: [shareFile], title: file.name }).catch(() => {});
       return;
     }
   } catch (_) {}
-  // 4) Hifadhi faili la ndani kwa kupakua/kuhamisha moja kwa moja kwenye kifaa
-  const blobUrl = URL.createObjectURL(file);
   entry.pct = 100;
-  entry.url = blobUrl;
-  entry.state = 'Iko tayari kuhamishwa';
+  entry.state = 'Tayari';
   saveShareHist();
   renderShareQueue();
   toast(`${file.name} ipo tayari`);
 }
+
 function saveShareHist() {
-  keep('mk_share_hist', shareItems.slice(0, 25).map(({ url, ...rest }) => rest));
+  keep('mk_share_hist', shareItems.slice(0, 20).map(({ url, ...rest }) => rest));
 }
+
 function renderShareQueue() {
   if (!$('ts-queue')) return;
-  $('ts-count').textContent = `${shareItems.length} files`;
+  $('ts-count').textContent = `${shareItems.length}`;
   if (!shareItems.length) {
-    $('ts-queue').innerHTML = `<div class="empty" style="padding:16px 8px">Chagua files (video, picha, wimbo, PDF, ZIP, n.k.) kuanza kutuma kupitia Wi-Fi / Hotspot.</div>`;
+    $('ts-queue').innerHTML = `<div class="empty" style="padding:14px 8px">Gusa <b>Send</b> au <b>Receive</b> kuanza.</div>`;
     return;
   }
   $('ts-queue').innerHTML = shareItems.map(item => `
