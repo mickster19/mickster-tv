@@ -347,19 +347,21 @@ a{color:inherit;text-decoration:none}
   </button>
 
   <div id="ts-send-qr-panel" class="ts-qr-card hidden">
-   <div style="font-size:14px;font-weight:800">QR ya Kuunganisha (Send)</div>
-   <div style="font-size:12px;color:var(--muted);margin-top:3px">Simu inayopokea iguse <b>Receive</b> kisha i-scan QR hii</div>
+   <div style="font-size:14px;font-weight:800">Hotspot QR (Kila Device)</div>
+   <div style="font-size:12px;color:var(--muted);margin-top:3px">Washa Hotspot/Wi-Fi kisha kila device i-scan QR hii kupitia <b>Receive</b></div>
    <div class="ts-qr-box" id="ts-qr-svg"></div>
-   <div id="ts-qr-code-text" style="font-size:11px;color:var(--muted);word-break:break-all"></div>
-   <button type="button" class="pill" style="margin-top:10px;padding:8px 18px;font-size:13px" onclick="pick('share')">Chagua Files za Kutuma</button>
+   <input id="ts-hotspot-ssid" class="ts-input" type="text" placeholder="Jina la Hotspot / Wi-Fi (hiari)" oninput="updateHotspotQr()">
+   <div id="ts-qr-code-text" style="font-size:11px;color:var(--muted);word-break:break-all;margin-top:6px"></div>
+   <button type="button" class="pill" style="margin-top:10px;padding:8px 18px;font-size:13px" onclick="pick('share')">Chagua Files</button>
   </div>
 
   <div id="ts-recv-scan-panel" class="ts-qr-card hidden">
-   <div style="font-size:14px;font-weight:800">Scan QR Code (Receive)</div>
-   <div style="font-size:12px;color:var(--muted);margin-top:3px">Elekeza kamera kwenye QR ya simu inayotuma</div>
+   <div style="font-size:14px;font-weight:800">Scan QR (Camera)</div>
+   <div style="font-size:12px;color:var(--muted);margin-top:3px">Ungana kwenye Hotspot/Wi-Fi husika na u-scan QR kwa kamera</div>
    <video id="ts-cam-video" class="ts-video-cam" playsinline autoplay muted></video>
-   <div id="ts-scan-status" style="font-size:12px;color:var(--green);font-weight:700;margin-top:8px">Inatafuta QR...</div>
-   <input id="ts-qr-manual" class="ts-input" type="text" placeholder="Au bandika msimbo wa QR hapa kuungana..." onchange="connectFromQrPayload(this.value)">
+   <canvas id="ts-scan-canvas" class="hidden"></canvas>
+   <div id="ts-scan-status" style="font-size:12px;color:var(--green);font-weight:700;margin-top:8px">Kamera inawaka...</div>
+   <input id="ts-qr-manual" class="ts-input" type="text" placeholder="Au bandika QR data / IP hapa..." onchange="connectFromQrPayload(this.value)">
   </div>
  </div>
 
@@ -1172,20 +1174,29 @@ function buildQrSvg(text) {
   return `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="${size}" height="${size}" fill="#ffffff"/>${rects}</svg>`;
 }
 
-function getSenderQrPayload() {
-  const nativeIp = callB(['getLocalIpAddress', 'getHotspotIp', 'getWifiIp']);
-  const ipPart = nativeIp ? `ip=${nativeIp}` : 'lan=auto';
+function getHotspotQrPayload() {
+  const nativeIp = callB(['getLocalIpAddress', 'getHotspotIp', 'getWifiIp']) || '192.168.43.1';
+  const ssidRaw = ($('ts-hotspot-ssid')?.value || localStorage.getItem('mk_hs_ssid') || '').trim();
+  if (ssidRaw) localStorage.setItem('mk_hs_ssid', ssidRaw);
   const sid = localStorage.getItem('mk_ts_sid') || ('MV-' + Math.random().toString(36).slice(2, 7).toUpperCase());
   localStorage.setItem('mk_ts_sid', sid);
-  return `MICKSTERVAULT://SHARE?id=${sid}&${ipPart}`;
+  const ssidPart = ssidRaw ? `&ssid=${encodeURIComponent(ssidRaw)}` : '';
+  return `MICKSTERVAULT://HOTSPOT?ip=${encodeURIComponent(nativeIp)}&port=8989&id=${encodeURIComponent(sid)}${ssidPart}`;
+}
+
+function updateHotspotQr() {
+  const payload = getHotspotQrPayload();
+  $('ts-qr-svg').innerHTML = buildQrSvg(payload);
+  $('ts-qr-code-text').textContent = payload;
+  return payload;
 }
 
 function startTurboSend() {
   stopQrScanner();
   $('ts-recv-scan-panel').classList.add('hidden');
-  const payload = getSenderQrPayload();
+  callB(['startTurboShareServer'], 8989);
+  const payload = updateHotspotQr();
   $('ts-send-qr-panel').classList.remove('hidden');
-  $('ts-qr-svg').innerHTML = buildQrSvg(payload);
   $('ts-qr-code-text').textContent = payload;
   pick('share');
 }
@@ -1193,32 +1204,52 @@ function startTurboSend() {
 async function startTurboReceive() {
   $('ts-send-qr-panel').classList.add('hidden');
   $('ts-recv-scan-panel').classList.remove('hidden');
-  $('ts-scan-status').textContent = 'Inawasha kamera ku-scan QR...';
-  callB(['startTurboShareServer'], 8989);
+  $('ts-scan-status').textContent = 'Inafungua kamera...';
+  callB(['requestCameraPermission', 'requestAllPermissions']);
 
-  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-    try {
-      stopQrScanner();
-      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-      const v = $('ts-cam-video');
-      v.srcObject = camStream;
-      await v.play().catch(() => {});
-      if ('BarcodeDetector' in window) {
-        const det = new BarcodeDetector({ formats: ['qr_code'] });
-        scanTimer = setInterval(async () => {
-          try {
-            const codes = await det.detect(v);
-            if (codes && codes.length && codes[0].rawValue) {
-              connectFromQrPayload(codes[0].rawValue);
-            }
-          } catch (_) {}
-        }, 500);
-      } else {
-        $('ts-scan-status').textContent = 'Tayari kupokea — scan QR au weka msimbo chini';
-      }
-    } catch (_) {
-      $('ts-scan-status').textContent = 'Tayari kupokea — weka msimbo wa QR chini';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $('ts-scan-status').textContent = 'Kamera haipatikani kwenye kifaa hiki — bandika QR data chini';
+    return;
+  }
+
+  try {
+    stopQrScanner();
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false
+    });
+    const v = $('ts-cam-video');
+    v.srcObject = camStream;
+    await v.play().catch(() => {});
+    $('ts-scan-status').textContent = 'Elekeza kamera kwenye Hotspot QR...';
+
+    const hasDetector = ('BarcodeDetector' in window);
+    let detector = null;
+    if (hasDetector) {
+      try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (_) { detector = null; }
     }
+
+    scanTimer = setInterval(async () => {
+      if (!v || v.readyState < 2) return;
+      if (detector) {
+        try {
+          const codes = await detector.detect(v);
+          if (codes && codes.length && codes[0].rawValue) {
+            connectFromQrPayload(codes[0].rawValue);
+            return;
+          }
+        } catch (_) {}
+      }
+      const canvas = $('ts-scan-canvas');
+      if (canvas && v.videoWidth && v.videoHeight) {
+        canvas.width = Math.min(480, v.videoWidth);
+        canvas.height = Math.min(480, v.videoHeight);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+      }
+    }, 450);
+  } catch (_) {
+    $('ts-scan-status').textContent = 'Ruhusa ya kamera haijatolewa — weka QR data chini';
   }
 }
 
