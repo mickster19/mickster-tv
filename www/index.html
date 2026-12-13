@@ -2056,6 +2056,23 @@ async function loadRealOddsAndMikeka() {
     if (box) box.innerHTML = `<div style="font-size:12.5px;color:#e11d48;font-weight:700">Imeshindwa kuvuta odds: ${err.message}</div>`;
   }
 }
+
+/* RESTORED ORIGINAL APIs: NEWS, ODDS, LIVESCORE & FIREBASE */
+const RESTORED_APIS = {
+  oddsKey: "5dacfa9e32458a9bb918d11f811d88cc",
+  newsKey: "pub_c76f41a58e954c7cb2718fb6099bec72",
+  firebaseDbUrl: "https://moby-42aca-default-rtdb.firebaseio.com",
+  espnScoreboard: (slug, ymd) => `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ymd}`,
+  espnSummary: (slug, eventId) => `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/summary?event=${eventId}`,
+  espnStandings: (slug) => `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/standings`,
+  tsdbDay: (isoDate) => `https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=${encodeURIComponent(isoDate)}&s=Soccer`,
+  tsdbNext: (leagueId) => `https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=${leagueId}`,
+  tsdbPast: (leagueId) => `https://www.thesportsdb.com/api/v1/json/3/eventspastleague.php?id=${leagueId}`,
+  openLiga: (leagueId) => `https://api.openligadb.de/getmatchdata/${leagueId}`,
+  oddsSports: (sport) => `https://api.the-odds-api.com/v4/sports/${sport}/odds/?regions=eu,uk&markets=h2h,totals&oddsFormat=decimal&apiKey=${encodeURIComponent("5dacfa9e32458a9bb918d11f811d88cc")}`,
+  oddsScores: (sport) => `https://api.the-odds-api.com/v4/sports/${sport}/scores/?daysFrom=3&apiKey=${encodeURIComponent("5dacfa9e32458a9bb918d11f811d88cc")}`,
+  newsLatest: (q) => `https://newsdata.io/api/1/latest?apikey=${encodeURIComponent("pub_c76f41a58e954c7cb2718fb6099bec72")}&q=${encodeURIComponent(q)}`
+};
 </script>
 </body>
 </html>
