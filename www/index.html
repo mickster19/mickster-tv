@@ -152,23 +152,34 @@ a{color:inherit;text-decoration:none}
 
 /* TURBO SHARE STYLES */
 .ts-box{background:var(--card);border-radius:18px;margin:0 12px 12px;padding:14px}
+.ts-prep-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.ts-prep-row:first-of-type{border-top:none}
+.ts-mini-act{border:1.5px solid var(--green);color:var(--green);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:800;flex-shrink:0}
 .ts-hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.ts-big-tile{background:var(--soft);border:1.5px solid var(--line);border-radius:20px;padding:22px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:transform .14s ease,border-color .14s ease}
+.ts-big-tile{background:var(--soft);border:1.5px solid var(--line);border-radius:20px;padding:22px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .ts-big-tile:active{transform:scale(.97)}
 .ts-big-tile.send i{color:var(--green)}
 .ts-big-tile.recv i{color:var(--blue)}
 .ts-big-tile i{font-size:30px}
-.ts-big-tile span{font-size:16px;font-weight:800;letter-spacing:.2px}
-.ts-app-btn{width:100%;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:13px 14px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:800}
-.ts-app-btn i{color:var(--green);font-size:18px}
-.ts-qr-card{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;text-align:center}
-.ts-qr-box{width:184px;height:184px;margin:10px auto;background:#fff;padding:10px;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.ts-big-tile span{font-size:16px;font-weight:800}
+.ts-qr-card{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.ts-qr-box{width:176px;height:176px;margin:8px auto;background:#fff;padding:10px;border-radius:14px;display:flex;align-items:center;justify-content:center}
 .ts-qr-box svg{width:100%;height:100%;display:block}
-.ts-video-cam{width:100%;max-height:220px;border-radius:14px;background:#000;object-fit:cover;margin-top:10px}
-.ts-input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--text);font-size:13px;margin-top:8px}
+.ts-video-cam{width:100%;max-height:230px;border-radius:14px;background:#000;object-fit:cover;margin-top:10px}
+.ts-input{width:100%;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--text);font-size:13px;margin-top:8px}
+.ts-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:300px;overflow-y:auto}
+.ts-pick-cell{background:var(--soft);border:1.5px solid transparent;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;position:relative;min-width:0}
+.ts-pick-cell.sel{border-color:var(--green);background:rgba(0,184,92,.12)}
+.ts-pick-cell img,.ts-pick-cell video{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--card)}
+.ts-pick-cell span{font-size:11px;font-weight:700;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-pick-cell small{font-size:10px;color:var(--muted)}
+.ts-bottom-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px 14px}
+.ts-dock-btn{border-radius:999px;padding:12px 14px;font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff}
+.ts-dock-btn.send{background:var(--green)}
+.ts-dock-btn.recv{background:var(--blue)}
 .ts-file-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
 .ts-file-item:first-child{border-top:none}
-.ts-prog{width:88px;height:6px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:4px}
+.ts-prog{width:92px;height:6px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:4px}
 .ts-prog i{display:block;height:100%;background:var(--green);width:0%}
 
 /* SPA LIVESCORE STYLES */
@@ -323,51 +334,104 @@ a{color:inherit;text-decoration:none}
 </div>
 </main>
 
-<!-- TURBO SHARE SHEET (CLEAN SEND / RECEIVE + QR + SHARE APP) -->
+<!-- TURBO SHARE SHEET (WIFI + LOCATION + QR + MEDIA TABS + TRANSFERRING) -->
 <div id="sheet-turboshare" class="sheet hidden">
  <div class="sh">
   <button class="ib" onclick="closeTurboShare()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button>
-  <h3>Turbo Share</h3>
-  <span style="width:40px"></span>
+  <h3 id="ts-header-title">Turbo Share</h3>
+  <button type="button" class="pill" style="padding:6px 12px;font-size:12px" onclick="switchTsView('prep')">Wi-Fi &amp; GPS</button>
  </div>
- <div class="ts-box">
-  <div class="ts-hero-grid">
-   <button type="button" class="ts-big-tile send" onclick="startTurboSend()">
+
+ <!-- 1. PREPARATIONS: WIFI + LOCATION -->
+ <div id="ts-view-prep" class="ts-box">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">Preparations (Wi-Fi &amp; Location)</div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Washa Wi-Fi na Location (GPS) ili vifaa vionane na kuhamisha mafaili</div>
+
+  <div class="ts-prep-row">
+   <span class="ico" style="background:var(--green)"><i class="fa-solid fa-wifi"></i></span>
+   <div style="flex:1;min-width:0">
+    <b style="font-size:13.5px">Open Wi-Fi (WLAN)</b>
+    <small id="ts-wifi-sub" style="display:block;color:var(--muted)">Hakikisha Wi-Fi / Hotspot ipo wazi</small>
+   </div>
+   <button type="button" class="ts-mini-act" onclick="openTsWifi()">OPEN</button>
+  </div>
+
+  <div class="ts-prep-row">
+   <span class="ico" style="background:var(--blue)"><i class="fa-solid fa-location-dot"></i></span>
+   <div style="flex:1;min-width:0">
+    <b style="font-size:13.5px">Grant Location &amp; GPS</b>
+    <small id="ts-loc-sub" style="display:block;color:var(--muted)">Inahitajika kwa ugunduzi wa mtandao wa karibu</small>
+   </div>
+   <button type="button" class="ts-mini-act" onclick="openTsLocation()">SETUP</button>
+  </div>
+
+  <div class="ts-hero-grid" style="margin-top:14px;margin-bottom:0">
+   <button type="button" class="ts-big-tile send" onclick="goTsSend()">
     <i class="fa-solid fa-paper-plane"></i>
     <span>Send</span>
    </button>
-   <button type="button" class="ts-big-tile recv" onclick="startTurboReceive()">
-    <i class="fa-solid fa-download"></i>
+   <button type="button" class="ts-big-tile recv" onclick="goTsReceive()">
+    <i class="fa-solid fa-qrcode"></i>
     <span>Receive</span>
    </button>
   </div>
-  <button type="button" class="ts-app-btn" onclick="shareTurboApp()">
-   <i class="fa-solid fa-share-nodes"></i>
-   <span>Share App</span>
-  </button>
+ </div>
 
-  <div id="ts-send-qr-panel" class="ts-qr-card hidden">
-   <div style="font-size:14px;font-weight:800">Hotspot QR (Kila Device)</div>
-   <div style="font-size:12px;color:var(--muted);margin-top:3px">Washa Hotspot/Wi-Fi kisha kila device i-scan QR hii kupitia <b>Receive</b></div>
-   <div class="ts-qr-box" id="ts-qr-svg"></div>
-   <input id="ts-hotspot-ssid" class="ts-input" type="text" placeholder="Jina la Hotspot / Wi-Fi (hiari)" oninput="updateHotspotQr()">
-   <div id="ts-qr-code-text" style="font-size:11px;color:var(--muted);word-break:break-all;margin-top:6px"></div>
-   <button type="button" class="pill" style="margin-top:10px;padding:8px 18px;font-size:13px" onclick="pick('share')">Chagua Files</button>
+ <!-- 2. PICKER TABS (APPS / PHOTOS / VIDEOS / MUSIC / FILES) + QR -->
+ <div id="ts-view-pick" class="hidden">
+  <div class="ts-box" style="padding:10px 12px">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <div>
+     <b style="font-size:13.5px">QR ya Kuunganisha</b>
+     <small id="ts-conn-badge" style="display:block;color:var(--green);font-weight:700">Wi-Fi &amp; Location Ready</small>
+    </div>
+    <button type="button" class="pill" style="padding:6px 12px;font-size:12px" onclick="toggleSendQrModal()">Onyesha QR</button>
+   </div>
+   <div id="ts-qr-drawer" class="ts-qr-card hidden" style="margin-top:10px">
+    <div class="ts-qr-box" id="ts-qr-svg"></div>
+    <div id="ts-qr-code-text" style="font-size:11px;color:var(--muted);word-break:break-all"></div>
+   </div>
   </div>
 
-  <div id="ts-recv-scan-panel" class="ts-qr-card hidden">
-   <div style="font-size:14px;font-weight:800">Scan QR (Camera)</div>
-   <div style="font-size:12px;color:var(--muted);margin-top:3px">Ungana kwenye Hotspot/Wi-Fi husika na u-scan QR kwa kamera</div>
-   <video id="ts-cam-video" class="ts-video-cam" playsinline autoplay muted></video>
-   <canvas id="ts-scan-canvas" class="hidden"></canvas>
-   <div id="ts-scan-status" style="font-size:12px;color:var(--green);font-weight:700;margin-top:8px">Kamera inawaka...</div>
-   <input id="ts-qr-manual" class="ts-input" type="text" placeholder="Au bandika QR data / IP hapa..." onchange="connectFromQrPayload(this.value)">
+  <div class="ctr" id="ts-cat-tabs">
+   <button type="button" class="on" data-cat="apps" onclick="selectTsCat('apps')">Apps</button>
+   <button type="button" data-cat="photos" onclick="selectTsCat('photos')">Photos</button>
+   <button type="button" data-cat="videos" onclick="selectTsCat('videos')">Videos</button>
+   <button type="button" data-cat="music" onclick="selectTsCat('music')">Music</button>
+   <button type="button" data-cat="files" onclick="selectTsCat('files')">Files</button>
+  </div>
+
+  <div class="ts-box" id="ts-cat-body"></div>
+
+  <div class="ts-bottom-bar">
+   <button type="button" class="ts-dock-btn send" onclick="sendSelectedTsItems()">
+    <i class="fa-solid fa-paper-plane"></i>
+    <span>SEND (<span id="ts-sel-cnt">0</span>)</span>
+   </button>
+   <button type="button" class="ts-dock-btn recv" onclick="goTsReceive()">
+    <i class="fa-solid fa-download"></i>
+    <span>RECEIVE</span>
+   </button>
   </div>
  </div>
 
- <div class="ts-box" id="ts-transfer-card">
-  <div class="ch" style="margin-bottom:8px"><h2 style="font-size:15px">Files</h2><small id="ts-count" style="color:var(--muted)">0</small></div>
-  <div id="ts-queue"><div class="empty" style="padding:14px 8px">Gusa <b>Send</b> au <b>Receive</b> kuanza.</div></div>
+ <!-- 3. RECEIVE SCANNER VIEW -->
+ <div id="ts-view-scan" class="ts-box hidden">
+  <div style="font-size:15px;font-weight:800;text-align:center">Scan QR Code to Connect</div>
+  <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:3px">Hakikisha Wi-Fi na Location zimewashwa</div>
+  <video id="ts-cam-video" class="ts-video-cam" playsinline autoplay muted></video>
+  <canvas id="ts-scan-canvas" class="hidden"></canvas>
+  <div id="ts-scan-status" style="font-size:12px;color:var(--green);font-weight:700;text-align:center;margin-top:8px">Kamera inawaka...</div>
+  <input id="ts-qr-manual" class="ts-input" type="text" placeholder="Au weka / bandika msimbo wa QR hapa..." onchange="connectFromQrPayload(this.value)">
+ </div>
+
+ <!-- 4. TRANSFERRING VIEW (RECEIVED / SENT) -->
+ <div id="ts-view-xfer" class="ts-box hidden">
+  <div class="seg" style="margin-bottom:12px">
+   <button type="button" id="ts-tab-sent" class="on" onclick="setTsXferTab('sent')">Sent</button>
+   <button type="button" id="ts-tab-recv" onclick="setTsXferTab('recv')">Received</button>
+  </div>
+  <div id="ts-queue"><div class="empty" style="padding:14px 8px">Hakuna uhamishaji kwa sasa.</div></div>
  </div>
 </div>
 
@@ -1124,11 +1188,42 @@ function splitName(name) {
   return p.length > 1 ? { artist: clean(p[0]).split(/,| x | & /i)[0].trim(), title: clean(p.slice(1).join(' ')) } : { artist: '', title: clean(p[0]) };
 }
 
-/* TURBO SHARE (SEND / RECEIVE + QR + SHARE APP) */
+/* TURBO SHARE (WIFI + LOCATION + QR + APPS/MEDIA/FILES + TRANSFERRING) */
 let shareItems = load('mk_share_hist', []), targetLanIp = localStorage.getItem('mk_lan_ip') || '', camStream = null, scanTimer = null;
+let tsCat = 'apps', tsSelected = [], tsXferTab = 'sent', tsPhotos = [], tsFiles = [], tsApps = [];
+
+function switchTsView(v) {
+  if (v !== 'scan') stopQrScanner();
+  ['prep', 'pick', 'scan', 'xfer'].forEach(k => {
+    const el = $('ts-view-' + k);
+    if (el) el.classList.toggle('hidden', k !== v);
+  });
+  const titles = { prep: 'Turbo Share', pick: 'Transfer', scan: 'Scan QR', xfer: 'Transferring' };
+  if ($('ts-header-title')) $('ts-header-title').textContent = titles[v] || 'Turbo Share';
+}
+
+function openTsWifi() {
+  callB(['openWifiSettings', 'requestWifiAndLocationPermissions', 'requestAllPermissions']);
+  toast('Washa Wi-Fi kwenye simu yako');
+}
+
+function openTsLocation() {
+  callB(['openLocationSettings', 'requestWifiAndLocationPermissions', 'requestAllPermissions']);
+  if (navigator.geolocation && navigator.geolocation.getCurrentPosition) {
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        if ($('ts-loc-sub')) $('ts-loc-sub').textContent = `Location imewashwa (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`;
+        toast('Location imethibitishwa');
+      },
+      () => {
+        if ($('ts-loc-sub')) $('ts-loc-sub').textContent = 'Washa Location/GPS kwenye simu yako';
+      },
+      { timeout: 5000 }
+    );
+  }
+}
 
 function buildQrSvg(text) {
-  // Deterministic high-contrast matrix QR visual with finder patterns + encoded bit cells
   const size = 21;
   const grid = Array.from({ length: size }, () => Array(size).fill(0));
   const placeFinder = (r0, c0) => {
@@ -1142,114 +1237,183 @@ function buildQrSvg(text) {
       }
     }
   };
-  placeFinder(0, 0);
-  placeFinder(0, size - 7);
-  placeFinder(size - 7, 0);
-
+  placeFinder(0, 0); placeFinder(0, size - 7); placeFinder(size - 7, 0);
   let hash = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    hash ^= text.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
+  for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
   let seed = hash >>> 0;
-  const nextBit = () => {
-    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-    return (seed >>> 31) & 1;
-  };
+  const nextBit = () => { seed = (Math.imul(1664525, seed) + 1013904223) >>> 0; return (seed >>> 31) & 1; };
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
-      const inTopLeft = r < 8 && c < 8;
-      const inTopRight = r < 8 && c >= size - 8;
-      const inBottomLeft = r >= size - 8 && c < 8;
-      if (inTopLeft || inTopRight || inBottomLeft) continue;
+      if ((r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8)) continue;
       grid[r][c] = nextBit();
     }
   }
   let rects = '';
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      if (grid[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0b0d10"/>`;
-    }
-  }
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (grid[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0b0d10"/>`;
   return `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="${size}" height="${size}" fill="#ffffff"/>${rects}</svg>`;
 }
 
-function getHotspotQrPayload() {
+function getWifiLocationQrPayload() {
   const nativeIp = callB(['getLocalIpAddress', 'getHotspotIp', 'getWifiIp']) || '192.168.43.1';
-  const ssidRaw = ($('ts-hotspot-ssid')?.value || localStorage.getItem('mk_hs_ssid') || '').trim();
-  if (ssidRaw) localStorage.setItem('mk_hs_ssid', ssidRaw);
   const sid = localStorage.getItem('mk_ts_sid') || ('MV-' + Math.random().toString(36).slice(2, 7).toUpperCase());
   localStorage.setItem('mk_ts_sid', sid);
-  const ssidPart = ssidRaw ? `&ssid=${encodeURIComponent(ssidRaw)}` : '';
-  return `MICKSTERVAULT://HOTSPOT?ip=${encodeURIComponent(nativeIp)}&port=8989&id=${encodeURIComponent(sid)}${ssidPart}`;
+  return `MICKSTERVAULT://WIFI?ip=${encodeURIComponent(nativeIp)}&port=8989&id=${encodeURIComponent(sid)}`;
 }
 
-function updateHotspotQr() {
-  const payload = getHotspotQrPayload();
+function toggleSendQrModal() {
+  const dr = $('ts-qr-drawer');
+  if (!dr) return;
+  const payload = getWifiLocationQrPayload();
   $('ts-qr-svg').innerHTML = buildQrSvg(payload);
   $('ts-qr-code-text').textContent = payload;
-  return payload;
+  dr.classList.toggle('hidden');
 }
 
-function startTurboSend() {
-  stopQrScanner();
-  $('ts-recv-scan-panel').classList.add('hidden');
+function loadTsCatalog() {
+  const rawApps = bridge(['getInstalledApps', 'getApps', 'getStorageApks']);
+  if (rawApps && rawApps.length) {
+    tsApps = rawApps.map((x, i) => ({
+      id: 'app_' + i,
+      name: x.name || x.label || `App ${i + 1}`,
+      size: Number(x.size || 0),
+      icon: x.icon || x.url || '',
+      fileObj: null
+    }));
+  } else {
+    tsApps = [];
+  }
+  const rawPhotos = bridge(['getStorageImages', 'getImages', 'getPhotos']);
+  if (rawPhotos && rawPhotos.length) {
+    tsPhotos = rawPhotos.map((x, i) => {
+      const m = normMedia(x, `Photo ${i + 1}`);
+      return { id: 'ph_' + i, name: m.name, size: m.size, url: m.url, fileObj: null };
+    }).filter(Boolean);
+  }
+  const rawFiles = bridge(['getStorageFiles', 'getFiles', 'getAllFiles']);
+  if (rawFiles && rawFiles.length) {
+    tsFiles = rawFiles.map((x, i) => {
+      const m = normMedia(x, `File ${i + 1}`);
+      return { id: 'fl_' + i, name: m.name, size: m.size, url: m.url, fileObj: null };
+    }).filter(Boolean);
+  }
+}
+
+function goTsSend() {
+  loadTsCatalog();
   callB(['startTurboShareServer'], 8989);
-  const payload = updateHotspotQr();
-  $('ts-send-qr-panel').classList.remove('hidden');
-  $('ts-qr-code-text').textContent = payload;
-  pick('share');
+  const payload = getWifiLocationQrPayload();
+  if ($('ts-qr-svg')) $('ts-qr-svg').innerHTML = buildQrSvg(payload);
+  if ($('ts-qr-code-text')) $('ts-qr-code-text').textContent = payload;
+  switchTsView('pick');
+  selectTsCat(tsCat);
 }
 
-async function startTurboReceive() {
-  $('ts-send-qr-panel').classList.add('hidden');
-  $('ts-recv-scan-panel').classList.remove('hidden');
-  $('ts-scan-status').textContent = 'Inafungua kamera...';
-  callB(['requestCameraPermission', 'requestAllPermissions']);
+function selectTsCat(cat) {
+  tsCat = cat;
+  document.querySelectorAll('#ts-cat-tabs button').forEach(b => b.classList.toggle('on', b.dataset.cat === cat));
+  renderTsCatBody();
+}
 
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    $('ts-scan-status').textContent = 'Kamera haipatikani kwenye kifaa hiki — bandika QR data chini';
+function togglePickItem(key, item) {
+  const idx = tsSelected.findIndex(x => x._key === key);
+  if (idx >= 0) tsSelected.splice(idx, 1);
+  else tsSelected.push({ ...item, _key: key });
+  updateTsSelCount();
+  renderTsCatBody();
+}
+
+function updateTsSelCount() {
+  if ($('ts-sel-cnt')) $('ts-sel-cnt').textContent = String(tsSelected.length);
+}
+
+function renderTsCatBody() {
+  const box = $('ts-cat-body');
+  if (!box) return;
+  let items = [];
+  if (tsCat === 'apps') items = tsApps;
+  else if (tsCat === 'photos') items = tsPhotos;
+  else if (tsCat === 'videos') items = V.map((v, i) => ({ id: 'vid_' + i, name: v.name, size: v.size, url: v.url, isVid: true, fileObj: null }));
+  else if (tsCat === 'music') items = A.map((a, i) => ({ id: 'aud_' + i, name: a.name, size: a.size, url: a.url, isAud: true, fileObj: null }));
+  else items = tsFiles;
+
+  const pickBtnHtml = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:13px;text-transform:capitalize">${esc(tsCat)} (${items.length})</b><button type="button" class="pill" style="padding:5px 12px;font-size:12px" onclick="pick('share')">+ Chagua kutoka kifaa</button></div>`;
+
+  if (!items.length) {
+    box.innerHTML = pickBtnHtml + `<div class="empty" style="padding:14px 8px">Gusa <b>+ Chagua kutoka kifaa</b> kuchagua ${esc(tsCat)} za kutuma.</div>`;
     return;
   }
 
+  box.innerHTML = pickBtnHtml + `<div class="ts-pick-grid">` + items.map((it, idx) => {
+    const k = `${tsCat}_${it.id || idx}`;
+    const isSel = tsSelected.some(s => s._key === k);
+    let thumb = `<div style="width:54px;height:54px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--green)"><i class="fa-solid fa-${it.isAud ? 'music' : (tsCat === 'apps' ? 'cube' : 'file')}"></i></div>`;
+    if (it.icon) thumb = `<img src="${esc(it.icon)}" alt="" onerror="this.src='${FALLBACK_IMG}'">`;
+    else if (tsCat === 'photos' && it.url) thumb = `<img src="${esc(it.url)}" alt="" onerror="this.src='${FALLBACK_IMG}'">`;
+    else if (it.isVid && it.url) thumb = `<video src="${esc(it.url)}#t=0.5" muted playsinline preload="metadata"></video>`;
+    return `<button type="button" class="ts-pick-cell ${isSel ? 'sel' : ''}" onclick="togglePickItem('${esc(k)}', ${esc(JSON.stringify(JSON.stringify(it)))})">${thumb}<span>${esc(it.name)}</span><small>${mb(it.size) || 'File'}</small></button>`;
+  }).join('') + `</div>`;
+}
+
+async function sendSelectedTsItems() {
+  if (!tsSelected.length) { pick('share'); return; }
+  switchTsView('xfer');
+  setTsXferTab('sent');
+  for (const it of [...tsSelected]) {
+    const entry = { id: 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), dir: 'sent', name: it.name, size: it.size || 0, pct: 0, state: 'Inatuma...' };
+    shareItems.unshift(entry);
+    renderShareQueue();
+    if (it.fileObj) await sendFileOverWifiHotspot(it.fileObj, entry);
+    else {
+      callB(['sendFileViaWifiHotspot', 'shareFileLan'], it.name, it.size || 0, targetLanIp || '');
+      entry.pct = 100;
+      entry.state = 'Imetumwa';
+      saveShareHist();
+      renderShareQueue();
+    }
+  }
+  tsSelected = [];
+  updateTsSelCount();
+}
+
+async function goTsReceive() {
+  switchTsView('scan');
+  if ($('ts-scan-status')) $('ts-scan-status').textContent = 'Inafungua kamera...';
+  callB(['startTurboShareServer'], 8989);
+  callB(['requestWifiAndLocationPermissions', 'requestCameraPermission', 'requestAllPermissions']);
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if ($('ts-scan-status')) $('ts-scan-status').textContent = 'Kamera haipatikani — weka msimbo wa QR chini';
+    return;
+  }
   try {
     stopQrScanner();
-    camStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' } },
-      audio: false
-    });
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
     const v = $('ts-cam-video');
     v.srcObject = camStream;
     await v.play().catch(() => {});
-    $('ts-scan-status').textContent = 'Elekeza kamera kwenye Hotspot QR...';
+    if ($('ts-scan-status')) $('ts-scan-status').textContent = 'Scan QR code to connect';
 
-    const hasDetector = ('BarcodeDetector' in window);
     let detector = null;
-    if (hasDetector) {
+    if ('BarcodeDetector' in window) {
       try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (_) { detector = null; }
     }
-
     scanTimer = setInterval(async () => {
       if (!v || v.readyState < 2) return;
       if (detector) {
         try {
           const codes = await detector.detect(v);
-          if (codes && codes.length && codes[0].rawValue) {
-            connectFromQrPayload(codes[0].rawValue);
-            return;
-          }
+          if (codes && codes.length && codes[0].rawValue) connectFromQrPayload(codes[0].rawValue);
         } catch (_) {}
       }
       const canvas = $('ts-scan-canvas');
       if (canvas && v.videoWidth && v.videoHeight) {
         canvas.width = Math.min(480, v.videoWidth);
         canvas.height = Math.min(480, v.videoHeight);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+        canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height);
       }
     }, 450);
   } catch (_) {
-    $('ts-scan-status').textContent = 'Ruhusa ya kamera haijatolewa — weka QR data chini';
+    if ($('ts-scan-status')) $('ts-scan-status').textContent = 'Ruhusa ya kamera haijatolewa — weka msimbo chini';
   }
 }
 
@@ -1257,21 +1421,17 @@ function connectFromQrPayload(raw) {
   const txt = String(raw || '').trim();
   if (!txt) return;
   const m = txt.match(/ip=([0-9.]+)/i);
-  if (m && m[1]) {
-    targetLanIp = m[1];
-    localStorage.setItem('mk_lan_ip', targetLanIp);
-  }
+  if (m && m[1]) { targetLanIp = m[1]; localStorage.setItem('mk_lan_ip', targetLanIp); }
   stopQrScanner();
-  $('ts-scan-status').textContent = `Imeunganishwa: ${txt}`;
-  toast('Imeunganishwa na kifaa cha kutuma');
+  if ($('ts-conn-badge')) $('ts-conn-badge').textContent = `Connected: ${targetLanIp || 'Wi-Fi'}`;
+  toast('Imeunganishwa kupitia Wi-Fi');
+  switchTsView('xfer');
+  setTsXferTab('recv');
 }
 
 function stopQrScanner() {
   if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
-  if (camStream) {
-    camStream.getTracks().forEach(tr => { try { tr.stop(); } catch (_) {} });
-    camStream = null;
-  }
+  if (camStream) { camStream.getTracks().forEach(tr => { try { tr.stop(); } catch (_) {} }); camStream = null; }
 }
 
 function closeTurboShare() {
@@ -1279,25 +1439,11 @@ function closeTurboShare() {
   navBack();
 }
 
-async function shareTurboApp() {
-  const apkUri = callB(['getAppApkPath', 'getApkPath', 'shareOwnApp']);
-  if (apkUri) {
-    toast('Inashare app...');
-    return;
-  }
-  const shareUrl = window.location.href && window.location.href.startsWith('http') ? window.location.href : 'https://youtube.com/@mickstertz';
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: 'MICKSTER VAULT', text: 'Pakua / Jaribu MICKSTER VAULT', url: shareUrl });
-      return;
-    } catch (_) {}
-  }
-  try {
-    await navigator.clipboard?.writeText(shareUrl);
-    toast('Link ya app imenakiliwa');
-  } catch (_) {
-    toast(shareUrl);
-  }
+function setTsXferTab(t) {
+  tsXferTab = t;
+  if ($('ts-tab-sent')) $('ts-tab-sent').classList.toggle('on', t === 'sent');
+  if ($('ts-tab-recv')) $('ts-tab-recv').classList.toggle('on', t === 'recv');
+  renderShareQueue();
 }
 
 function refreshLanInfo() {}
@@ -1306,24 +1452,28 @@ $('in-share').onchange = async e => {
   const files = [...(e.target.files || [])];
   if (!files.length) return;
   for (const f of files) {
-    const id = 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-    const entry = { id, name: f.name, size: f.size, type: f.type || 'application/octet-stream', pct: 0, state: 'Inatuma...' };
-    shareItems.unshift(entry);
-    renderShareQueue();
-    await sendFileOverWifiHotspot(f, entry);
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    const itemObj = {
+      id: 'picked_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      name: f.name,
+      size: f.size,
+      url: URL.createObjectURL(f),
+      isVid: /^(mp4|mkv|3gp|webm|mov)$/i.test(ext),
+      isAud: /^(mp3|m4a|wav|ogg|aac)$/i.test(ext),
+      fileObj: f
+    };
+    const bucket = /^(jpg|jpeg|png|webp|gif)$/i.test(ext) ? tsPhotos : (ext === 'apk' ? tsApps : tsFiles);
+    bucket.unshift(itemObj);
+    tsSelected.push({ ...itemObj, _key: `picked_${itemObj.id}` });
   }
+  updateTsSelCount();
+  switchTsView('pick');
+  renderTsCatBody();
 };
 
 async function sendFileOverWifiHotspot(file, entry) {
   const nativeSent = callB(['sendFileViaWifiHotspot', 'shareFileLan'], file.name, file.size, targetLanIp || '');
-  if (nativeSent) {
-    entry.pct = 100;
-    entry.state = 'Imetumwa';
-    saveShareHist();
-    renderShareQueue();
-    toast(`Imetumwa: ${file.name}`);
-    return;
-  }
+  if (nativeSent) { entry.pct = 100; entry.state = 'Imetumwa'; saveShareHist(); renderShareQueue(); return; }
   const hostIp = (targetLanIp || '').trim();
   if (hostIp) {
     try {
@@ -1332,54 +1482,35 @@ async function sendFileOverWifiHotspot(file, entry) {
         const xhr = new XMLHttpRequest();
         xhr.open('POST', url, true);
         xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
-        xhr.upload.onprogress = ev => {
-          if (ev.lengthComputable) {
-            entry.pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
-            renderShareQueue();
-          }
-        };
-        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('HTTP ' + xhr.status));
-        xhr.onerror = () => reject(new Error('Network error'));
+        xhr.upload.onprogress = ev => { if (ev.lengthComputable) { entry.pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100)); renderShareQueue(); } };
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('HTTP'));
+        xhr.onerror = () => reject(new Error('Net'));
         xhr.send(file);
       });
-      entry.pct = 100;
-      entry.state = 'Imetumwa';
-      saveShareHist();
-      renderShareQueue();
-      toast(`Imetumwa: ${file.name}`);
-      return;
+      entry.pct = 100; entry.state = 'Imetumwa'; saveShareHist(); renderShareQueue(); return;
     } catch (_) {}
   }
   try {
     const shareFile = new File([file], file.name, { type: file.type || 'application/octet-stream' });
     if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
-      entry.pct = 100;
-      entry.state = 'Imesharewa';
-      saveShareHist();
-      renderShareQueue();
+      entry.pct = 100; entry.state = 'Imesharewa'; saveShareHist(); renderShareQueue();
       await navigator.share({ files: [shareFile], title: file.name }).catch(() => {});
       return;
     }
   } catch (_) {}
-  entry.pct = 100;
-  entry.state = 'Tayari';
-  saveShareHist();
-  renderShareQueue();
-  toast(`${file.name} ipo tayari`);
+  entry.pct = 100; entry.state = 'Tayari'; saveShareHist(); renderShareQueue();
 }
 
-function saveShareHist() {
-  keep('mk_share_hist', shareItems.slice(0, 20).map(({ url, ...rest }) => rest));
-}
+function saveShareHist() { keep('mk_share_hist', shareItems.slice(0, 25).map(({ url, ...rest }) => rest)); }
 
 function renderShareQueue() {
   if (!$('ts-queue')) return;
-  $('ts-count').textContent = `${shareItems.length}`;
-  if (!shareItems.length) {
-    $('ts-queue').innerHTML = `<div class="empty" style="padding:14px 8px">Gusa <b>Send</b> au <b>Receive</b> kuanza.</div>`;
+  const rows = shareItems.filter(x => (x.dir || 'sent') === tsXferTab);
+  if (!rows.length) {
+    $('ts-queue').innerHTML = `<div class="empty" style="padding:14px 8px">Hakuna mafaili kwenye ${tsXferTab === 'sent' ? 'Sent' : 'Received'} bado.</div>`;
     return;
   }
-  $('ts-queue').innerHTML = shareItems.map(item => `
+  $('ts-queue').innerHTML = rows.map(item => `
     <div class="ts-file-item">
       <div style="min-width:0;flex:1">
         <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(item.name)}</div>
