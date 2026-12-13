@@ -1362,12 +1362,11 @@ async function sendSelectedTsItems() {
     const entry = { id: 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), dir: 'sent', name: it.name, size: it.size || 0, pct: 0, state: 'Inatuma...' };
     shareItems.unshift(entry);
     renderShareQueue();
-    if (it.fileObj) await sendFileOverWifiHotspot(it.fileObj, entry);
-    else {
-      callB(['sendFileViaWifiHotspot', 'shareFileLan'], it.name, it.size || 0, targetLanIp || '');
-      entry.pct = 100;
-      entry.state = 'Imetumwa';
-      saveShareHist();
+    if (it.fileObj) {
+      await sendFileOverWifiHotspot(it.fileObj, entry);
+    } else {
+      entry.pct = 0;
+      entry.state = 'Chagua faili halisi (fileObj) kutuma';
       renderShareQueue();
     }
   }
