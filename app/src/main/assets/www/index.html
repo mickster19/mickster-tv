@@ -324,6 +324,54 @@ a{color:inherit;text-decoration:none}
   letter-spacing:.8px;margin-bottom:10px;
 }
 
+
+
+/* MICKY STEP 1: BIGGER HEADER LOGO & MUSIC POPUP */
+#micky-top-logo{
+  height:52px !important;
+  max-height:52px !important;
+  max-width:240px !important;
+  width:auto !important;
+  object-fit:contain !important;
+  display:inline-block !important;
+  vertical-align:middle !important;
+}
+#micky-mp-backdrop{
+  position:fixed;inset:0;z-index:2147483647;
+  background:rgba(4,7,14,.86);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:12px;
+}
+#micky-mp-backdrop.show{display:flex;}
+#micky-mp-box{
+  width:100%;max-width:450px;max-height:94vh;overflow-y:auto;
+  background:#111622;color:#f8fafc;
+  border:1px solid rgba(255,255,255,.15);border-radius:28px;
+  padding:20px 18px 24px;text-align:center;
+  box-shadow:0 26px 65px rgba(0,0,0,.7);
+}
+#micky-mp-box.light{
+  background:#ffffff;color:#0f172a;
+  border:1px solid rgba(15,23,42,.14);
+}
+#micky-mp-art{
+  width:245px;height:245px;max-width:78vw;max-height:78vw;
+  border-radius:26px;object-fit:cover;display:block;
+  margin:12px auto 14px;box-shadow:0 18px 40px rgba(0,0,0,.5);
+}
+.micky-mp-row{
+  display:flex;align-items:center;justify-content:center;
+  gap:9px;flex-wrap:wrap;margin:10px 0;
+}
+.micky-mp-btn{
+  background:rgba(148,163,184,.16);color:inherit;
+  border:1px solid rgba(148,163,184,.3);border-radius:14px;
+  padding:10px 13px;font-size:12.5px;font-weight:700;cursor:pointer;
+}
+.micky-mp-btn.on{background:#16a34a;color:#fff;border-color:#16a34a;}
+.micky-mp-btn.fav{background:#e11d48;color:#fff;border-color:#e11d48;}
+.micky-mp-btn.del{background:rgba(239,68,68,.18);color:#f87171;border-color:rgba(239,68,68,.42);}
+#micky-mp-btns.hidden-btns{display:none !important;}
+
 </style>
 </head>
 <body>
@@ -3087,5 +3135,369 @@ setInterval(() => {
 })();
 
 </script>
+
+
+<script id="micky-step1-script">
+(function(){
+  if (window.__MICKY_STEP1_LOADED__) return;
+  window.__MICKY_STEP1_LOADED__ = true;
+
+  const DARK_URL = "https://files.catbox.moe/bijttl.png";
+  const WHITE_URL = "https://files.catbox.moe/epge4b.png";
+  const MODES = ["off", "repeat_one", "loop_all", "loop_repeat"];
+
+  let mode = localStorage.getItem("micky_s1_mode") || "off";
+  if (!MODES.includes(mode)) mode = "off";
+
+  let favs = [];
+  try { favs = JSON.parse(localStorage.getItem("micky_s1_favs") || "[]"); } catch(_){ favs = []; }
+  let favOnly = localStorage.getItem("micky_s1_fav_only") === "1";
+  let btnsHidden = localStorage.getItem("micky_s1_hide_btns") === "1";
+
+  let list = [];
+  let idxCur = 0;
+
+  function isLight(){
+    const bg = getComputedStyle(document.body).backgroundColor || "";
+    const nums = bg.match(/\d+/g);
+    if (!nums || nums.length < 3) return false;
+    const lum = 0.299 * (+nums[0]) + 0.587 * (+nums[1]) + 0.114 * (+nums[2]);
+    return lum > 155 || document.body.classList.contains("light") || document.documentElement.classList.contains("light");
+  }
+
+  function syncTopLogo(){
+    const targetUrl = isLight() ? WHITE_URL : DARK_URL;
+    let logo = document.getElementById("micky-top-logo");
+    if (!logo) {
+      logo = document.createElement("img");
+      logo.id = "micky-top-logo";
+      logo.alt = "MICKY";
+      const top = document.querySelector("header, .header, .topbar, .app-header, .nav-top") || document.body.firstElementChild;
+      if (top) {
+        const titleEl = top.querySelector("h1, h2, .brand, .logo, .app-title");
+        if (titleEl) {
+          titleEl.innerHTML = "";
+          titleEl.appendChild(logo);
+        } else {
+          top.prepend(logo);
+        }
+      }
+    }
+    if (logo.src !== targetUrl) logo.src = targetUrl;
+  }
+
+  function getAudio(){
+    let au = document.querySelector("audio");
+    if (!au) {
+      au = document.createElement("audio");
+      au.id = "micky-s1-audio";
+      au.preload = "metadata";
+      document.body.appendChild(au);
+    }
+    if (!au.__mickyS1Bound) {
+      au.__mickyS1Bound = true;
+      au.loop = (mode === "repeat_one" || mode === "loop_repeat");
+      au.addEventListener("play", () => { renderPopup(); syncMedia(); });
+      au.addEventListener("pause", () => { renderPopup(); syncMedia(); });
+      au.addEventListener("timeupdate", () => {
+        const sk = document.getElementById("micky-mp-seek");
+        if (sk && au.duration > 0) {
+          sk.value = String(Math.round((au.currentTime / au.duration) * 100));
+        }
+      });
+      au.addEventListener("ended", () => {
+        if (mode === "repeat_one") {
+          au.currentTime = 0;
+          au.play().catch(()=>{});
+        } else if (mode === "loop_all" || mode === "loop_repeat") {
+          nextOrPrev(1);
+        }
+      });
+    }
+    return au;
+  }
+
+  function scanSongs(){
+    const items = [];
+    const seen = new Set();
+    const els = document.querySelectorAll("[data-src],[data-url],[data-audio],[data-music],[data-track],audio source");
+    els.forEach((el, i) => {
+      const src = el.getAttribute("data-src") || el.getAttribute("data-url") || el.getAttribute("data-audio") || el.getAttribute("data-music") || el.getAttribute("data-track") || el.getAttribute("src");
+      if (!src || seen.has(src)) return;
+      seen.add(src);
+      const row = el.closest("li, .item, .row, .card, .track, .song, .audio-item, .music-item, div") || el;
+      const img = row.querySelector("img");
+      const name = (row.innerText || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || `Track ${i + 1}`;
+      items.push({
+        id: src,
+        title: name.slice(0, 65),
+        src,
+        cover: img ? img.src : "",
+        row
+      });
+    });
+    if (items.length) {
+      list = items;
+      if (idxCur >= list.length) idxCur = 0;
+    }
+  }
+
+  function pool(){
+    if (!list.length) return [];
+    if (!favOnly) return list;
+    const f = list.filter(x => favs.includes(x.id));
+    return f.length ? f : list;
+  }
+
+  function playSong(item){
+    if (!item || !item.src) return;
+    const au = getAudio();
+    if (au.src !== item.src) au.src = item.src;
+    au.loop = (mode === "repeat_one" || mode === "loop_repeat");
+    au.play().catch(()=>{});
+    renderPopup();
+    syncMedia();
+  }
+
+  function nextOrPrev(delta){
+    const p = pool();
+    if (!p.length) return;
+    const current = list[idxCur];
+    let pos = current ? p.findIndex(x => x.id === current.id) : 0;
+    if (pos < 0) pos = 0;
+    let targetPos = pos + delta;
+    if (targetPos >= p.length) {
+      if (mode === "loop_all" || mode === "loop_repeat") targetPos = 0;
+      else return;
+    }
+    if (targetPos < 0) {
+      if (mode === "loop_all" || mode === "loop_repeat") targetPos = p.length - 1;
+      else targetPos = 0;
+    }
+    const chosen = p[targetPos];
+    const foundIdx = list.findIndex(x => x.id === chosen.id);
+    if (foundIdx >= 0) idxCur = foundIdx;
+    playSong(chosen);
+  }
+
+  function ensurePopup(){
+    let wrap = document.getElementById("micky-mp-backdrop");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "micky-mp-backdrop";
+      wrap.innerHTML = `
+        <div id="micky-mp-box" onclick="event.stopPropagation()">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <button type="button" id="micky-mp-toggle-btns" class="micky-mp-btn">Hide Buttons</button>
+            <button type="button" id="micky-mp-favpl" class="micky-mp-btn">All Songs</button>
+            <button type="button" id="micky-mp-close" class="micky-mp-btn">✕</button>
+          </div>
+          <img id="micky-mp-art" src="" alt="Cover">
+          <div id="micky-mp-title" style="font-size:18px;font-weight:800;margin-bottom:4px">MICKY Music</div>
+          <div id="micky-mp-sub" style="font-size:12px;opacity:.72;margin-bottom:10px">MICKY</div>
+          <input id="micky-mp-seek" type="range" min="0" max="100" value="0" style="width:100%;accent-color:#16a34a">
+          <div id="micky-mp-btns">
+            <div class="micky-mp-row">
+              <button type="button" id="micky-mp-prev" class="micky-mp-btn">⏮ Prev</button>
+              <button type="button" id="micky-mp-play" class="micky-mp-btn on">▶ Play</button>
+              <button type="button" id="micky-mp-next" class="micky-mp-btn">⏭ Next</button>
+            </div>
+            <div class="micky-mp-row">
+              <button type="button" id="micky-mp-mode" class="micky-mp-btn">Off</button>
+              <button type="button" id="micky-mp-fav" class="micky-mp-btn">♡ Fav</button>
+              <button type="button" id="micky-mp-del" class="micky-mp-btn del">🗑 Delete</button>
+            </div>
+          </div>
+        </div>
+      `;
+      wrap.addEventListener("click", () => wrap.classList.remove("show"));
+      document.body.appendChild(wrap);
+
+      document.getElementById("micky-mp-close").onclick = () => wrap.classList.remove("show");
+      document.getElementById("micky-mp-toggle-btns").onclick = () => {
+        btnsHidden = !btnsHidden;
+        localStorage.setItem("micky_s1_hide_btns", btnsHidden ? "1" : "0");
+        renderPopup();
+      };
+      document.getElementById("micky-mp-play").onclick = () => {
+        const au = getAudio();
+        if (!au.src && list[idxCur]) au.src = list[idxCur].src;
+        if (au.paused) au.play().catch(()=>{});
+        else au.pause();
+        setTimeout(() => { renderPopup(); syncMedia(); }, 50);
+      };
+      document.getElementById("micky-mp-prev").onclick = () => nextOrPrev(-1);
+      document.getElementById("micky-mp-next").onclick = () => nextOrPrev(1);
+      document.getElementById("micky-mp-mode").onclick = () => {
+        const i = MODES.indexOf(mode);
+        mode = MODES[(i + 1) % MODES.length];
+        localStorage.setItem("micky_s1_mode", mode);
+        getAudio().loop = (mode === "repeat_one" || mode === "loop_repeat");
+        renderPopup();
+      };
+      document.getElementById("micky-mp-fav").onclick = () => {
+        const item = list[idxCur];
+        if (!item) return;
+        if (favs.includes(item.id)) favs = favs.filter(x => x !== item.id);
+        else favs.push(item.id);
+        localStorage.setItem("micky_s1_favs", JSON.stringify(favs));
+        renderPopup();
+      };
+      document.getElementById("micky-mp-favpl").onclick = () => {
+        favOnly = !favOnly;
+        localStorage.setItem("micky_s1_fav_only", favOnly ? "1" : "0");
+        renderPopup();
+      };
+      document.getElementById("micky-mp-del").onclick = () => {
+        const item = list[idxCur];
+        if (!item) return;
+        favs = favs.filter(x => x !== item.id);
+        localStorage.setItem("micky_s1_favs", JSON.stringify(favs));
+        if (item.row && item.row.parentElement) item.row.remove();
+        list.splice(idxCur, 1);
+        const au = getAudio();
+        if (list.length) {
+          if (idxCur >= list.length) idxCur = 0;
+          playSong(list[idxCur]);
+        } else {
+          au.pause();
+          au.removeAttribute("src");
+          wrap.classList.remove("show");
+        }
+        renderPopup();
+      };
+      document.getElementById("micky-mp-seek").oninput = (e) => {
+        const au = getAudio();
+        if (au.duration > 0) au.currentTime = (Number(e.target.value) / 100) * au.duration;
+      };
+    }
+    return wrap;
+  }
+
+  function renderPopup(){
+    const wrap = ensurePopup();
+    const box = document.getElementById("micky-mp-box");
+    const btnsBox = document.getElementById("micky-mp-btns");
+    const tglBtn = document.getElementById("micky-mp-toggle-btns");
+    if (box) box.classList.toggle("light", isLight());
+    if (btnsBox) btnsBox.classList.toggle("hidden-btns", btnsHidden);
+    if (tglBtn) {
+      tglBtn.textContent = btnsHidden ? "Show Buttons" : "Hide Buttons";
+      tglBtn.classList.toggle("on", btnsHidden);
+    }
+
+    const item = list[idxCur] || {};
+    const au = getAudio();
+    const art = document.getElementById("micky-mp-art");
+    const title = document.getElementById("micky-mp-title");
+    const playBtn = document.getElementById("micky-mp-play");
+    const modeBtn = document.getElementById("micky-mp-mode");
+    const favBtn = document.getElementById("micky-mp-fav");
+    const favPlBtn = document.getElementById("micky-mp-favpl");
+
+    const fallbackArt = isLight() ? WHITE_URL : DARK_URL;
+    const artUrl = item.cover || fallbackArt;
+    if (art && art.src !== artUrl) art.src = artUrl;
+    if (title) title.textContent = item.title || "MICKY Track";
+    if (playBtn) playBtn.textContent = au.paused ? "▶ Play" : "⏸ Pause";
+
+    const modeLabels = {
+      off: "Off",
+      repeat_one: "Repeat One",
+      loop_all: "Loop All",
+      loop_repeat: "Loop + Repeat"
+    };
+    if (modeBtn) {
+      modeBtn.textContent = modeLabels[mode] || "Off";
+      modeBtn.classList.toggle("on", mode !== "off");
+    }
+    const isFav = item.id ? favs.includes(item.id) : false;
+    if (favBtn) {
+      favBtn.textContent = isFav ? "♥ Fav" : "♡ Fav";
+      favBtn.classList.toggle("fav", isFav);
+    }
+    if (favPlBtn) {
+      favPlBtn.textContent = favOnly ? "★ Fav Playlist" : "All Songs";
+      favPlBtn.classList.toggle("on", favOnly);
+    }
+  }
+
+  function syncMedia(){
+    const item = list[idxCur] || {};
+    const au = getAudio();
+    const title = item.title || "MICKY Music";
+    const art = item.cover || (isLight() ? WHITE_URL : DARK_URL);
+    const playing = !au.paused;
+
+    try {
+      if (typeof window.callB === "function") {
+        window.callB(["updateMediaNotification", "setMediaState", "syncMusicNotification"], title, "MICKY", playing, art);
+      }
+    } catch(_){}
+
+    if ("mediaSession" in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title,
+          artist: "MICKY",
+          artwork: art ? [{ src: art, sizes: "512x512", type: "image/png" }] : []
+        });
+        navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+        navigator.mediaSession.setActionHandler("play", () => {
+          const a = getAudio();
+          if (!a.src && list[idxCur]) a.src = list[idxCur].src;
+          a.play().catch(()=>{});
+          setTimeout(() => { renderPopup(); syncMedia(); }, 50);
+        });
+        navigator.mediaSession.setActionHandler("pause", () => {
+          getAudio().pause();
+          setTimeout(() => { renderPopup(); syncMedia(); }, 50);
+        });
+        navigator.mediaSession.setActionHandler("nexttrack", () => nextOrPrev(1));
+        navigator.mediaSession.setActionHandler("previoustrack", () => nextOrPrev(-1));
+      } catch(_){}
+    }
+  }
+
+  document.addEventListener("click", function(e){
+    if (e.target.closest("#micky-mp-backdrop")) return;
+    scanSongs();
+    const hit = e.target.closest("[data-src],[data-url],[data-audio],[data-music],[data-track],[class*='song'],[class*='track'],[class*='audio-item'],[class*='music-item']");
+    if (hit && !e.target.closest("button, input, select, a")) {
+      const src = hit.getAttribute("data-src") || hit.getAttribute("data-url") || hit.getAttribute("data-audio") || hit.getAttribute("data-music") || hit.getAttribute("data-track");
+      let found = -1;
+      if (src) found = list.findIndex(x => x.src === src);
+      if (found < 0) {
+        const sub = hit.querySelector("[src],[data-src]");
+        const s = sub && (sub.getAttribute("src") || sub.getAttribute("data-src"));
+        if (s) found = list.findIndex(x => x.src === s);
+      }
+      if (found >= 0) {
+        idxCur = found;
+        playSong(list[idxCur]);
+      }
+      const wrap = ensurePopup();
+      wrap.classList.add("show");
+      renderPopup();
+      syncMedia();
+    }
+  }, true);
+
+  function tick(){
+    syncTopLogo();
+    getAudio();
+    scanSongs();
+    syncMedia();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", tick);
+  } else {
+    tick();
+  }
+  setInterval(tick, 1200);
+})();
+</script>
+
 </body>
 </html>
