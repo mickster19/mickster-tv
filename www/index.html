@@ -238,7 +238,7 @@ a{color:inherit;text-decoration:none}
 .micky-btn.on{background:var(--green);color:#fff;border-color:var(--green)}
 .micky-btn.danger{color:#e11d48;border-color:rgba(225,29,72,.35)}
 
-/* MICKY UI ENHANCEMENTS: BIGGER POPUP, COVER, SLIP COMING SOON & CONTROLS */
+
 .micky-player-modal{
   position:fixed;inset:0;z-index:99999;
   background:rgba(8,12,20,.78);backdrop-filter:blur(8px);
@@ -277,6 +277,53 @@ a{color:inherit;text-decoration:none}
   font-size:11px;font-weight:800;letter-spacing:.8px;
   background:#16a34a;color:#fff;margin-bottom:10px;
 }
+
+
+/* MICKY CLEAN FIX v2 */
+.micky-brand-logo{
+  height:32px;max-width:155px;width:auto;object-fit:contain;
+  display:inline-block;vertical-align:middle;
+}
+.micky-modal{
+  position:fixed;inset:0;z-index:2147483647;
+  background:rgba(5,8,15,.85);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:14px;
+}
+.micky-modal.show{display:flex;}
+.micky-card{
+  width:100%;max-width:440px;max-height:92vh;overflow-y:auto;
+  background:#111622;color:#f8fafc;border:1px solid rgba(255,255,255,.14);
+  border-radius:26px;padding:20px 18px 24px;text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.65);
+}
+.micky-card.light{
+  background:#ffffff;color:#0f172a;border:1px solid rgba(15,23,42,.12);
+}
+.micky-art{
+  width:220px;height:220px;max-width:72vw;max-height:72vw;
+  border-radius:24px;object-fit:cover;display:block;
+  margin:12px auto 14px;box-shadow:0 16px 36px rgba(0,0,0,.45);
+}
+.micky-bar{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:10px 0;}
+.micky-btn{
+  background:rgba(148,163,184,.16);color:inherit;
+  border:1px solid rgba(148,163,184,.28);border-radius:13px;
+  padding:10px 13px;font-size:12.5px;font-weight:700;cursor:pointer;
+}
+.micky-btn.active{background:#16a34a;color:#fff;border-color:#16a34a;}
+.micky-btn.fav{background:#e11d48;color:#fff;border-color:#e11d48;}
+.micky-btn.del{background:rgba(239,68,68,.18);color:#f87171;border-color:rgba(239,68,68,.4);}
+.micky-slip-box{
+  margin:16px 12px;padding:26px 18px;border-radius:24px;text-align:center;
+  background:linear-gradient(135deg,rgba(22,163,74,.20),rgba(37,99,235,.22));
+  border:1px solid rgba(148,163,184,.25);
+}
+.micky-slip-tag{
+  display:inline-block;padding:5px 12px;border-radius:999px;
+  background:#16a34a;color:#fff;font-size:11px;font-weight:800;
+  letter-spacing:.8px;margin-bottom:10px;
+}
+
 </style>
 </head>
 <body>
@@ -2516,534 +2563,527 @@ setInterval(() => {
   }, 1500);
 })();
 </script>
+
+
 <script>
 
-/* MICKY FULL FEATURE LAYER: POPUP PLAYER, MODES, FAV/DELETE, LOCKSCREEN, EN/SW, BET NAV & SLIP */
+/* MICKY CLEAN FIX v2 */
 (function(){
-  if (window.__MICKY_LAYER_LOADED__) return;
-  window.__MICKY_LAYER_LOADED__ = true;
+  if (window.__MICKY_V2__) return;
+  window.__MICKY_V2__ = true;
 
-  const K_LANG = 'micky_lang';
-  const K_MODE = 'micky_repeat_loop_mode'; // off | repeat_one | loop_all | loop_repeat
-  const K_FAVS = 'micky_fav_songs';
-  const K_FAV_ONLY = 'micky_fav_playlist_mode';
+  const DARK_URL = "https://files.catbox.moe/bijttl.png";
+  const WHITE_URL = "https://files.catbox.moe/epge4b.png";
+
+  const K_LANG = "micky_lang_v2";
+  const K_MODE = "micky_mode_v2"; // off | repeat_one | loop_all | loop_repeat
+  const K_FAV  = "micky_favs_v2";
+  const K_FAV_ONLY = "micky_fav_only_v2";
 
   let lang = localStorage.getItem(K_LANG);
-  if (!lang) {
-    lang = 'en';
-    localStorage.setItem(K_LANG, 'en');
-  }
+  if (!lang) { lang = "en"; localStorage.setItem(K_LANG, "en"); }
 
-  const MODES = ['off', 'repeat_one', 'loop_all', 'loop_repeat'];
-  let mode = localStorage.getItem(K_MODE) || 'off';
-  if (!MODES.includes(mode)) mode = 'off';
+  const MODES = ["off", "repeat_one", "loop_all", "loop_repeat"];
+  let mode = localStorage.getItem(K_MODE) || "off";
+  if (!MODES.includes(mode)) mode = "off";
 
   let favs = [];
-  try { favs = JSON.parse(localStorage.getItem(K_FAVS) || '[]'); } catch (_) { favs = []; }
-  let favPlaylistOnly = localStorage.getItem(K_FAV_ONLY) === '1';
+  try { favs = JSON.parse(localStorage.getItem(K_FAV) || "[]"); } catch(_){ favs = []; }
+  let favOnly = localStorage.getItem(K_FAV_ONLY) === "1";
 
-  const TXT = {
+  let queue = [];
+  let cur = 0;
+  let slipViewActive = false;
+
+  const L = {
     en: {
-      appName: 'MICKY',
-      home: 'Home', news: 'News', live: 'Live Score', betting: 'Betting', slip: 'Slip', tools: 'Tools', settings: 'Settings',
-      langTitle: 'App Language', langSub: 'English is default worldwide • Switch anytime',
-      enLabel: 'English', swLabel: 'Kiswahili',
-      play: 'Play', pause: 'Pause', next: 'Next', prev: 'Prev',
-      fav: 'Favorite', favList: 'Favorite Playlist', allList: 'All Songs', del: 'Delete',
-      modeOff: 'Mode: Normal',
-      modeRepeatOne: 'Mode: Repeat One',
-      modeLoopAll: 'Mode: Loop All',
-      modeLoopRepeat: 'Mode: Loop + Repeat',
-      slipBadge: 'COMING SOON',
-      slipTitle: 'MICKY Smart Slip Is Almost Here!',
-      slipDesc: 'Get ready for fast match picks, instant odds tracking, and one-tap slip builders crafted for MICKY users worldwide.',
-      slipSub: 'Stay tuned — big drop coming soon!'
+      play: "Play", pause: "Pause", next: "Next", prev: "Prev",
+      fav: "Favorite", favPl: "Fav Playlist", allPl: "All Songs", del: "Delete",
+      m_off: "Off", m_rep: "Repeat One", m_loop: "Loop All", m_both: "Loop + Repeat",
+      langLbl: "Language", langSub: "Default: English • Switch anytime",
+      slipTag: "COMING SOON",
+      slipH: "MICKY Slip Is Coming Soon!",
+      slipP: "Smart picks, live match odds, and instant slip tools are on the way. Get ready for something big!",
+      slipF: "Stay tuned — dropping soon on MICKY."
     },
     sw: {
-      appName: 'MICKY',
-      home: 'Nyumbani', news: 'Habari', live: 'Matokeo Live', betting: 'Betting', slip: 'Slip', tools: 'Zana', settings: 'Mipangilio',
-      langTitle: 'Lugha ya App', langSub: 'Kiingereza ni chaguo-msingi • Badili muda wowote',
-      enLabel: 'English', swLabel: 'Kiswahili',
-      play: 'Cheza', pause: 'Simamisha', next: 'Inayofuata', prev: 'Iliyopita',
-      fav: 'Pendwa', favList: 'Playlist Pendwa', allList: 'Nyimbo Zote', del: 'Futa',
-      modeOff: 'Hali: Kawaida',
-      modeRepeatOne: 'Hali: Rudia Wimbo Mmoja',
-      modeLoopAll: 'Hali: Zungusha Zote',
-      modeLoopRepeat: 'Hali: Loop + Rudia',
-      slipBadge: 'INAKUJA HIVI KARIBUNI',
-      slipTitle: 'MICKY Smart Slip Inakaribia Kabisa!',
-      slipDesc: 'Jitayarishe kwa uchambuzi wa haraka, ufuatiliaji wa odds, na mfumo mpya wa slip uliotengenezwa mahsusi kwa watumiaji wa MICKY.',
-      slipSub: 'Kaa tayari — uzinduzi unakuja hivi karibuni!'
+      play: "Cheza", pause: "Simamisha", next: "Inayofuata", prev: "Iliyopita",
+      fav: "Pendwa", favPl: "Playlist Pendwa", allPl: "Nyimbo Zote", del: "Futa",
+      m_off: "Kawaida", m_rep: "Rudia Moja", m_loop: "Zungusha Zote", m_both: "Loop + Rudia",
+      langLbl: "Lugha", langSub: "Chaguo-msingi: English • Badili muda wowote",
+      slipTag: "INAKUJA HIVI KARIBUNI",
+      slipH: "MICKY Slip Inakuja Hivi Karibuni!",
+      slipP: "Uchambuzi wa haraka, odds za mechi, na mfumo mpya wa slip vinakuja. Kaa tayari!",
+      slipF: "Subiri kwa hamu — inakuja hivi karibuni ndani ya MICKY."
     }
   };
 
-  const t = (key) => (TXT[lang] && TXT[lang][key]) || TXT.en[key] || key;
+  const t = (k) => (L[lang] && L[lang][k]) || L.en[k] || k;
 
-  function findTracksArray(){
-    for (const k of ['tracks', 'songs', 'musicList', 'playlist', 'audioList', 'A']) {
-      if (Array.isArray(window[k]) && window[k].length && typeof window[k][0] === 'object') {
-        return { key: k, arr: window[k] };
+  function isLightTheme(){
+    const bg = getComputedStyle(document.body).backgroundColor || "";
+    const m = bg.match(/\d+/g);
+    if (!m || m.length < 3) return false;
+    const lum = (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]);
+    return lum > 155 || document.body.classList.contains("light") || document.documentElement.classList.contains("light");
+  }
+
+  function applyHeaderLogo(){
+    document.title = "MICKY";
+    const light = isLightTheme();
+    const url = light ? WHITE_URL : DARK_URL;
+
+    let logo = document.getElementById("micky-header-logo");
+    if (!logo) {
+      logo = document.createElement("img");
+      logo.id = "micky-header-logo";
+      logo.className = "micky-brand-logo";
+      logo.alt = "MICKY";
+
+      const header = document.querySelector("header, .header, .topbar, .app-header, .nav-top") || document.body.firstElementChild;
+      if (header) {
+        const titleNode = header.querySelector("h1, h2, .brand, .logo, .app-title");
+        if (titleNode) {
+          titleNode.innerHTML = "";
+          titleNode.appendChild(logo);
+        } else {
+          header.prepend(logo);
+        }
       }
     }
-    return { key: null, arr: [] };
+    if (logo.src !== url) logo.src = url;
   }
 
-  function trackId(item, idx){
-    if (!item) return String(idx);
-    return String(item.id || item.url || item.src || item.title || item.name || idx);
-  }
-
-  function trackTitle(item, idx){
-    if (!item) return `Track ${idx + 1}`;
-    return item.title || item.name || item.label || `Track ${idx + 1}`;
-  }
-
-  function trackCover(item){
-    if (!item) return '';
-    return item.cover || item.artwork || item.img || item.image || item.thumb || item.thumbnail || '';
-  }
-
-  function getAudio(){
-    return document.querySelector('audio') || window.__mickyAudio || null;
-  }
-
-  function getCurrentIndex(){
-    for (const k of ['currentTrackIndex', 'curTrack', 'currentIdx', 'curIdx', 'curA', 'audioIndex']) {
-      if (typeof window[k] === 'number' && window[k] >= 0) return window[k];
+  function ensureAudio(){
+    let au = document.querySelector("audio");
+    if (!au) {
+      au = document.createElement("audio");
+      au.id = "micky-main-audio";
+      au.preload = "metadata";
+      document.body.appendChild(au);
     }
-    return 0;
+    if (!au.__mickyWired) {
+      au.__mickyWired = true;
+      au.loop = (mode === "repeat_one" || mode === "loop_repeat");
+      au.addEventListener("play", () => { syncModal(); syncMedia(); });
+      au.addEventListener("pause", () => { syncModal(); syncMedia(); });
+      au.addEventListener("timeupdate", () => {
+        const sk = document.getElementById("micky-seek");
+        if (sk && au.duration > 0) {
+          sk.value = String(Math.round((au.currentTime / au.duration) * 100));
+        }
+      });
+      au.addEventListener("ended", () => {
+        if (mode === "repeat_one") {
+          au.currentTime = 0;
+          au.play().catch(()=>{});
+        } else if (mode === "loop_all" || mode === "loop_repeat") {
+          stepTrack(1);
+        }
+      });
+    }
+    return au;
   }
 
-  function setCurrentIndex(idx){
-    for (const k of ['currentTrackIndex', 'curTrack', 'currentIdx', 'curIdx', 'curA', 'audioIndex']) {
-      if (typeof window[k] === 'number') window[k] = idx;
+  function scanTracksFromDom(){
+    const found = [];
+    const seen = new Set();
+    const candidates = document.querySelectorAll("[data-src],[data-url],[data-audio],[data-music],[data-track],audio source");
+    candidates.forEach((el, idx) => {
+      const src = el.getAttribute("data-src") || el.getAttribute("data-url") || el.getAttribute("data-audio") || el.getAttribute("data-music") || el.getAttribute("data-track") || el.getAttribute("src");
+      if (!src || seen.has(src)) return;
+      seen.add(src);
+      const container = el.closest("li, .item, .row, .card, .track, .song, .audio-item, .music-item, div") || el;
+      const imgEl = container.querySelector("img");
+      const titleText = (container.innerText || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || `Track ${idx + 1}`;
+      found.push({
+        id: src,
+        title: titleText.slice(0, 60),
+        src: src,
+        cover: imgEl ? imgEl.src : "",
+        el: container
+      });
+    });
+    if (found.length) {
+      queue = found;
+      if (cur >= queue.length) cur = 0;
     }
   }
 
-  function playTrackAt(idx){
-    const { arr } = findTracksArray();
-    if (!arr.length) return;
-    const safeIdx = ((idx % arr.length) + arr.length) % arr.length;
-    setCurrentIndex(safeIdx);
-    const item = arr[safeIdx];
-    const au = getAudio();
+  function activePool(){
+    if (!queue.length) return [];
+    if (!favOnly) return queue;
+    const f = queue.filter(x => favs.includes(x.id));
+    return f.length ? f : queue;
+  }
 
-    for (const fnName of ['playTrack', 'playAudio', 'playSong', 'selectTrack', 'playA', 'loadTrack']) {
-      if (typeof window[fnName] === 'function') {
-        try {
-          window[fnName](safeIdx);
-          setTimeout(() => { updatePopupUI(); syncLockScreen(); }, 80);
-          return;
-        } catch (_) {}
-      }
-    }
+  function playItem(item){
+    if (!item || !item.src) return;
+    const au = ensureAudio();
+    if (au.src !== item.src) au.src = item.src;
+    au.loop = (mode === "repeat_one" || mode === "loop_repeat");
+    au.play().catch(()=>{});
+    syncModal();
+    syncMedia();
+  }
 
-    const src = item && (item.url || item.src || item.audio || item.file);
-    if (au && src) {
-      au.src = src;
-      au.play().catch(() => {});
+  function stepTrack(delta){
+    const pool = activePool();
+    if (!pool.length) return;
+    const curItem = queue[cur];
+    let idx = curItem ? pool.findIndex(x => x.id === curItem.id) : 0;
+    if (idx < 0) idx = 0;
+    let nextIdx = idx + delta;
+    if (nextIdx >= pool.length) {
+      if (mode === "loop_all" || mode === "loop_repeat") nextIdx = 0;
+      else return;
     }
-    updatePopupUI();
-    syncLockScreen();
+    if (nextIdx < 0) {
+      if (mode === "loop_all" || mode === "loop_repeat") nextIdx = pool.length - 1;
+      else nextIdx = 0;
+    }
+    const target = pool[nextIdx];
+    const qIdx = queue.findIndex(x => x.id === target.id);
+    if (qIdx >= 0) cur = qIdx;
+    playItem(target);
   }
 
   function ensureModal(){
-    if (document.getElementById('micky-player-modal')) return;
-    const modal = document.createElement('div');
-    modal.id = 'micky-player-modal';
-    modal.className = 'micky-player-modal';
-    modal.innerHTML = `
-      <div class="micky-player-card" onclick="event.stopPropagation()">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-          <span style="font-weight:800;font-size:15px">MICKY</span>
-          <button type="button" id="micky-fav-pl-btn" class="micky-chip">${t('allList')}</button>
-          <button type="button" id="micky-close-modal" class="micky-chip">✕</button>
+    let m = document.getElementById("micky-modal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "micky-modal";
+      m.className = "micky-modal";
+      m.innerHTML = `
+        <div id="micky-card" class="micky-card" onclick="event.stopPropagation()">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <strong style="font-size:15px">MICKY</strong>
+            <button type="button" id="micky-favpl-btn" class="micky-btn"></button>
+            <button type="button" id="micky-close-btn" class="micky-btn">✕</button>
+          </div>
+          <img id="micky-art" class="micky-art" src="" alt="Cover">
+          <div id="micky-title" style="font-size:17px;font-weight:800;margin-bottom:4px">MICKY Player</div>
+          <div id="micky-sub" style="font-size:12px;opacity:.7;margin-bottom:10px">MICKY</div>
+          <input id="micky-seek" type="range" min="0" max="100" value="0" style="width:100%;accent-color:#16a34a">
+          <div class="micky-bar">
+            <button type="button" id="micky-prev-btn" class="micky-btn"></button>
+            <button type="button" id="micky-play-btn" class="micky-btn active"></button>
+            <button type="button" id="micky-next-btn" class="micky-btn"></button>
+          </div>
+          <div class="micky-bar">
+            <button type="button" id="micky-mode-btn" class="micky-btn"></button>
+            <button type="button" id="micky-fav-btn" class="micky-btn"></button>
+            <button type="button" id="micky-del-btn" class="micky-btn del"></button>
+          </div>
         </div>
-        <img id="micky-hero-img" class="micky-cover-hero" src="" alt="Cover">
-        <div id="micky-hero-title" style="font-size:18px;font-weight:800;margin-bottom:4px">MICKY Audio</div>
-        <div id="micky-hero-sub" style="font-size:12px;opacity:.75;margin-bottom:10px">MICKY</div>
-        <input id="micky-seek" type="range" min="0" max="100" value="0" style="width:100%;accent-color:#16a34a">
-        <div class="micky-row">
-          <button type="button" id="micky-prev-btn" class="micky-chip">⏮ ${t('prev')}</button>
-          <button type="button" id="micky-play-btn" class="micky-chip primary">▶ ${t('play')}</button>
-          <button type="button" id="micky-next-btn" class="micky-chip">⏭ ${t('next')}</button>
-        </div>
-        <div class="micky-row">
-          <button type="button" id="micky-mode-btn" class="micky-chip">${t('modeOff')}</button>
-          <button type="button" id="micky-fav-btn" class="micky-chip">♥ ${t('fav')}</button>
-          <button type="button" id="micky-del-btn" class="micky-chip danger">🗑 ${t('del')}</button>
-        </div>
-      </div>
-    `;
-    modal.addEventListener('click', () => modal.classList.remove('open'));
-    document.body.appendChild(modal);
+      `;
+      m.addEventListener("click", () => m.classList.remove("show"));
+      document.body.appendChild(m);
 
-    document.getElementById('micky-close-modal').onclick = () => modal.classList.remove('open');
-    document.getElementById('micky-play-btn').onclick = () => {
-      const au = getAudio();
-      if (!au) return;
-      if (au.paused) au.play().catch(() => {});
-      else au.pause();
-      setTimeout(() => { updatePopupUI(); syncLockScreen(); }, 60);
-    };
-    document.getElementById('micky-next-btn').onclick = () => {
-      const { arr } = findTracksArray();
-      if (!arr.length) return;
-      let next = getCurrentIndex() + 1;
-      if (next >= arr.length) {
-        if (mode === 'loop_all' || mode === 'loop_repeat') next = 0;
-        else return;
-      }
-      playTrackAt(next);
-    };
-    document.getElementById('micky-prev-btn').onclick = () => {
-      const { arr } = findTracksArray();
-      if (!arr.length) return;
-      let prev = getCurrentIndex() - 1;
-      if (prev < 0) {
-        if (mode === 'loop_all' || mode === 'loop_repeat') prev = arr.length - 1;
-        else prev = 0;
-      }
-      playTrackAt(prev);
-    };
-    document.getElementById('micky-mode-btn').onclick = () => {
-      const i = MODES.indexOf(mode);
-      mode = MODES[(i + 1) % MODES.length];
-      localStorage.setItem(K_MODE, mode);
-      const au = getAudio();
-      if (au) au.loop = (mode === 'repeat_one' || mode === 'loop_repeat');
-      updatePopupUI();
-    };
-    document.getElementById('micky-fav-btn').onclick = () => {
-      const { arr } = findTracksArray();
-      const idx = getCurrentIndex();
-      if (!arr[idx]) return;
-      const id = trackId(arr[idx], idx);
-      if (favs.includes(id)) favs = favs.filter(x => x !== id);
-      else favs.push(id);
-      localStorage.setItem(K_FAVS, JSON.stringify(favs));
-      updatePopupUI();
-    };
-    document.getElementById('micky-fav-pl-btn').onclick = () => {
-      favPlaylistOnly = !favPlaylistOnly;
-      localStorage.setItem(K_FAV_ONLY, favPlaylistOnly ? '1' : '0');
-      updatePopupUI();
-    };
-    document.getElementById('micky-del-btn').onclick = () => {
-      const { arr } = findTracksArray();
-      const idx = getCurrentIndex();
-      if (!arr.length || !arr[idx]) return;
-      const id = trackId(arr[idx], idx);
-      favs = favs.filter(x => x !== id);
-      localStorage.setItem(K_FAVS, JSON.stringify(favs));
-      arr.splice(idx, 1);
-      for (const fn of ['saveTracks', 'saveAudio', 'saveA', 'renderTracks', 'renderAudio', 'renderPlaylist']) {
-        if (typeof window[fn] === 'function') {
-          try { window[fn](); } catch (_) {}
+      document.getElementById("micky-close-btn").onclick = () => m.classList.remove("show");
+      document.getElementById("micky-play-btn").onclick = () => {
+        const au = ensureAudio();
+        if (!au.src && queue[cur]) au.src = queue[cur].src;
+        if (au.paused) au.play().catch(()=>{});
+        else au.pause();
+        setTimeout(() => { syncModal(); syncMedia(); }, 50);
+      };
+      document.getElementById("micky-prev-btn").onclick = () => stepTrack(-1);
+      document.getElementById("micky-next-btn").onclick = () => stepTrack(1);
+      document.getElementById("micky-mode-btn").onclick = () => {
+        const i = MODES.indexOf(mode);
+        mode = MODES[(i + 1) % MODES.length];
+        localStorage.setItem(K_MODE, mode);
+        const au = ensureAudio();
+        au.loop = (mode === "repeat_one" || mode === "loop_repeat");
+        syncModal();
+      };
+      document.getElementById("micky-fav-btn").onclick = () => {
+        const item = queue[cur];
+        if (!item) return;
+        if (favs.includes(item.id)) favs = favs.filter(x => x !== item.id);
+        else favs.push(item.id);
+        localStorage.setItem(K_FAV, JSON.stringify(favs));
+        syncModal();
+      };
+      document.getElementById("micky-favpl-btn").onclick = () => {
+        favOnly = !favOnly;
+        localStorage.setItem(K_FAV_ONLY, favOnly ? "1" : "0");
+        syncModal();
+      };
+      document.getElementById("micky-del-btn").onclick = () => {
+        const item = queue[cur];
+        if (!item) return;
+        favs = favs.filter(x => x !== item.id);
+        localStorage.setItem(K_FAV, JSON.stringify(favs));
+        if (item.el && item.el.parentElement) item.el.remove();
+        queue.splice(cur, 1);
+        const au = ensureAudio();
+        if (queue.length) {
+          if (cur >= queue.length) cur = 0;
+          playItem(queue[cur]);
+        } else {
+          au.pause();
+          au.removeAttribute("src");
+          m.classList.remove("show");
         }
-      }
-      if (arr.length) playTrackAt(idx % arr.length);
-      else {
-        const au = getAudio();
-        if (au) { au.pause(); au.removeAttribute('src'); }
-        modal.classList.remove('open');
-      }
-      updatePopupUI();
-    };
-    document.getElementById('micky-seek').oninput = (e) => {
-      const au = getAudio();
-      if (au && au.duration > 0) {
-        au.currentTime = (Number(e.target.value) / 100) * au.duration;
-      }
-    };
+        syncModal();
+      };
+      document.getElementById("micky-seek").oninput = (e) => {
+        const au = ensureAudio();
+        if (au.duration > 0) au.currentTime = (Number(e.target.value) / 100) * au.duration;
+      };
+    }
+    return m;
   }
 
-  function openPopupAt(idx){
-    ensureModal();
-    if (typeof idx === 'number' && idx >= 0) {
-      playTrackAt(idx);
-    }
-    updatePopupUI();
-    document.getElementById('micky-player-modal').classList.add('open');
-  }
+  function syncModal(){
+    const m = ensureModal();
+    const card = document.getElementById("micky-card");
+    if (card) card.classList.toggle("light", isLightTheme());
 
-  function updatePopupUI(){
-    ensureModal();
-    const { arr } = findTracksArray();
-    const idx = getCurrentIndex();
-    const item = arr[idx] || {};
-    const au = getAudio();
+    const item = queue[cur] || {};
+    const au = ensureAudio();
+    const art = document.getElementById("micky-art");
+    const title = document.getElementById("micky-title");
+    const playBtn = document.getElementById("micky-play-btn");
+    const prevBtn = document.getElementById("micky-prev-btn");
+    const nextBtn = document.getElementById("micky-next-btn");
+    const modeBtn = document.getElementById("micky-mode-btn");
+    const favBtn = document.getElementById("micky-fav-btn");
+    const favPlBtn = document.getElementById("micky-favpl-btn");
+    const delBtn = document.getElementById("micky-del-btn");
 
-    const img = document.getElementById('micky-hero-img');
-    const title = document.getElementById('micky-hero-title');
-    const playBtn = document.getElementById('micky-play-btn');
-    const modeBtn = document.getElementById('micky-mode-btn');
-    const favBtn = document.getElementById('micky-fav-btn');
-    const favPlBtn = document.getElementById('micky-fav-pl-btn');
-    const prevBtn = document.getElementById('micky-prev-btn');
-    const nextBtn = document.getElementById('micky-next-btn');
-    const delBtn = document.getElementById('micky-del-btn');
+    const coverUrl = item.cover || (isLightTheme() ? WHITE_URL : DARK_URL);
+    if (art && art.src !== coverUrl) art.src = coverUrl;
+    if (title) title.textContent = item.title || "MICKY Track";
+    if (playBtn) playBtn.textContent = au.paused ? `▶ ${t("play")}` : `⏸ ${t("pause")}`;
+    if (prevBtn) prevBtn.textContent = `⏮ ${t("prev")}`;
+    if (nextBtn) nextBtn.textContent = `⏭ ${t("next")}`;
+    if (delBtn) delBtn.textContent = `🗑 ${t("del")}`;
 
-    if (img) {
-      const c = trackCover(item);
-      if (c) img.src = c;
-    }
-    if (title) title.textContent = trackTitle(item, idx);
-    if (playBtn) {
-      const paused = au ? au.paused : true;
-      playBtn.textContent = paused ? `▶ ${t('play')}` : `⏸ ${t('pause')}`;
-    }
-    if (prevBtn) prevBtn.textContent = `⏮ ${t('prev')}`;
-    if (nextBtn) nextBtn.textContent = `⏭ ${t('next')}`;
-    if (delBtn) delBtn.textContent = `🗑 ${t('del')}`;
+    const isFav = item.id ? favs.includes(item.id) : false;
     if (favBtn) {
-      const isFav = favs.includes(trackId(item, idx));
-      favBtn.textContent = `${isFav ? '♥' : '♡'} ${t('fav')}`;
-      favBtn.classList.toggle('active', isFav);
+      favBtn.textContent = `${isFav ? "♥" : "♡"} ${t("fav")}`;
+      favBtn.classList.toggle("fav", isFav);
     }
     if (favPlBtn) {
-      favPlBtn.textContent = favPlaylistOnly ? `★ ${t('favList')}` : t('allList');
-      favPlBtn.classList.toggle('active', favPlaylistOnly);
+      favPlBtn.textContent = favOnly ? `★ ${t("favPl")}` : t("allPl");
+      favPlBtn.classList.toggle("active", favOnly);
     }
     if (modeBtn) {
-      const map = {
-        off: t('modeOff'),
-        repeat_one: t('modeRepeatOne'),
-        loop_all: t('modeLoopAll'),
-        loop_repeat: t('modeLoopRepeat')
+      const mm = {
+        off: t("m_off"),
+        repeat_one: t("m_rep"),
+        loop_all: t("m_loop"),
+        loop_repeat: t("m_both")
       };
-      modeBtn.textContent = map[mode] || t('modeOff');
-      modeBtn.classList.toggle('active', mode !== 'off');
+      modeBtn.textContent = `${mm[mode] || t("m_off")}`;
+      modeBtn.classList.toggle("active", mode !== "off");
     }
   }
 
-  function syncLockScreen(){
-    const { arr } = findTracksArray();
-    const idx = getCurrentIndex();
-    const item = arr[idx] || {};
-    const au = getAudio();
-    const title = trackTitle(item, idx);
-    const art = trackCover(item);
-    const playing = au ? !au.paused : false;
+  function syncMedia(){
+    const item = queue[cur] || {};
+    const au = ensureAudio();
+    const title = item.title || "MICKY Music";
+    const art = item.cover || (isLightTheme() ? WHITE_URL : DARK_URL);
+    const playing = !au.paused;
 
     try {
-      if (typeof window.callB === 'function') {
-        window.callB(['updateMediaNotification', 'syncMediaPlayer', 'setMediaState'], title, 'MICKY', playing, art);
+      if (typeof window.callB === "function") {
+        window.callB(["updateMediaNotification", "setMediaState", "syncMusicNotification"], title, "MICKY", playing, art);
       }
-    } catch (_) {}
+    } catch(_){}
 
-    if ('mediaSession' in navigator) {
+    if ("mediaSession" in navigator) {
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
           title,
-          artist: 'MICKY',
-          artwork: art ? [{ src: art, sizes: '512x512', type: 'image/jpeg' }] : []
+          artist: "MICKY",
+          artwork: art ? [{ src: art, sizes: "512x512", type: "image/png" }] : []
         });
-        navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
-        navigator.mediaSession.setActionHandler('play', () => {
-          const a = getAudio();
-          if (a) a.play().catch(() => {});
-          setTimeout(() => { updatePopupUI(); syncLockScreen(); }, 60);
+        navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+        navigator.mediaSession.setActionHandler("play", () => {
+          const a = ensureAudio();
+          if (!a.src && queue[cur]) a.src = queue[cur].src;
+          a.play().catch(()=>{});
+          setTimeout(() => { syncModal(); syncMedia(); }, 50);
         });
-        navigator.mediaSession.setActionHandler('pause', () => {
-          const a = getAudio();
-          if (a) a.pause();
-          setTimeout(() => { updatePopupUI(); syncLockScreen(); }, 60);
+        navigator.mediaSession.setActionHandler("pause", () => {
+          ensureAudio().pause();
+          setTimeout(() => { syncModal(); syncMedia(); }, 50);
         });
-        navigator.mediaSession.setActionHandler('nexttrack', () => {
-          document.getElementById('micky-next-btn')?.click();
-        });
-        navigator.mediaSession.setActionHandler('previoustrack', () => {
-          document.getElementById('micky-prev-btn')?.click();
-        });
-      } catch (_) {}
+        navigator.mediaSession.setActionHandler("nexttrack", () => stepTrack(1));
+        navigator.mediaSession.setActionHandler("previoustrack", () => stepTrack(-1));
+      } catch(_){}
     }
   }
 
-  function enlargeMusicCovers(){
-    document.querySelectorAll('img').forEach(img => {
-      if (img.id === 'micky-hero-img') {
-        img.style.width = '210px';
-        img.style.height = '210px';
+  function enlargeMusicImages(){
+    document.querySelectorAll("img").forEach(img => {
+      if (img.id === "micky-art") {
+        img.style.width = "220px";
+        img.style.height = "220px";
         return;
       }
-      const box = img.closest('[class*="music"],[class*="audio"],[class*="track"],[class*="player"],[id*="music"],[id*="audio"]');
-      if (box) {
-        const w = img.getBoundingClientRect().width;
-        if (w > 0 && w < 96) {
-          img.style.width = '76px';
-          img.style.height = '76px';
-          img.style.objectFit = 'cover';
-          img.style.borderRadius = '12px';
+      if (img.id === "micky-header-logo") return;
+      const sec = img.closest('[id*="music"],[id*="audio"],[class*="music"],[class*="audio"],[class*="player"]');
+      if (sec) {
+        const r = img.getBoundingClientRect();
+        if (r.width > 0 && r.width < 110) {
+          img.style.width = "84px";
+          img.style.height = "84px";
+          img.style.borderRadius = "14px";
+          img.style.objectFit = "cover";
         }
       }
     });
   }
 
-  function enhanceSlipComingSoon(){
-    document.querySelectorAll('[id*="slip"],[data-tab*="slip"],[class*="slip-view"],[class*="slip-page"]').forEach(el => {
-      if (el.tagName === 'BUTTON' || el.tagName === 'A') return;
-      if (el.querySelector('.micky-slip-teaser')) {
-        const b = el.querySelector('.micky-slip-badge');
-        const h = el.querySelector('.micky-slip-h');
-        const p = el.querySelector('.micky-slip-p');
-        const s = el.querySelector('.micky-slip-s');
-        if (b) b.textContent = t('slipBadge');
-        if (h) h.textContent = t('slipTitle');
-        if (p) p.textContent = t('slipDesc');
-        if (s) s.textContent = t('slipSub');
-        return;
-      }
-      if (el.children.length === 0 || el.textContent.trim().length < 80) {
-        el.innerHTML = `
-          <div class="micky-slip-teaser">
-            <div class="micky-slip-badge">${t('slipBadge')}</div>
-            <h3 class="micky-slip-h" style="margin:0 0 8px;font-size:19px;font-weight:800">${t('slipTitle')}</h3>
-            <p class="micky-slip-p" style="margin:0 0 10px;font-size:13.5px;line-height:1.5;opacity:.9">${t('slipDesc')}</p>
-            <div class="micky-slip-s" style="font-size:12.5px;font-weight:700;color:#4ade80">${t('slipSub')}</div>
-          </div>
-        `;
-      }
+  // Ondoa teaser yoyote iliyoingia nje ya slip view
+  function cleanupOutsideSlipTeasers(){
+    document.querySelectorAll(".micky-slip-box").forEach(box => {
+      const inSlip = box.closest('[id*="slip"],[data-view*="slip"],[data-tab*="slip"],[class*="slip-page"],[class*="slip-view"]');
+      if (!inSlip || !slipViewActive) box.remove();
     });
   }
 
-  function ensureLanguageSwitcher(){
-    if (document.getElementById('micky-lang-switcher')) return;
-    const host =
-      document.querySelector('[id*="setting"],[data-tab*="setting"],[class*="setting"]') ||
-      document.body;
-    const wrap = document.createElement('div');
-    wrap.id = 'micky-lang-switcher';
-    wrap.style.cssText = 'margin:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between;gap:12px';
-    wrap.innerHTML = `
+  function renderSlipOnlyWhenViewed(){
+    cleanupOutsideSlipTeasers();
+    if (!slipViewActive) return;
+    const targets = Array.from(document.querySelectorAll('[id*="slip"],[data-view*="slip"],[data-tab*="slip"],[class*="slip-page"],[class*="slip-view"]'))
+      .filter(el => el.tagName !== "BUTTON" && el.tagName !== "A" && el.offsetParent !== null);
+    if (!targets.length) return;
+    const target = targets[0];
+    if (target.querySelector(".micky-slip-box")) return;
+    const box = document.createElement("div");
+    box.className = "micky-slip-box";
+    box.innerHTML = `
+      <div class="micky-slip-tag">${t("slipTag")}</div>
+      <h3 style="margin:0 0 8px;font-size:20px;font-weight:800">${t("slipH")}</h3>
+      <p style="margin:0 0 12px;font-size:13.5px;line-height:1.5;opacity:.92">${t("slipP")}</p>
+      <div style="font-size:12.5px;font-weight:700;color:#22c55e">${t("slipF")}</div>
+    `;
+    target.appendChild(box);
+  }
+
+  function ensureLanguageBox(){
+    if (document.getElementById("micky-lang-box")) return;
+    const host = document.querySelector('[id*="setting"],[data-view*="setting"],[data-tab*="setting"],[class*="setting"]') || document.body;
+    const box = document.createElement("div");
+    box.id = "micky-lang-box";
+    box.style.cssText = "margin:12px;padding:14px;border-radius:16px;border:1px solid rgba(148,163,184,.25);display:flex;align-items:center;justify-content:space-between;gap:12px";
+    box.innerHTML = `
       <div>
-        <div id="micky-lang-lbl" style="font-weight:800;font-size:14px">${t('langTitle')}</div>
-        <div id="micky-lang-sub" style="font-size:12px;opacity:.75">${t('langSub')}</div>
+        <div id="micky-lang-t" style="font-weight:800;font-size:14px">${t("langLbl")}</div>
+        <div id="micky-lang-s" style="font-size:12px;opacity:.75">${t("langSub")}</div>
       </div>
-      <select id="micky-lang-sel" style="padding:8px 12px;border-radius:10px;font-weight:700;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,.2)">
-        <option value="en">${t('enLabel')}</option>
-        <option value="sw">${t('swLabel')}</option>
+      <select id="micky-lang-sel" style="padding:8px 12px;border-radius:10px;font-weight:700;background:#1e293b;color:#fff;border:1px solid rgba(148,163,184,.35)">
+        <option value="en">English</option>
+        <option value="sw">Kiswahili</option>
       </select>
     `;
-    host.prepend(wrap);
-    const sel = document.getElementById('micky-lang-sel');
+    host.prepend(box);
+    const sel = document.getElementById("micky-lang-sel");
     sel.value = lang;
     sel.onchange = (e) => {
-      lang = e.target.value === 'sw' ? 'sw' : 'en';
+      lang = e.target.value === "sw" ? "sw" : "en";
       localStorage.setItem(K_LANG, lang);
-      applyTranslations();
-      enhanceSlipComingSoon();
-      updatePopupUI();
+      applyLang();
+      syncModal();
+      renderSlipOnlyWhenViewed();
     };
   }
 
-  function applyTranslations(){
-    document.title = t('appName');
-    const lbl = document.getElementById('micky-lang-lbl');
-    const sub = document.getElementById('micky-lang-sub');
-    const sel = document.getElementById('micky-lang-sel');
-    if (lbl) lbl.textContent = t('langTitle');
-    if (sub) sub.textContent = t('langSub');
-    if (sel) {
-      sel.value = lang;
-      if (sel.options[0]) sel.options[0].textContent = t('enLabel');
-      if (sel.options[1]) sel.options[1].textContent = t('swLabel');
-    }
+  function applyLang(){
+    const lt = document.getElementById("micky-lang-t");
+    const ls = document.getElementById("micky-lang-s");
+    const sel = document.getElementById("micky-lang-sel");
+    if (lt) lt.textContent = t("langLbl");
+    if (ls) ls.textContent = t("langSub");
+    if (sel) sel.value = lang;
 
-    const pairs = [
-      ['Home', t('home')], ['Nyumbani', t('home')],
-      ['News', t('news')], ['Habari', t('news')],
-      ['Live Score', t('live')], ['Matokeo Live', t('live')],
-      ['Betting', t('betting')],
-      ['Slip', t('slip')],
-      ['Tools', t('tools')], ['Zana', t('tools')],
-      ['Settings', t('settings')], ['Mipangilio', t('settings')]
-    ];
+    const dict = lang === "sw"
+      ? { "Home":"Nyumbani", "News":"Habari", "Live Score":"Matokeo Live", "Tools":"Zana", "Settings":"Mipangilio" }
+      : { "Nyumbani":"Home", "Habari":"News", "Matokeo Live":"Live Score", "Zana":"Tools", "Mipangilio":"Settings" };
 
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let n;
-    while ((n = walker.nextNode())) {
-      const pTag = n.parentElement ? n.parentElement.tagName : '';
-      if (pTag === 'SCRIPT' || pTag === 'STYLE') continue;
-      if (n.parentElement && n.parentElement.closest('#micky-player-modal')) continue;
-      const clean = n.nodeValue.trim();
-      for (const [src, dst] of pairs) {
-        if (clean === src && n.nodeValue !== dst) {
-          n.nodeValue = n.nodeValue.replace(src, dst);
-          break;
-        }
-      }
+    let node;
+    while ((node = walker.nextNode())) {
+      const pTag = node.parentElement ? node.parentElement.tagName : "";
+      if (pTag === "SCRIPT" || pTag === "STYLE") continue;
+      if (node.parentElement && node.parentElement.closest("#micky-modal")) continue;
+      const trim = node.nodeValue.trim();
+      if (dict[trim]) node.nodeValue = node.nodeValue.replace(trim, dict[trim]);
     }
   }
 
-  // Zuia back/navigation ndani ya betting kutoa nje ya app ghafla
-  window.addEventListener('popstate', function(){
-    const modal = document.getElementById('micky-player-modal');
-    if (modal && modal.classList.contains('open')) {
-      modal.classList.remove('open');
+  // Zuia back/navigation ndani ya betting au popstate kutoa nje ya app
+  try { history.pushState({ mickySafe: 1 }, "", location.href); } catch(_){}
+  window.addEventListener("popstate", function(ev){
+    const m = document.getElementById("micky-modal");
+    if (m && m.classList.contains("show")) {
+      m.classList.remove("show");
       return;
     }
-    try { history.pushState({ mickyGuard: true }, '', location.href); } catch (_) {}
+    try { history.pushState({ mickySafe: 1 }, "", location.href); } catch(_){}
   });
-  try { history.pushState({ mickyGuard: true }, '', location.href); } catch (_) {}
 
-  document.addEventListener('click', function(e){
-    if (e.target.closest('#micky-player-modal')) return;
+  document.addEventListener("click", function(e){
+    if (e.target.closest("#micky-modal")) return;
 
-    // Kugusa wimbo -> fungua pop-up pekee (bila kuchanganya na vitufe vingine)
-    const row = e.target.closest('[data-index],[data-idx],[data-track],[class*="song"],[class*="track-item"],[class*="audio-item"],[class*="music-item"]');
-    if (row && !e.target.closest('button,input,select,a')) {
-      const rawIdx = row.getAttribute('data-index') || row.getAttribute('data-idx') || row.getAttribute('data-track');
-      const idx = rawIdx !== null ? Number(rawIdx) : Array.from(row.parentElement ? row.parentElement.children : []).indexOf(row);
-      setTimeout(() => openPopupAt(idx >= 0 ? idx : getCurrentIndex()), 40);
-      return;
+    // Kugusa Slip view / button -> weka flag ili Coming Soon ionekane kwenye view ya Slip pekee
+    const slipHit = e.target.closest('[id*="slip"],[data-view*="slip"],[data-tab*="slip"],[href*="slip"]');
+    if (slipHit) {
+      slipViewActive = true;
+      setTimeout(renderSlipOnlyWhenViewed, 80);
+    } else if (e.target.closest("button, a, [role=tab], [data-tab], [data-view]")) {
+      slipViewActive = false;
+      cleanupOutsideSlipTeasers();
     }
 
-    // Kama mtumiaji abonyeze tab/kitufe cha Slip
-    const slipTrigger = e.target.closest('[id*="slip"],[data-tab*="slip"]');
-    if (slipTrigger) {
-      setTimeout(enhanceSlipComingSoon, 60);
+    // Kugusa wimbo kwenye music/audio list -> fungua pop-up pekee na ucheze
+    scanTracksFromDom();
+    const audioHit = e.target.closest('[data-src],[data-url],[data-audio],[data-music],[data-track],[class*="song"],[class*="track"],[class*="audio-item"],[class*="music-item"]');
+    if (audioHit && !e.target.closest("button, input, select, a")) {
+      const src = audioHit.getAttribute("data-src") || audioHit.getAttribute("data-url") || audioHit.getAttribute("data-audio") || audioHit.getAttribute("data-music") || audioHit.getAttribute("data-track");
+      let idx = -1;
+      if (src) idx = queue.findIndex(x => x.src === src);
+      if (idx < 0) {
+        const innerAudio = audioHit.querySelector("[src],[data-src]");
+        const iSrc = innerAudio && (innerAudio.getAttribute("src") || innerAudio.getAttribute("data-src"));
+        if (iSrc) idx = queue.findIndex(x => x.src === iSrc);
+      }
+      if (idx >= 0) {
+        cur = idx;
+        playItem(queue[cur]);
+      }
+      const m = ensureModal();
+      m.classList.toggle("light", isLightTheme());
+      m.classList.add("show");
+      syncModal();
+      syncMedia();
     }
   }, true);
 
-  function bindAudioElement(){
-    const au = getAudio();
-    if (!au || au.__mickyBound) return;
-    au.__mickyBound = true;
-    au.loop = (mode === 'repeat_one' || mode === 'loop_repeat');
-    au.addEventListener('play', () => { updatePopupUI(); syncLockScreen(); });
-    au.addEventListener('pause', () => { updatePopupUI(); syncLockScreen(); });
-    au.addEventListener('timeupdate', () => {
-      const sk = document.getElementById('micky-seek');
-      if (sk && au.duration > 0) {
-        sk.value = String(Math.round((au.currentTime / au.duration) * 100));
-      }
-    });
-    au.addEventListener('ended', () => {
-      if (mode === 'repeat_one') {
-        au.currentTime = 0;
-        au.play().catch(() => {});
-      } else if (mode === 'loop_all' || mode === 'loop_repeat') {
-        document.getElementById('micky-next-btn')?.click();
-      }
-    });
+  function tick(){
+    applyHeaderLogo();
+    ensureAudio();
+    scanTracksFromDom();
+    enlargeMusicImages();
+    ensureLanguageBox();
+    applyLang();
+    renderSlipOnlyWhenViewed();
+    syncMedia();
   }
 
-  function runAll(){
-    ensureLanguageSwitcher();
-    applyTranslations();
-    enlargeMusicCovers();
-    enhanceSlipComingSoon();
-    bindAudioElement();
-    syncLockScreen();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', runAll);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", tick);
   } else {
-    runAll();
+    tick();
   }
-  setInterval(runAll, 1500);
+  setInterval(tick, 1200);
 })();
 
 </script>
