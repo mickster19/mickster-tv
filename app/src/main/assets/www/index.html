@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sw" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,8 +14,9 @@ body{background:var(--bg);color:var(--text);padding-bottom:150px;overflow-x:hidd
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 a{color:inherit;text-decoration:none}
 .hidden{display:none!important}
-.top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;position:sticky;top:0;background:var(--bg);z-index:20}
-.top h1{font-size:24px;font-weight:800;letter-spacing:.3px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;position:sticky;top:0;background:var(--bg);z-index:20}
+.top h1{font-size:24px;font-weight:800;letter-spacing:.3px;display:flex;align-items:center}
+#micky-brand-img{height:46px;max-height:46px;max-width:210px;width:auto;object-fit:contain;display:block}
 .ib{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
 .ib:active{background:var(--soft)}.ib.on{background:var(--green);color:#fff}.ib.fav{color:var(--red)}
 .card{background:var(--card);border-radius:20px;margin:0 12px 12px;padding:16px}
@@ -82,7 +83,7 @@ a{color:inherit;text-decoration:none}
 .st .v{position:absolute;left:7px;top:6px;color:#fff;font-size:12px;text-shadow:0 1px 2px #000}
 .mini{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--card);border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.14);z-index:45}
 .mini .n{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:4px;cursor:pointer}
-.toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;z-index:110;opacity:0;transition:.2s;pointer-events:none;max-width:86vw;text-align:center}
+.toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;z-index:120;opacity:0;transition:.2s;pointer-events:none;max-width:86vw;text-align:center}
 .toast.show{opacity:1}
 .np-art{width:min(66vw,250px);aspect-ratio:1;border-radius:22px;margin:10px auto 14px;display:flex;align-items:center;justify-content:center;font-size:80px;color:#fff;background:linear-gradient(150deg,#f43f5e,#8b5cf6);box-shadow:0 14px 30px rgba(0,0,0,.2)}
 .np-t{text-align:center;font-size:19px;font-weight:800;padding:0 20px}
@@ -92,7 +93,7 @@ a{color:inherit;text-decoration:none}
 .npc{display:flex;justify-content:center;align-items:center;gap:18px;margin:12px 0 14px}
 .npc .play{width:62px;height:62px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:22px}
 
-.eq-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:95;display:flex;align-items:flex-end}
+.eq-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:115;display:flex;align-items:flex-end}
 .eq-card{width:100%;background:var(--card);border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
 .eq-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .eq-head b{font-size:17px}
@@ -137,17 +138,31 @@ a{color:inherit;text-decoration:none}
 .bd.won{background:var(--green);color:#fff}.bd.lost{background:var(--red);color:#fff}
 .stats{display:flex;gap:8px;margin:0 12px 12px}.stats div{flex:1;background:var(--card);border-radius:16px;padding:12px;text-align:center;font-size:12px;color:var(--muted)}.stats b{display:block;font-size:22px;color:var(--text)}
 .note{font-size:11.5px;color:var(--muted);text-align:center;padding:10px 20px 0;line-height:1.5}
-#pop{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff;background:#0b0d10}
-#pop.clean .pctl{visibility:hidden}
-#pop-card{width:min(86vw,340px);padding:22px;border-radius:28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45)}
-#pop-art{width:100%;aspect-ratio:1;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:96px;margin-bottom:18px}
+
+/* BIGGER MUSIC POPUP WITH ALL CONTROLS + HIDE/SHOW BUTTONS */
+#pop{position:fixed;inset:0;z-index:105;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#fff;background:rgba(6,8,13,.92);backdrop-filter:blur(8px);overflow-y:auto}
+#pop.clean .pctl{display:none!important}
+#pop-card{width:min(92vw,380px);padding:24px 20px;border-radius:30px;text-align:center;box-shadow:0 24px 56px rgba(0,0,0,.5)}
+#pop-art{width:min(68vw,240px);height:min(68vw,240px);margin:0 auto 18px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:92px;box-shadow:0 14px 30px rgba(0,0,0,.28)}
 #pop-t{font-size:22px;font-weight:800;line-height:1.25;word-break:break-word}
-#pop-a{font-size:15px;opacity:.8;margin:5px 0 16px}
-.pbar{height:5px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.pbar i{display:block;height:100%;background:#fff;width:0}
-.ptm{display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-top:6px}
-.pbrand{margin-top:16px;font-size:11px;font-weight:800;letter-spacing:2px;opacity:.7}
-.pbtns{display:flex;gap:18px;align-items:center;margin-top:22px}.pbtns .ib{background:rgba(255,255,255,.15);width:46px;height:46px}.pbtns .play{width:62px;height:62px;background:#fff;color:#111;font-size:22px}
-.phint{font-size:12px;opacity:.6;margin-top:14px}
+#pop-a{font-size:15px;opacity:.82;margin:6px 0 14px}
+.pbar{height:6px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.pbar i{display:block;height:100%;background:#fff;width:0}
+.ptm{display:flex;justify-content:space-between;font-size:12px;opacity:.78;margin-top:6px}
+.pbrand{margin-top:14px;font-size:11px;font-weight:800;letter-spacing:2px;opacity:.75}
+.pbtns{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.pbtns .ib{background:rgba(255,255,255,.16);width:48px;height:48px}
+.pbtns .ib.on{background:var(--green);color:#fff}
+.pbtns .ib.fav{background:var(--red);color:#fff}
+.pbtns .play{width:64px;height:64px;background:#fff;color:#111;font-size:22px}
+.pmode-tag{margin-top:10px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14);font-size:12px;font-weight:700}
+.phint{font-size:12px;opacity:.68;margin-top:12px;text-align:center}
+
+/* SLIP COMING SOON CARD (ONLY INSIDE SLIP VIEW) */
+.micky-slip-hero{margin:12px;padding:26px 18px;border-radius:24px;background:var(--card);border:1px solid var(--line);text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.08)}
+.micky-slip-badge{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--green);color:#fff;font-size:11px;font-weight:800;letter-spacing:.9px;margin-bottom:12px}
+.micky-slip-hero h3{font-size:21px;font-weight:800;margin-bottom:8px}
+.micky-slip-hero p{font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:12px}
+.micky-slip-cta{font-size:13px;font-weight:700;color:var(--green)}
 
 /* SPA LIVESCORE STYLES (MAIN THEME + RANGI) */
 .ls-pill{font-size:11px;font-weight:700;color:var(--green);background:var(--soft);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
@@ -229,176 +244,39 @@ a{color:inherit;text-decoration:none}
 .standings-team-cell{display:flex;align-items:center;gap:6px;font-weight:700}
 .standings-team-cell img{width:16px;height:16px;object-fit:contain;flex-shrink:0}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px}
-
-/* MICKY AUDIO POPUP, FAVORITES & LANGUAGE ADDONS */
-.micky-cover-lg{width:116px;height:116px;border-radius:20px;object-fit:cover;display:block;margin:0 auto 12px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
-.micky-popup-sheet{max-height:92vh;overflow-y:auto;padding-bottom:24px}
-.micky-ctrl-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px 0}
-.micky-btn{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12.5px;font-weight:700}
-.micky-btn.on{background:var(--green);color:#fff;border-color:var(--green)}
-.micky-btn.danger{color:#e11d48;border-color:rgba(225,29,72,.35)}
-
-
-.micky-player-modal{
-  position:fixed;inset:0;z-index:99999;
-  background:rgba(8,12,20,.78);backdrop-filter:blur(8px);
-  display:none;align-items:center;justify-content:center;padding:14px;
-}
-.micky-player-modal.open{display:flex;}
-.micky-player-card{
-  width:100%;max-width:430px;max-height:92vh;overflow-y:auto;
-  background:var(--card,#141923);color:var(--text,#fff);
-  border:1px solid rgba(255,255,255,.12);border-radius:26px;
-  padding:20px 18px 24px;box-shadow:0 24px 60px rgba(0,0,0,.55);
-  text-align:center;
-}
-.micky-cover-hero{
-  width:210px;height:210px;max-width:68vw;max-height:68vw;
-  border-radius:24px;object-fit:cover;display:block;
-  margin:10px auto 14px;box-shadow:0 14px 34px rgba(0,0,0,.45);
-  border:2px solid rgba(255,255,255,.14);
-}
-.micky-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0;}
-.micky-chip{
-  background:rgba(255,255,255,.08);color:inherit;
-  border:1px solid rgba(255,255,255,.14);border-radius:14px;
-  padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;
-}
-.micky-chip.primary{background:#16a34a;color:#fff;border-color:#16a34a;}
-.micky-chip.active{background:#2563eb;color:#fff;border-color:#2563eb;}
-.micky-chip.danger{background:rgba(225,29,72,.16);color:#fb7185;border-color:rgba(225,29,72,.4);}
-.micky-slip-teaser{
-  margin:14px 10px;padding:22px 18px;border-radius:22px;
-  background:linear-gradient(135deg,rgba(37,99,235,.22),rgba(22,163,74,.20));
-  border:1px solid rgba(255,255,255,.16);text-align:center;
-}
-.micky-slip-badge{
-  display:inline-block;padding:5px 12px;border-radius:999px;
-  font-size:11px;font-weight:800;letter-spacing:.8px;
-  background:#16a34a;color:#fff;margin-bottom:10px;
-}
-
-
-/* MICKY CLEAN FIX v2 */
-.micky-brand-logo{
-  height:32px;max-width:155px;width:auto;object-fit:contain;
-  display:inline-block;vertical-align:middle;
-}
-.micky-modal{
-  position:fixed;inset:0;z-index:2147483647;
-  background:rgba(5,8,15,.85);backdrop-filter:blur(8px);
-  display:none;align-items:center;justify-content:center;padding:14px;
-}
-.micky-modal.show{display:flex;}
-.micky-card{
-  width:100%;max-width:440px;max-height:92vh;overflow-y:auto;
-  background:#111622;color:#f8fafc;border:1px solid rgba(255,255,255,.14);
-  border-radius:26px;padding:20px 18px 24px;text-align:center;
-  box-shadow:0 24px 60px rgba(0,0,0,.65);
-}
-.micky-card.light{
-  background:#ffffff;color:#0f172a;border:1px solid rgba(15,23,42,.12);
-}
-.micky-art{
-  width:220px;height:220px;max-width:72vw;max-height:72vw;
-  border-radius:24px;object-fit:cover;display:block;
-  margin:12px auto 14px;box-shadow:0 16px 36px rgba(0,0,0,.45);
-}
-.micky-bar{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:10px 0;}
-.micky-btn{
-  background:rgba(148,163,184,.16);color:inherit;
-  border:1px solid rgba(148,163,184,.28);border-radius:13px;
-  padding:10px 13px;font-size:12.5px;font-weight:700;cursor:pointer;
-}
-.micky-btn.active{background:#16a34a;color:#fff;border-color:#16a34a;}
-.micky-btn.fav{background:#e11d48;color:#fff;border-color:#e11d48;}
-.micky-btn.del{background:rgba(239,68,68,.18);color:#f87171;border-color:rgba(239,68,68,.4);}
-.micky-slip-box{
-  margin:16px 12px;padding:26px 18px;border-radius:24px;text-align:center;
-  background:linear-gradient(135deg,rgba(22,163,74,.20),rgba(37,99,235,.22));
-  border:1px solid rgba(148,163,184,.25);
-}
-.micky-slip-tag{
-  display:inline-block;padding:5px 12px;border-radius:999px;
-  background:#16a34a;color:#fff;font-size:11px;font-weight:800;
-  letter-spacing:.8px;margin-bottom:10px;
-}
-
-
-
-/* MICKY STEP 1: BIGGER HEADER LOGO & MUSIC POPUP */
-#micky-top-logo{
-  height:52px !important;
-  max-height:52px !important;
-  max-width:240px !important;
-  width:auto !important;
-  object-fit:contain !important;
-  display:inline-block !important;
-  vertical-align:middle !important;
-}
-#micky-mp-backdrop{
-  position:fixed;inset:0;z-index:2147483647;
-  background:rgba(4,7,14,.86);backdrop-filter:blur(8px);
-  display:none;align-items:center;justify-content:center;padding:12px;
-}
-#micky-mp-backdrop.show{display:flex;}
-#micky-mp-box{
-  width:100%;max-width:450px;max-height:94vh;overflow-y:auto;
-  background:#111622;color:#f8fafc;
-  border:1px solid rgba(255,255,255,.15);border-radius:28px;
-  padding:20px 18px 24px;text-align:center;
-  box-shadow:0 26px 65px rgba(0,0,0,.7);
-}
-#micky-mp-box.light{
-  background:#ffffff;color:#0f172a;
-  border:1px solid rgba(15,23,42,.14);
-}
-#micky-mp-art{
-  width:245px;height:245px;max-width:78vw;max-height:78vw;
-  border-radius:26px;object-fit:cover;display:block;
-  margin:12px auto 14px;box-shadow:0 18px 40px rgba(0,0,0,.5);
-}
-.micky-mp-row{
-  display:flex;align-items:center;justify-content:center;
-  gap:9px;flex-wrap:wrap;margin:10px 0;
-}
-.micky-mp-btn{
-  background:rgba(148,163,184,.16);color:inherit;
-  border:1px solid rgba(148,163,184,.3);border-radius:14px;
-  padding:10px 13px;font-size:12.5px;font-weight:700;cursor:pointer;
-}
-.micky-mp-btn.on{background:#16a34a;color:#fff;border-color:#16a34a;}
-.micky-mp-btn.fav{background:#e11d48;color:#fff;border-color:#e11d48;}
-.micky-mp-btn.del{background:rgba(239,68,68,.18);color:#f87171;border-color:rgba(239,68,68,.42);}
-#micky-mp-btns.hidden-btns{display:none !important;}
-
 </style>
 </head>
 <body>
-<header class="top"><h1 id="title">MICKSTER VAULT</h1><div><button class="ib" onclick="toggleTheme()" aria-label="Dark / White"><i id="th-i" class="fa-solid fa-moon"></i></button><button class="ib" onclick="openSheet('settings')" aria-label="Settings"><i class="fa-solid fa-gear"></i></button></div></header>
+<header class="top">
+  <h1 id="title"><img id="micky-brand-img" src="https://files.catbox.moe/epge4b.png" alt="MICKY"></h1>
+  <div>
+    <button class="ib" onclick="toggleTheme()" aria-label="Dark / White"><i id="th-i" class="fa-solid fa-moon"></i></button>
+    <button class="ib" onclick="openSheet('settings')" aria-label="Settings"><i class="fa-solid fa-gear"></i></button>
+  </div>
+</header>
 
 <main>
 <!-- HOME -->
 <div id="p-home">
- <div class="slider" id="slider"><div class="slide on" style="background-image:url(https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=70)"><span>Habari za soka za leo</span></div></div>
+ <div class="slider" id="slider"><div class="slide on" style="background-image:url(https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=70)"><span>Today's football news</span></div></div>
  <section class="card">
   <div class="grid">
-   <button class="gi" onclick="openSheet('video')"><span class="sq" style="background:#8b5cf6"><i class="fa-solid fa-play"></i></span>Videos</button>
-   <button class="gi" onclick="openSheet('music')"><span class="sq" style="background:#f43f5e"><i class="fa-solid fa-music"></i></span>Music</button>
-   <button class="gi" onclick="openSheet('status')"><span class="sq" style="background:#22c55e"><i class="fa-brands fa-whatsapp"></i></span>Status</button>
+   <button class="gi" onclick="openSheet('video')"><span class="sq" style="background:#8b5cf6"><i class="fa-solid fa-play"></i></span><span data-i="videos">Videos</span></button>
+   <button class="gi" onclick="openSheet('music')"><span class="sq" style="background:#f43f5e"><i class="fa-solid fa-music"></i></span><span data-i="music">Music</span></button>
+   <button class="gi" onclick="openSheet('status')"><span class="sq" style="background:#22c55e"><i class="fa-brands fa-whatsapp"></i></span><span data-i="status">Status</span></button>
   </div>
  </section>
  <section class="card">
-  <div class="ch"><h2 data-i="slip">Mkeka wa leo</h2><button class="more" onclick="go('slip')">Fungua ›</button></div>
-  <div class="box"><div class="big" id="h-slip" style="font-size:15px;line-height:1.6">Inapakia…</div><button class="pill" onclick="go('slip')">View</button></div>
+  <div class="ch"><h2 data-i="slip">Today's slips</h2><button class="more" onclick="go('slip')" data-i="open">Open ›</button></div>
+  <div class="box"><div class="big" id="h-slip" style="font-size:15px;line-height:1.6">Loading…</div><button class="pill" onclick="go('slip')">View</button></div>
  </section>
  <section class="card">
-  <div class="ch"><h2>Betting</h2></div>
+  <div class="ch"><h2 data-i="betting">Betting</h2></div>
   <div class="grid g5" id="brands"></div>
  </section>
  <section class="card">
-  <div class="ch"><h2 data-i="news">News</h2><button class="more" onclick="go('news')">Zote ›</button></div>
-  <div id="h-news"><div class="empty">Inapakia habari…</div></div>
+  <div class="ch"><h2 data-i="news">News</h2><button class="more" onclick="go('news')" data-i="all">All ›</button></div>
+  <div id="h-news"><div class="empty">Loading news…</div></div>
  </section>
 </div>
 
@@ -409,29 +287,35 @@ a{color:inherit;text-decoration:none}
   <div class="box"><div class="stack" id="st-stack"></div><div class="big" id="st-count"></div><button class="pill" onclick="openSheet('status')">View</button></div>
  </section>
  <section class="card">
-  <div class="ch"><h2>Music</h2><button class="more" id="mu-all" onclick="openSheet('music')">Nyimbo zote ›</button></div>
+  <div class="ch"><h2 data-i="music">Music</h2><button class="more" id="mu-all" onclick="openSheet('music')">All songs ›</button></div>
   <div class="mrow"><button class="tile" onclick="quickPlay()">Tap to<br>play<i class="fa-solid fa-play"></i></button><div class="tl" id="mu-top"></div></div>
  </section>
  <section class="card">
   <div class="ch"><h2>Media</h2></div>
   <div class="grid">
-   <button class="gi" onclick="openSheet('video')"><span class="sq" style="background:#8b5cf6"><i class="fa-solid fa-play"></i></span>Videos<small id="c-video">—</small></button>
-   <button class="gi" onclick="openSheet('music')"><span class="sq" style="background:#f43f5e"><i class="fa-solid fa-music"></i></span>Music<small id="c-music">—</small></button>
-   <button class="gi" onclick="openSheet('status')"><span class="sq" style="background:#22c55e"><i class="fa-brands fa-whatsapp"></i></span>Status<small id="c-status">—</small></button>
+   <button class="gi" onclick="openSheet('video')"><span class="sq" style="background:#8b5cf6"><i class="fa-solid fa-play"></i></span><span data-i="videos">Videos</span><small id="c-video">—</small></button>
+   <button class="gi" onclick="openSheet('music')"><span class="sq" style="background:#f43f5e"><i class="fa-solid fa-music"></i></span><span data-i="music">Music</span><small id="c-music">—</small></button>
+   <button class="gi" onclick="openSheet('status')"><span class="sq" style="background:#22c55e"><i class="fa-brands fa-whatsapp"></i></span><span data-i="status">Status</span><small id="c-status">—</small></button>
   </div>
  </section>
  <section class="card">
   <div class="ch"><h2>Updates</h2></div>
-  <div id="updates"><div class="empty">Inapakia…</div></div>
+  <div id="updates"><div class="empty">Loading…</div></div>
  </section>
 </div>
 
 <!-- SLIP -->
 <div id="p-slip" class="hidden">
- <div class="seg" style="margin:0 12px 12px;grid-template-columns:repeat(3,1fr)"><button id="sb-1" class="on" onclick="slipTab(1)">Mkeka 1</button><button id="sb-2" onclick="slipTab(2)">Mkeka 2</button><button id="sb-h" onclick="slipTab('h')">History</button></div>
+ <div class="micky-slip-hero" id="slip-coming-soon">
+  <div class="micky-slip-badge" id="slip-cs-badge">COMING SOON</div>
+  <h3 id="slip-cs-title">MICKY Smart Slip Is Coming Soon!</h3>
+  <p id="slip-cs-desc">Curated football picks, live match odds, and instant slip sharing are being upgraded for MICKY users worldwide.</p>
+  <div class="micky-slip-cta" id="slip-cs-sub">Get ready — something big is dropping soon!</div>
+ </div>
+ <div class="seg" style="margin:0 12px 12px;grid-template-columns:repeat(3,1fr)"><button id="sb-1" class="on" onclick="slipTab(1)">Slip 1</button><button id="sb-2" onclick="slipTab(2)">Slip 2</button><button id="sb-h" onclick="slipTab('h')">History</button></div>
  <div id="slip-view"></div>
  <div id="slip-share" style="padding:0 12px"><button class="pill" style="width:100%;padding:12px" onclick="shareSlip()"><i class="fa-solid fa-share-nodes"></i> Share / Save image</button></div>
- <p class="note">Odds halisi za soka kutoka API za odds na mechi. Hakuna uhakika wa kushinda. 18+ cheza kwa uwajibikaji.</p>
+ <p class="note" data-i="slipNote">Real football odds from odds &amp; match APIs. No guaranteed wins. 18+ play responsibly.</p>
 </div>
 
 <!-- NEWS -->
@@ -442,7 +326,7 @@ a{color:inherit;text-decoration:none}
 
 <!-- VIDEO LIST SHEET -->
 <div id="sheet-video" class="sheet hidden">
- <div class="sh"><button class="ib" onclick="navBack()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Videos</h3><button class="ib" onclick="pick('video')" aria-label="Chagua video"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadV(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
+ <div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3 data-i="videos">Videos</h3><button class="ib" onclick="pick('video')" aria-label="Pick video"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadV(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
  <div class="list" id="v-list"></div>
 </div>
 
@@ -456,9 +340,9 @@ a{color:inherit;text-decoration:none}
  <div class="sub" id="sub"></div>
  <div class="v-hud hidden" id="v-hud"></div>
  <div class="v-top" id="v-top">
-  <button class="ib" onclick="closeVid()" aria-label="Funga video"><i class="fa-solid fa-arrow-left"></i></button>
+  <button class="ib" onclick="closeVid()" aria-label="Close video"><i class="fa-solid fa-arrow-left"></i></button>
   <b id="v-title">Video</b>
-  <button class="ib" onclick="pick('sub')" aria-label="Tafsiri / Subtitle"><i class="fa-solid fa-closed-captioning"></i></button>
+  <button class="ib" onclick="pick('sub')" aria-label="Subtitle"><i class="fa-solid fa-closed-captioning"></i></button>
   <button class="ib" onclick="pip()" aria-label="Overlay"><i class="fa-solid fa-clone"></i></button>
  </div>
  <div class="v-bot" id="v-bot">
@@ -478,21 +362,21 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <div id="sheet-music" class="sheet hidden">
- <div class="sh"><button class="ib" onclick="navBack()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Music</h3><button class="ib" onclick="pick('music')" aria-label="Chagua nyimbo"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadA(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
+ <div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3 data-i="music">Music</h3><button class="ib" id="fav-pl-btn" onclick="toggleFavPlaylistMode()" aria-label="Favorite playlist"><i class="fa-solid fa-list-check"></i></button><button class="ib" onclick="pick('music')" aria-label="Pick music"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadA(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
  <div class="ctr" id="sort"><button data-s="fav" onclick="sortA('fav')"><i class="fa-solid fa-heart" style="color:var(--red)"></i> Favorites</button><button data-s="size" onclick="sortA('size')">Largest → Smallest</button><button data-s="new" onclick="sortA('new')">Newest</button><button class="on" data-s="az" onclick="sortA('az')">A to Z</button><button data-s="za" onclick="sortA('za')">Z to A</button></div>
  <div class="list" id="m-list"></div>
 </div>
 
 <div id="sheet-np" class="sheet hidden">
  <div class="sh">
-  <button class="ib" onclick="navBack()" aria-label="Funga"><i class="fa-solid fa-chevron-down"></i></button>
-  <h3>Inacheza sasa</h3>
+  <button class="ib" onclick="navBack()" aria-label="Close"><i class="fa-solid fa-chevron-down"></i></button>
+  <h3>Now Playing</h3>
   <button class="ib" id="np-fav-btn" onclick="toggleCurFav()" aria-label="Favorite"><i id="np-fav-i" class="fa-regular fa-heart"></i></button>
   <button class="ib" id="eq-btn" onclick="openEq()" aria-label="Equalizer"><i class="fa-solid fa-sliders"></i></button>
   <button class="ib" onclick="openPop()" aria-label="Pop up"><i class="fa-solid fa-expand"></i></button>
  </div>
  <div class="np-art"><i class="fa-solid fa-music"></i></div>
- <div class="np-t" id="np-t">—</div><div class="np-a" id="np-a">MICKSTER VAULT</div>
+ <div class="np-t" id="np-t">—</div><div class="np-a" id="np-a">MICKY</div>
  <div class="seek"><span id="np-c">0:00</span><input type="range" id="np-s" min="0" max="100" value="0" step="0.1" aria-label="Seek"><span id="np-d">0:00</span></div>
  <div class="npc">
   <button class="ib" onclick="stepA(-1)"><i class="fa-solid fa-backward-step"></i></button>
@@ -523,39 +407,39 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <div id="sheet-status" class="sheet hidden">
- <div class="sh"><button class="ib" onclick="navBack()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3>Status (Zote)</h3><button class="ib" onclick="pick('status')" aria-label="Chagua status"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadStatus(true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
+ <div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3>Status</h3><button class="ib" onclick="pick('status')" aria-label="Pick status"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadStatus(true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
  <div class="sgrid" id="s-grid"></div>
 </div>
 
 <!-- INTEGRATED SPA LIVESCORE SHEET -->
 <div id="sheet-scores" class="sheet hidden">
  <div class="sh">
-  <button class="ib" onclick="navBack()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button>
-  <h3>Live Score</h3>
-  <span class="ls-pill" id="today-pill">Leo</span>
+  <button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button>
+  <h3 data-i="scoresTitle">Live Score</h3>
+  <span class="ls-pill" id="today-pill">Today</span>
   <button class="ib" onclick="loadLivescores(true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button>
  </div>
  <div class="ls-controls">
-  <input id="score-search-input" type="text" class="ls-search" placeholder="Tafuta timu, ligi au michuano..." oninput="renderScores()">
+  <input id="score-search-input" type="text" class="ls-search" placeholder="Search team, league or tournament..." oninput="renderScores()">
   <select id="score-league-select" class="ls-select" onchange="renderScores()">
-   <option value="ALL">Ligi Zote &amp; Michuano Yote</option>
+   <option value="ALL">All Leagues &amp; Tournaments</option>
   </select>
  </div>
  <div class="ls-chips" id="score-chips">
-  <button type="button" class="ls-chip active" onclick="filterScores('ALL', this)">Zote</button>
+  <button type="button" class="ls-chip active" onclick="filterScores('ALL', this)">All</button>
   <button type="button" class="ls-chip" onclick="filterScores('LIVE', this)">Live</button>
-  <button type="button" class="ls-chip" onclick="filterScores('UPCOMING', this)">Zijazo</button>
+  <button type="button" class="ls-chip" onclick="filterScores('UPCOMING', this)">Upcoming</button>
   <button type="button" class="ls-chip" onclick="filterScores('FINISHED', this)">FT</button>
  </div>
  <div class="ls-list" id="scores-list">
-  <div class="ls-card" style="font-size:12.5px;color:var(--muted);text-align:center;">Inapakua mechi (Live, Zijazo &amp; FT)...</div>
+  <div class="ls-card" style="font-size:12.5px;color:var(--muted);text-align:center;">Loading matches (Live, Upcoming &amp; FT)...</div>
  </div>
 </div>
 
 <!-- MATCH DETAIL SCREEN -->
 <div id="match-detail-screen">
  <div class="md-top-bar">
-  <button class="ib" onclick="closeMatchDetail()" aria-label="Funga mechi"><i class="fa-solid fa-arrow-left"></i></button>
+  <button class="ib" onclick="closeMatchDetail()" aria-label="Close match"><i class="fa-solid fa-arrow-left"></i></button>
   <div class="md-league" id="md-league">MATCH CENTER</div>
   <span style="width:40px"></span>
  </div>
@@ -573,10 +457,10 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <div id="sheet-settings" class="sheet hidden">
- <div class="sh"><button class="ib" onclick="navBack()" aria-label="Rudi"><i class="fa-solid fa-arrow-left"></i></button><h3 data-i="settings">Settings</h3></div>
+ <div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3 data-i="settings">Settings</h3></div>
  <section class="card"><div class="ch"><h2>Dark / White</h2></div><div class="seg"><button id="t-light" onclick="applyTheme('light')"><i class="fa-solid fa-sun"></i> White</button><button id="t-dark" onclick="applyTheme('dark')"><i class="fa-solid fa-moon"></i> Dark</button></div></section>
- <section class="card"><div class="ch"><h2>Language</h2></div><div class="seg"><button id="l-sw" onclick="setLang('sw')">Kiswahili</button><button id="l-en" onclick="setLang('en')">English</button></div></section>
- <section class="card"><div class="ch"><h2>Permissions</h2></div><p style="font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5">Files, Media (video, music, picha, status), Notifications na Storage.</p><button class="pill" style="width:100%;padding:11px" onclick="askPerms(true)" id="nt-btn">Ruhusu zote</button></section>
+ <section class="card"><div class="ch"><h2 data-i="langLbl">Language</h2></div><div class="seg"><button id="l-en" onclick="setLang('en')">English</button><button id="l-sw" onclick="setLang('sw')">Kiswahili</button></div></section>
+ <section class="card"><div class="ch"><h2>Permissions</h2></div><p style="font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5">Files, Media (video, music, photos, status), Notifications and Storage.</p><button class="pill" style="width:100%;padding:11px" onclick="askPerms(true)" id="nt-btn">Allow all</button></section>
  <div class="list">
   <a class="li" href="https://whatsapp.com/channel/0029Vb6MUtB6hENv28MTkw35" target="_blank" rel="noopener"><span class="ico" style="background:#25d366"><i class="fa-brands fa-whatsapp"></i></span><span class="n">WhatsApp Channel</span></a>
   <a class="li" href="https://youtube.com/@mickstertz" target="_blank" rel="noopener"><span class="ico" style="background:#ff0000"><i class="fa-brands fa-youtube"></i></span><span class="n">YouTube</span></a>
@@ -585,30 +469,43 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <div class="mini hidden" id="mini">
- <span class="ico" style="background:#f43f5e;cursor:pointer" onclick="openSheet('np')"><i class="fa-solid fa-music"></i></span><span class="n" id="mini-n" onclick="openSheet('np')"></span>
+ <span class="ico" style="background:#f43f5e;cursor:pointer" onclick="openPop()"><i class="fa-solid fa-music"></i></span><span class="n" id="mini-n" onclick="openPop()"></span>
  <button class="ib" id="mini-fav-btn" onclick="toggleCurFav()" aria-label="Favorite"><i id="mini-fav-i" class="fa-regular fa-heart"></i></button>
  <button class="ib" onclick="openPop()" aria-label="Pop up"><i class="fa-solid fa-expand"></i></button><button class="ib" onclick="stepA(-1)"><i class="fa-solid fa-backward-step"></i></button><button class="ib" onclick="togA()"><i id="mini-i" class="fa-solid fa-play"></i></button><button class="ib" onclick="stepA(1)"><i class="fa-solid fa-forward-step"></i></button>
 </div>
 
 <nav class="nav">
  <button data-k="home" class="on" onclick="go('home')"><i class="fa-solid fa-house"></i><span data-i="home">Home</span></button>
- <button data-k="tools" onclick="go('tools')"><i class="fa-solid fa-toolbox"></i>Tools</button>
- <button data-k="scores" onclick="openSheet('scores')"><i class="fa-solid fa-futbol"></i>Scores</button>
- <button data-k="slip" onclick="go('slip')"><i class="fa-solid fa-ticket"></i><span data-i="slipNav">Mkeka</span></button>
+ <button data-k="tools" onclick="go('tools')"><i class="fa-solid fa-toolbox"></i><span data-i="tools">Tools</span></button>
+ <button data-k="scores" onclick="openSheet('scores')"><i class="fa-solid fa-futbol"></i><span data-i="scoresNav">Scores</span></button>
+ <button data-k="slip" onclick="go('slip')"><i class="fa-solid fa-ticket"></i><span data-i="slipNav">Slip</span></button>
  <button data-k="news" onclick="go('news')"><i class="fa-solid fa-newspaper"></i><span data-i="news">News</span></button>
 </nav>
 
+<!-- MUSIC POPUP PLAYER WITH ALL CONTROLS + HIDE/SHOW BUTTONS -->
 <div id="pop" class="hidden">
- <button class="ib pctl" style="position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.15)" onclick="closePop()" aria-label="Funga"><i class="fa-solid fa-xmark"></i></button>
+ <button class="ib pctl" style="position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.15)" onclick="closePop()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+ <button class="ib" style="position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;background:rgba(255,255,255,.15)" onclick="$('pop').classList.toggle('clean')" aria-label="Toggle controls"><i class="fa-solid fa-eye"></i></button>
  <div id="pop-card" onclick="$('pop').classList.toggle('clean')">
   <div id="pop-art"><i class="fa-solid fa-music"></i></div>
   <div id="pop-t"></div><div id="pop-a"></div>
   <div class="pbar"><i id="pop-b"></i></div><div class="ptm"><span id="pop-c">0:00</span><span id="pop-d">0:00</span></div>
-  <div class="pbrand">MICKSTER VAULT</div>
+  <div class="pbrand">MICKY</div>
  </div>
- <div class="pctl pbtns"><button class="ib" onclick="stepA(-1)"><i class="fa-solid fa-backward-step"></i></button><button class="ib play" onclick="togA()"><i id="pop-i" class="fa-solid fa-play"></i></button><button class="ib" onclick="stepA(1)"><i class="fa-solid fa-forward-step"></i></button><button class="ib" onclick="savePop()" aria-label="Save image"><i class="fa-solid fa-download"></i></button></div>
- <p class="pctl phint">Gusa kadi kuficha vitufe, kisha hifadhi picha</p>
+ <div class="pmode-tag" id="pop-mode-lbl">Mode: Normal</div>
+ <div class="pctl pbtns">
+  <button class="ib" onclick="stepA(-1)" aria-label="Previous"><i class="fa-solid fa-backward-step"></i></button>
+  <button class="ib play" onclick="togA()" aria-label="Play/Pause"><i id="pop-i" class="fa-solid fa-play"></i></button>
+  <button class="ib" onclick="stepA(1)" aria-label="Next"><i class="fa-solid fa-forward-step"></i></button>
+  <button class="ib" id="pop-mode-btn" onclick="cyclePlayMode()" aria-label="Repeat / Loop Mode"><i class="fa-solid fa-repeat"></i></button>
+  <button class="ib" id="pop-fav-btn" onclick="toggleCurFav()" aria-label="Favorite"><i id="pop-fav-i" class="fa-regular fa-heart"></i></button>
+  <button class="ib" id="pop-favpl-btn" onclick="toggleFavPlaylistMode()" aria-label="Favorite Playlist"><i class="fa-solid fa-list-check"></i></button>
+  <button class="ib" onclick="deleteCurrentTrack()" aria-label="Delete"><i class="fa-solid fa-trash"></i></button>
+  <button class="ib" onclick="savePop()" aria-label="Save image"><i class="fa-solid fa-download"></i></button>
+ </div>
+ <p class="phint">Tap card or eye icon to hide/show buttons</p>
 </div>
+
 <audio id="aud"></audio>
 <div class="toast" id="toast"></div>
 <input type="file" id="in-video" accept="video/*,.mp4,.mkv,.3gp,.webm,.mov" multiple hidden>
@@ -621,12 +518,14 @@ const $ = id => document.getElementById(id);
 const vid = $('vid'), aud = $('aud');
 const DP = 'https://files.catbox.moe/ceqt5d.jpg';
 const IMG = 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=70';
+const LOGO_DARK = 'https://files.catbox.moe/bijttl.png';
+const LOGO_LIGHT = 'https://files.catbox.moe/epge4b.png';
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (_) { return d; } };
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mb = b => b ? (b / 1048576).toFixed(1) + ' MB' : '';
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
-const hhmm = iso => { const d = new Date(iso); return isNaN(d) ? 'Leo' : `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const hhmm = iso => { const d = new Date(iso); return isNaN(d) ? 'Today' : `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1900); }
 function bridges() { return [window.AndroidBridge, window.Android, window.AppBridge].filter(Boolean); }
 function bridge(fns) {
@@ -665,23 +564,82 @@ function askPerms(manual) {
     }
   }
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
-  if (manual) toast(called ? 'Ruhusa zimeombwa' : 'Hakikisha ruhusa za Files, Media na Notifications zimewashwa');
+  if (manual) toast(called ? 'Permissions requested' : 'Ensure Files, Media and Notifications permissions are enabled');
 }
 addEventListener('click', () => { if (!load('mk_perm', 0)) { keep('mk_perm', 1); askPerms(); } }, { once: true });
 askPerms();
 
-/* THEME + LANGUAGE */
-function applyTheme(m) { document.documentElement.dataset.theme = m; localStorage.setItem('mk_theme', m); $('th-i').className = m === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon'; $('t-light').classList.toggle('on', m === 'light'); $('t-dark').classList.toggle('on', m === 'dark'); }
+/* THEME + LANGUAGE (ENGLISH DEFAULT) */
+function syncBrandLogo(m) {
+  const img = $('micky-brand-img');
+  if (img) img.src = m === 'dark' ? LOGO_DARK : LOGO_LIGHT;
+}
+function applyTheme(m) {
+  document.documentElement.dataset.theme = m;
+  localStorage.setItem('mk_theme', m);
+  $('th-i').className = m === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  $('t-light').classList.toggle('on', m === 'light');
+  $('t-dark').classList.toggle('on', m === 'dark');
+  syncBrandLogo(m);
+}
 function toggleTheme() { applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); }
-applyTheme(localStorage.getItem('mk_theme') || localStorage.getItem('mv_tools_theme') || localStorage.getItem('mv_theme_mode') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-const I18N = { sw: { home: 'Nyumbani', news: 'Habari', slip: 'Mkeka wa leo', slipNav: 'Mkeka', settings: 'Mipangilio' }, en: { home: 'Home', news: 'News', slip: "Today's slips", slipNav: 'Slip', settings: 'Settings' } };
-let lang = localStorage.getItem('mv_lang') === 'en' ? 'en' : 'sw';
-function setLang(l) { lang = l; localStorage.setItem('mv_lang', l); document.documentElement.lang = l; document.querySelectorAll('[data-i]').forEach(e => e.textContent = I18N[l][e.dataset.i] || e.textContent); $('l-sw').classList.toggle('on', l === 'sw'); $('l-en').classList.toggle('on', l === 'en'); setTitle(); }
+const initTheme = localStorage.getItem('mk_theme') || localStorage.getItem('mv_tools_theme') || localStorage.getItem('mv_theme_mode') || 'light';
+applyTheme(initTheme);
+
+const I18N = {
+  en: {
+    home: 'Home', tools: 'Tools', scoresNav: 'Scores', scoresTitle: 'Live Score',
+    news: 'News', slip: "Today's slips", slipNav: 'Slip', settings: 'Settings',
+    videos: 'Videos', music: 'Music', status: 'Status', open: 'Open ›', all: 'All ›',
+    langLbl: 'Language',
+    slipBadge: 'COMING SOON',
+    slipTitle: 'MICKY Smart Slip Is Coming Soon!',
+    slipDesc: 'Curated football picks, live match odds, and instant slip sharing are being upgraded for MICKY users worldwide.',
+    slipSub: 'Get ready — something big is dropping soon!',
+    slipNote: 'Real football odds from odds & match APIs. No guaranteed wins. 18+ play responsibly.'
+  },
+  sw: {
+    home: 'Nyumbani', tools: 'Zana', scoresNav: 'Scores', scoresTitle: 'Live Score',
+    news: 'Habari', slip: 'Mkeka wa leo', slipNav: 'Slip', settings: 'Mipangilio',
+    videos: 'Videos', music: 'Music', status: 'Status', open: 'Fungua ›', all: 'Zote ›',
+    langLbl: 'Lugha',
+    slipBadge: 'INAKUJA HIVI KARIBUNI',
+    slipTitle: 'MICKY Smart Slip Inakuja Hivi Karibuni!',
+    slipDesc: 'Uchambuzi wa soka, odds halisi za mechi, na mfumo mpya wa slip vinaboreshwa kwa watumiaji wa MICKY kote duniani.',
+    slipSub: 'Kaa tayari — uzinduzi mkubwa unakuja hivi karibuni!',
+    slipNote: 'Odds halisi za soka kutoka API za odds na mechi. Hakuna uhakika wa kushinda. 18+ cheza kwa uwajibikaji.'
+  }
+};
+let lang = localStorage.getItem('mv_lang') === 'sw' ? 'sw' : 'en';
+if (!localStorage.getItem('mv_lang')) localStorage.setItem('mv_lang', 'en');
+
+function updateSlipComingSoonText() {
+  const dict = I18N[lang] || I18N.en;
+  if ($('slip-cs-badge')) $('slip-cs-badge').textContent = dict.slipBadge;
+  if ($('slip-cs-title')) $('slip-cs-title').textContent = dict.slipTitle;
+  if ($('slip-cs-desc')) $('slip-cs-desc').textContent = dict.slipDesc;
+  if ($('slip-cs-sub')) $('slip-cs-sub').textContent = dict.slipSub;
+}
+function setLang(l) {
+  lang = l === 'sw' ? 'sw' : 'en';
+  localStorage.setItem('mv_lang', lang);
+  document.documentElement.lang = lang;
+  const dict = I18N[lang] || I18N.en;
+  document.querySelectorAll('[data-i]').forEach(e => {
+    if (dict[e.dataset.i]) e.textContent = dict[e.dataset.i];
+  });
+  $('l-sw').classList.toggle('on', lang === 'sw');
+  $('l-en').classList.toggle('on', lang === 'en');
+  updateSlipComingSoonText();
+  setTitle();
+}
 
 /* NAVIGATION (STAY INSIDE APP ON BACK) */
 let page = 'home', cur = null;
-const TITLE = { home: 'MICKSTER VAULT', tools: 'TOOLS', slip: 'MKEKA', news: 'NEWS' };
-function setTitle() { $('title').textContent = page === 'slip' && lang === 'en' ? 'SLIP' : TITLE[page]; }
+const TITLE = { home: 'MICKY', tools: 'TOOLS', slip: 'SLIP', news: 'NEWS' };
+function setTitle() {
+  document.title = 'MICKY';
+}
 function setNav() { const k = cur === 'scores' ? 'scores' : (['video','music','status','np'].includes(cur) ? 'tools' : page); document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
 function showPage(p) { page = p; ['home','tools','slip','news'].forEach(x => $('p-' + x).classList.toggle('hidden', x !== p)); setTitle(); setNav(); scrollTo({ top: 0 }); }
 function go(p) { if (cur) { $('sheet-' + cur).classList.add('hidden'); cur = null; } showPage(p); }
@@ -727,10 +685,23 @@ window.handleNativeBack = function() {
   }
   return false;
 };
+try { history.pushState({ mickyGuard: 1 }, '', location.href); } catch (_) {}
+window.addEventListener('popstate', function() {
+  if (window.handleNativeBack && window.handleNativeBack()) {
+    try { history.pushState({ mickyGuard: 1 }, '', location.href); } catch (_) {}
+  } else {
+    try { history.pushState({ mickyGuard: 1 }, '', location.href); } catch (_) {}
+  }
+});
 
 /* MEDIA HELPERS */
 let V = [], vi = -1, A = [], ai = -1, S = [], cues = [], lastCue = null;
 let favs = load('mk_fav_songs', []), sortMode = 'az';
+const PLAY_MODES = ['normal', 'repeat_one', 'loop_all', 'loop_repeat'];
+let playMode = load('mk_play_mode', 'normal');
+if (!PLAY_MODES.includes(playMode)) playMode = 'normal';
+let favPlaylistOnly = load('mk_fav_playlist_only', false);
+
 function normMedia(x, fallback) {
   if (!x) return null;
   if (typeof x === 'string') return { name: x.split('/').pop() || fallback, url: x, size: 0 };
@@ -746,7 +717,7 @@ function loadV(ask, force) {
     V = raw.map((x, i) => normMedia(x, `Video ${i + 1}`)).filter(Boolean);
   }
   renderV();
-  if (force) { askPerms(); toast(V.length ? `Video ${V.length} zimepatikana` : 'Hakikisha ruhusa ya Media/Files'); }
+  if (force) { askPerms(); toast(V.length ? `Found ${V.length} videos` : 'Check Media/Files permissions'); }
   else if (ask && !V.length) pick('video');
 }
 $('in-video').onchange = e => {
@@ -758,7 +729,7 @@ function renderV() {
   $('c-video').textContent = V.length || '—';
   $('v-list').innerHTML = V.length
     ? V.map((v, i) => `<button class="li ${i === vi ? 'on' : ''}" onclick="playV(${i})"><span class="ico" style="background:#8b5cf6"><i class="fa-solid fa-play"></i></span><span class="n">${esc(v.name)}</span><small>${mb(v.size)}</small></button>`).join('')
-    : `<div class="empty">Hakuna video zilizopatikana. Washa ruhusa za Media/Files kwenye Settings au gusa ikoni ya <b>folda</b> juu.</div>`;
+    : `<div class="empty">No videos found. Enable Media/Files permissions in Settings or tap the <b>folder</b> icon above.</div>`;
 }
 function playV(i) {
   if (!V.length) return;
@@ -818,10 +789,10 @@ function bindGestureZone(el, side) {
         brightVal = Math.max(0.08, Math.min(1, +(brightVal + delta).toFixed(2)));
         vid.style.filter = `brightness(${(0.35 + brightVal * 0.95).toFixed(2)})`;
         callB(['setScreenBrightness'], brightVal);
-        showHud(`Mwanga: ${Math.round(brightVal * 100)}%`);
+        showHud(`Brightness: ${Math.round(brightVal * 100)}%`);
       } else {
         vid.volume = Math.max(0, Math.min(1, +(vid.volume + delta).toFixed(2)));
-        showHud(`Sauti: ${Math.round(vid.volume * 100)}%`);
+        showHud(`Volume: ${Math.round(vid.volume * 100)}%`);
       }
       startY = e.touches[0].clientY;
     }
@@ -858,6 +829,7 @@ function quickGlossary(s) {
 async function tr(t) {
   t = String(t || '').trim();
   if (!t) return '';
+  if (lang === 'en') return t;
   if (trCache[t]) return trCache[t];
   let result = '';
   try {
@@ -892,7 +864,7 @@ async function tr(t) {
 $('in-sub').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   cues = parseSubs(await f.text()); lastCue = null;
-  toast(cues.length ? `Subtitle ${cues.length} zimepakiwa` : 'Faili la subtitle halisomeki');
+  toast(cues.length ? `Loaded ${cues.length} subtitles` : 'Unreadable subtitle file');
 };
 function ts(t) { const p = t.replace(',', '.').split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; }
 function parseSubs(txt) { const out = []; txt.replace(/\r/g, '').split(/\n\n+/).forEach(b => { const m = b.match(/([\d:.,]+)\s*-->\s*([\d:.,]+)[^\n]*\n([\s\S]*)/); if (m) out.push({ a: ts(m[1]), b: ts(m[2]), t: m[3].replace(/<[^>]+>/g, '').trim() }); }); return out; }
@@ -992,19 +964,74 @@ function onBandChange(idx, val) {
   if (eqFilters[idx]) eqFilters[idx].gain.value = eqEnabled ? Number(val) : 0;
 }
 
-/* FAVORITES + MUSIC PLAYER + ANDROID MEDIA NOTIFICATION */
+/* FAVORITES + REPEAT/LOOP MODES + DELETE + POPUP MUSIC PLAYER */
 function songKey(t) { return String(t?.name || t?.url || '').toLowerCase().trim(); }
 function isFav(t) { return !!(t && favs.includes(songKey(t))); }
+function getPlayablePool() {
+  if (!A.length) return [];
+  if (!favPlaylistOnly) return A;
+  const f = A.filter(isFav);
+  return f.length ? f : A;
+}
+function modeLabelText() {
+  const map = {
+    normal: 'Mode: Normal',
+    repeat_one: 'Mode: Repeat One',
+    loop_all: 'Mode: Loop All',
+    loop_repeat: 'Mode: Loop + Repeat'
+  };
+  return map[playMode] || 'Mode: Normal';
+}
+function cyclePlayMode() {
+  const idx = PLAY_MODES.indexOf(playMode);
+  playMode = PLAY_MODES[(idx + 1) % PLAY_MODES.length];
+  keep('mk_play_mode', playMode);
+  aud.loop = (playMode === 'repeat_one' || playMode === 'loop_repeat');
+  toast(modeLabelText());
+  popSync();
+}
+function toggleFavPlaylistMode() {
+  favPlaylistOnly = !favPlaylistOnly;
+  keep('mk_fav_playlist_only', favPlaylistOnly);
+  if ($('fav-pl-btn')) $('fav-pl-btn').classList.toggle('on', favPlaylistOnly);
+  if ($('pop-favpl-btn')) $('pop-favpl-btn').classList.toggle('on', favPlaylistOnly);
+  toast(favPlaylistOnly ? 'Favorite Playlist selected' : 'All Songs playlist');
+  popSync();
+}
+function deleteCurrentTrack() {
+  if (ai < 0 || !A[ai]) {
+    toast('Select a track first');
+    return;
+  }
+  const removed = A[ai];
+  const rk = songKey(removed);
+  favs = favs.filter(x => x !== rk);
+  keep('mk_fav_songs', favs);
+  A.splice(ai, 1);
+  if (A.length) {
+    const nextIdx = ai % A.length;
+    ai = -1;
+    playA(nextIdx);
+  } else {
+    ai = -1;
+    aud.pause();
+    aud.removeAttribute('src');
+    $('mini').classList.add('hidden');
+    closePop();
+  }
+  renderA();
+  toast('Track deleted');
+}
 function toggleFavBySong(t) {
   if (!t) return;
   const k = songKey(t);
   if (!k) return;
   if (favs.includes(k)) {
     favs = favs.filter(x => x !== k);
-    toast('Imeondolewa Favorites');
+    toast('Removed from Favorites');
   } else {
     favs.push(k);
-    toast('Imeongezwa Favorites ❤️');
+    toast('Added to Favorites ❤️');
   }
   keep('mk_fav_songs', favs);
   syncFavUi();
@@ -1012,7 +1039,7 @@ function toggleFavBySong(t) {
 }
 function toggleCurFav() {
   if (ai >= 0 && A[ai]) toggleFavBySong(A[ai]);
-  else toast('Chagua wimbo kwanza');
+  else toast('Select a track first');
 }
 function syncFavUi() {
   const curTrack = ai >= 0 ? A[ai] : null;
@@ -1021,11 +1048,15 @@ function syncFavUi() {
   $('np-fav-btn').classList.toggle('fav', active);
   $('mini-fav-i').className = active ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
   $('mini-fav-btn').classList.toggle('fav', active);
+  if ($('pop-fav-i')) $('pop-fav-i').className = active ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+  if ($('pop-fav-btn')) $('pop-fav-btn').classList.toggle('fav', active);
+  if ($('fav-pl-btn')) $('fav-pl-btn').classList.toggle('on', favPlaylistOnly);
+  if ($('pop-favpl-btn')) $('pop-favpl-btn').classList.toggle('on', favPlaylistOnly);
 }
 function syncNativeMedia(playing) {
   const curTrack = ai >= 0 ? A[ai] : null;
-  const pa = curTrack ? splitName(curTrack.name) : { title: 'MICKSTER VAULT', artist: 'MICKSTER VAULT' };
-  callB(['updateMediaState'], pa.title || curTrack?.name || 'MICKSTER VAULT', pa.artist || 'MICKSTER VAULT', !!playing);
+  const pa = curTrack ? splitName(curTrack.name) : { title: 'MICKY', artist: 'MICKY' };
+  callB(['updateMediaState'], pa.title || curTrack?.name || 'MICKY', pa.artist || 'MICKY', !!playing);
 }
 window.syncNativeMedia = syncNativeMedia;
 
@@ -1033,7 +1064,7 @@ function loadA(ask, force) {
   const raw = bridge(['getStorageMusic', 'getMusic', 'getAllMusic', 'getAudios']);
   if (raw && raw.length) {
     A = raw.map((x, i) => {
-      const m = normMedia(x, `Wimbo ${i + 1}`);
+      const m = normMedia(x, `Track ${i + 1}`);
       m.name = m.name.replace(/\.[^.]+$/, '');
       return m;
     }).filter(Boolean);
@@ -1041,13 +1072,13 @@ function loadA(ask, force) {
   } else {
     renderA();
   }
-  if (force) { askPerms(); toast(A.length ? `Nyimbo ${A.length} zimepatikana` : 'Hakikisha ruhusa ya Media/Files'); }
+  if (force) { askPerms(); toast(A.length ? `Found ${A.length} songs` : 'Check Media/Files permissions'); }
   else if (ask && !A.length) pick('music');
 }
 $('in-music').onchange = e => {
   const added = [...e.target.files].map(f => ({ name: f.name.replace(/\.[^.]+$/, ''), size: f.size, lastModified: f.lastModified, url: URL.createObjectURL(f), type: f.type }));
   if (!added.length) return;
-  A = added; ai = -1; sortA(sortMode); playA(0);
+  A = added; ai = -1; sortA(sortMode); playA(0, true);
 };
 function sortA(m) {
   sortMode = m;
@@ -1063,25 +1094,26 @@ function sortA(m) {
 }
 function renderA() {
   $('c-music').textContent = A.length || '—';
-  $('mu-all').textContent = A.length ? `Nyimbo zote ${A.length} ›` : 'Nyimbo zote ›';
-  $('mu-top').innerHTML = A.length ? A.slice(0, 2).map((t, i) => `<button class="tr" onclick="playA(${i})"><span>${esc(t.name)}</span><i class="fa-regular fa-circle-play" style="font-size:22px"></i></button>`).join('') : `<div class="tr" style="color:var(--muted)"><span>Hakuna nyimbo bado</span></div>`;
+  $('mu-all').textContent = A.length ? `All songs ${A.length} ›` : 'All songs ›';
+  $('mu-top').innerHTML = A.length ? A.slice(0, 2).map((t, i) => `<button class="tr" onclick="playA(${i}, true)"><span>${esc(t.name)}</span><i class="fa-regular fa-circle-play" style="font-size:22px"></i></button>`).join('') : `<div class="tr" style="color:var(--muted)"><span>No songs yet</span></div>`;
   const list = sortMode === 'fav' ? A.filter(isFav) : A;
   $('m-list').innerHTML = list.length
     ? list.map(t => {
         const realIdx = A.indexOf(t);
         const favNow = isFav(t);
-        return `<div class="li ${realIdx === ai ? 'on' : ''}"><button style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left" onclick="playA(${realIdx})"><span class="ico" style="background:#f43f5e"><i class="fa-solid fa-${realIdx === ai && !aud.paused ? 'volume-high' : 'music'}"></i></span><span class="n">${esc(t.name)}</span><small>${mb(t.size)}</small></button><button class="ib ${favNow ? 'fav' : ''}" onclick="event.stopPropagation();toggleFavBySong(A[${realIdx}])" aria-label="Favorite"><i class="fa-${favNow ? 'solid' : 'regular'} fa-heart"></i></button></div>`;
+        return `<div class="li ${realIdx === ai ? 'on' : ''}"><button style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left" onclick="playA(${realIdx}, true)"><span class="ico" style="background:#f43f5e"><i class="fa-solid fa-${realIdx === ai && !aud.paused ? 'volume-high' : 'music'}"></i></span><span class="n">${esc(t.name)}</span><small>${mb(t.size)}</small></button><button class="ib ${favNow ? 'fav' : ''}" onclick="event.stopPropagation();toggleFavBySong(A[${realIdx}])" aria-label="Favorite"><i class="fa-${favNow ? 'solid' : 'regular'} fa-heart"></i></button></div>`;
       }).join('')
-    : `<div class="empty">${sortMode === 'fav' ? 'Hakuna nyimbo za Favorite bado. Gusa alama ya ❤️ kwenye wimbo wowote.' : 'Hakuna nyimbo zilizopatikana. Washa ruhusa za Media/Files kwenye Settings au gusa ikoni ya <b>folda</b> juu.'}</div>`;
+    : `<div class="empty">${sortMode === 'fav' ? 'No favorite songs yet. Tap ❤️ on any song.' : 'No songs found. Enable Media/Files permissions in Settings or tap the <b>folder</b> icon above.'}</div>`;
   syncFavUi();
 }
-function quickPlay() { if (A.length) playA(ai >= 0 ? ai : 0); else openSheet('music'); }
-function playA(i) {
+function quickPlay() { if (A.length) playA(ai >= 0 ? ai : 0, true); else openSheet('music'); }
+function playA(i, showPopup = false) {
   if (!A.length) return;
   if (!vid.paused) vid.pause();
   ai = (i + A.length) % A.length;
-  const t = A[ai], pa = splitName(t.name), art = pa.artist || 'MICKSTER VAULT';
+  const t = A[ai], pa = splitName(t.name), art = pa.artist || 'MICKY';
   aud.src = t.url;
+  aud.loop = (playMode === 'repeat_one' || playMode === 'loop_repeat');
   aud.play().catch(() => {});
   if (eqEnabled) ensureAudioGraph();
   $('mini').classList.remove('hidden');
@@ -1090,13 +1122,32 @@ function playA(i) {
   $('np-a').textContent = art;
   syncFavUi();
   if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: pa.title, artist: art, album: 'MICKSTER VAULT' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: pa.title, artist: art, album: 'MICKY' });
     [['play', () => aud.play()], ['pause', () => aud.pause()], ['nexttrack', () => stepA(1)], ['previoustrack', () => stepA(-1)]].forEach(([k, fn]) => { try { navigator.mediaSession.setActionHandler(k, fn); } catch (_) {} });
   }
   syncNativeMedia(true);
-  renderA(); popSync();
+  renderA();
+  if (showPopup) openPop();
+  else popSync();
 }
-function stepA(d) { playA(ai + d); }
+function stepA(d) {
+  const pool = getPlayablePool();
+  if (!pool.length) return;
+  const current = A[ai];
+  let idx = current ? pool.findIndex(x => x.url === current.url && x.name === current.name) : 0;
+  if (idx < 0) idx = 0;
+  let nextIdx = idx + d;
+  if (nextIdx >= pool.length) {
+    if (playMode === 'loop_all' || playMode === 'loop_repeat') nextIdx = 0;
+    else return;
+  }
+  if (nextIdx < 0) {
+    if (playMode === 'loop_all' || playMode === 'loop_repeat') nextIdx = pool.length - 1;
+    else nextIdx = 0;
+  }
+  const realIdx = A.indexOf(pool[nextIdx]);
+  if (realIdx >= 0) playA(realIdx, !$('pop').classList.contains('hidden'));
+}
 function togA() { if (!aud.src) return quickPlay(); if (eqEnabled) ensureAudioGraph(); aud.paused ? aud.play().catch(() => {}) : aud.pause(); }
 aud.onplay = aud.onpause = () => {
   const c = aud.paused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
@@ -1111,9 +1162,16 @@ aud.ontimeupdate = () => {
   if (aud.duration) $('np-s').value = aud.currentTime / aud.duration * 100;
 };
 $('np-s').oninput = e => { if (aud.duration) aud.currentTime = e.target.value / 100 * aud.duration; };
-aud.onended = () => stepA(1);
+aud.onended = () => {
+  if (playMode === 'repeat_one') {
+    aud.currentTime = 0;
+    aud.play().catch(() => {});
+  } else {
+    stepA(1);
+  }
+};
 function hue(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
-function openPop() { if (!aud.src) { toast('Cheza wimbo kwanza'); return; } $('pop').classList.remove('hidden', 'clean'); popSync(); }
+function openPop() { if (!aud.src) { toast('Select a song first'); return; } $('pop').classList.remove('hidden', 'clean'); popSync(); }
 function closePop() { $('pop').classList.add('hidden'); }
 function popSync() {
   if ($('pop').classList.contains('hidden')) return;
@@ -1121,17 +1179,21 @@ function popSync() {
   $('pop-card').style.background = `linear-gradient(165deg,hsl(${h},60%,34%),hsl(${(h + 50) % 360},65%,16%))`;
   $('pop-art').style.background = `linear-gradient(150deg,hsl(${h},85%,62%),hsl(${(h + 60) % 360},75%,42%))`;
   $('pop-t').textContent = t; $('pop-a').textContent = a; $('pop-c').textContent = mmss(aud.currentTime); $('pop-d').textContent = mmss(aud.duration);
-  $('pop-b').style.width = (aud.duration ? aud.currentTime / aud.duration * 100 : 0) + '%'; $('pop-i').className = aud.paused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+  $('pop-b').style.width = (aud.duration ? aud.currentTime / aud.duration * 100 : 0) + '%';
+  $('pop-i').className = aud.paused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+  if ($('pop-mode-lbl')) $('pop-mode-lbl').textContent = modeLabelText();
+  if ($('pop-mode-btn')) $('pop-mode-btn').classList.toggle('on', playMode !== 'normal');
+  syncFavUi();
 }
 async function savePop() {
-  if (!window.html2canvas) return toast('Imeshindikana kuhifadhi');
+  if (!window.html2canvas) return toast('Unable to save image');
   try {
     const c = await html2canvas($('pop-card'), { scale: 2, backgroundColor: '#0b0d10' });
     const dataUrl = c.toDataURL('image/png');
-    const fileName = `mickster-vault-${Date.now()}.png`;
+    const fileName = `micky-player-${Date.now()}.png`;
     const nativeSaved = callB(['saveImageBase64'], dataUrl, fileName);
     if (nativeSaved) {
-      toast('Picha ya pop-up imehifadhiwa kwenye Gallery');
+      toast('Popup image saved to Gallery');
       return;
     }
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
@@ -1146,8 +1208,8 @@ async function savePop() {
     document.body.appendChild(a);
     a.click();
     a.remove();
-    toast('Picha imepakuliwa');
-  } catch (_) { toast('Imeshindikana kutengeneza picha'); }
+    toast('Image downloaded');
+  } catch (_) { toast('Failed to render image'); }
 }
 function splitName(name) {
   const p = String(name).replace(/_/g, ' ').replace(/\s+/g, ' ').split(/\s+-\s+/);
@@ -1178,7 +1240,7 @@ $('in-status').onchange = e => {
 function renderS() {
   const uns = S.filter(s => !saved.includes(s.name)).length;
   $('c-status').textContent = S.length || '—';
-  $('st-count').innerHTML = S.length ? `<b>${uns}</b> unsaved` : '<span style="color:var(--muted)">Status za WhatsApp</span>';
+  $('st-count').innerHTML = S.length ? `<b>${uns}</b> unsaved` : '<span style="color:var(--muted)">WhatsApp statuses</span>';
   $('st-stack').innerHTML = (S.length ? S.slice(0, 3) : [{}, {}, {}]).map(s => s.url && !isVid(s) ? `<img src="${esc(s.url)}" alt="">` : '<div></div>').join('');
   $('s-grid').innerHTML = S.length
     ? S.map((s, i) => {
@@ -1188,20 +1250,20 @@ function renderS() {
           : `<img src="${esc(s.url)}" alt="" loading="lazy">`;
         return `<div class="st">${media}<a href="${esc(s.url)}" download="${esc(s.name)}" class="${ok ? 'ok' : ''}" onclick="markSaved(${i})" aria-label="Save"><i class="fa-solid fa-${ok ? 'check' : 'download'}"></i></a></div>`;
       }).join('')
-    : `<div class="empty" style="grid-column:1/-1">Hakuna status zilizopatikana bado. Hakikisha ruhusa za Files/Media zimewashwa au gusa ikoni ya <b>folda</b> juu.</div>`;
+    : `<div class="empty" style="grid-column:1/-1">No statuses found yet. Check Files/Media permissions or tap the <b>folder</b> icon above.</div>`;
 }
 function markSaved(i) {
   const s = S[i]; if (!s) return;
   callB(['saveStatus', 'saveWhatsAppStatus'], s.path || s.url, s.name);
   if (!saved.includes(s.name)) { saved.push(s.name); keep('mt_saved', saved.slice(-500)); }
-  toast('Status imehifadhiwa');
+  toast('Status saved');
   setTimeout(renderS, 60);
 }
 
 /* NOTIFICATIONS */
 function notify(title, body, img = '') {
   callB(['notify', 'showNotification'], String(title), String(body || ''), img);
-  if (!bridges().length && 'Notification' in window && Notification.permission === 'granted') try { new Notification(title, { body, ...(img ? { icon: img } : {}), tag: 'mickster-' + Date.now() }); } catch (_) {}
+  if (!bridges().length && 'Notification' in window && Notification.permission === 'granted') try { new Notification(title, { body, ...(img ? { icon: img } : {}), tag: 'micky-' + Date.now() }); } catch (_) {}
 }
 
 /* BETTING BRANDS */
@@ -1227,7 +1289,7 @@ const ESPN_ODDS_LEAGUES = [
   ['fra.1', 'soccer_france_ligue_one'],
   ['uefa.champions', 'soccer_uefa_champs_league']
 ];
-const LBL = { won: 'WON ✓', lost: 'LOST ✗', pend: 'Inasubiri' };
+const LBL = { won: 'WON ✓', lost: 'LOST ✗', pend: 'Pending' };
 let slips = load('mk_slips', {}), slipT = 1, sd = today();
 const tot = L => (L || []).reduce((a, l) => a * l.odd, 1).toFixed(2);
 function status(L) { if (!L || !L.length) return 'pend'; if (L.some(l => l.res === 'lost')) return 'lost'; return L.every(l => l.res === 'won' || l.res === 'void') ? 'won' : 'pend'; }
@@ -1434,37 +1496,38 @@ function slipTab(t) { slipT = t; sd = t === 'h' ? sd : today(); renderSlip(); }
 function openDay(d, k) { sd = d; slipT = k; renderSlip(); scrollTo({ top: 0 }); }
 const fmtD = d => new Date(d + 'T12:00').toLocaleDateString(lang === 'en' ? 'en-GB' : 'sw-TZ', { weekday: 'short', day: 'numeric', month: 'short' });
 function renderSlip() {
+  updateSlipComingSoonText();
   ['1', '2', 'h'].forEach(k => $('sb-' + k).classList.toggle('on', String(slipT) === k));
   $('slip-share').classList.toggle('hidden', slipT === 'h');
   const t = slips[today()] || {};
-  $('h-slip').innerHTML = (t[1] || t[2]) ? `Mkeka 1 • odds <b style="color:var(--green)">${tot(t[1])}</b><br>Mkeka 2 • odds <b style="color:var(--green)">${tot(t[2])}</b>` : '<span style="color:var(--muted)">Inavuta odds halisi za leo…</span>';
+  $('h-slip').innerHTML = (t[1] || t[2]) ? `Slip 1 • odds <b style="color:var(--green)">${tot(t[1])}</b><br>Slip 2 • odds <b style="color:var(--green)">${tot(t[2])}</b>` : '<span style="color:var(--muted)">Loading real football odds…</span>';
   if (slipT === 'h') {
     let w = 0, l = 0, p = 0;
     Object.values(slips).forEach(d => [1, 2].forEach(k => { if (!(d[k] || []).length) return; const s = status(d[k]); s === 'won' ? w++ : s === 'lost' ? l++ : p++; }));
     const days = Object.keys(slips).sort().reverse();
     $('slip-view').innerHTML = `<div class="stats"><div><b style="color:var(--green)">${w}</b>WON</div><div><b style="color:var(--red)">${l}</b>LOST</div><div><b>${p}</b>Pending</div></div>` +
       (days.map(d => `<section class="card"><div class="ch"><h2>${fmtD(d)}</h2></div>${[1, 2].map(k => { const L = slips[d][k] || []; if (!L.length) return ''; const s = status(L);
-        return `<button class="li" style="padding:12px 0" onclick="openDay('${d}',${k})"><span class="n"><b>Mkeka ${k}</b><br><small>${L.length} mechi • odds ${tot(L)}</small></span><span class="bd ${s}">${LBL[s]}</span></button>`; }).join('')}</section>`).join('') || '<div class="empty">History itaonekana hapa mkeka ukianza kutoka.</div>');
+        return `<button class="li" style="padding:12px 0" onclick="openDay('${d}',${k})"><span class="n"><b>Slip ${k}</b><br><small>${L.length} matches • odds ${tot(L)}</small></span><span class="bd ${s}">${LBL[s]}</span></button>`; }).join('')}</section>`).join('') || '<div class="empty">History will appear once slips settle.</div>');
     return;
   }
   const L = (slips[sd] || {})[slipT] || [], s = status(L);
-  $('slip-view').innerHTML = `<section class="card" id="slip-cap"><div class="ph" style="padding:0 0 10px"><span class="lg"><i class="fa-solid fa-ticket"></i></span><div style="flex:1"><b>MICKSTER VAULT • Mkeka ${slipT}</b><small>${fmtD(sd)} • ${slipT === 1 ? 'Salama' : 'Odds kubwa'}</small></div>${L.length ? `<span class="bd ${s}">${LBL[s]}</span>` : ''}</div>` +
-    (L.length ? L.map(x => `<div class="leg"><div><small>${esc(x.time)}${x.score ? ' • FT ' + esc(x.score) : ''}</small><b>${esc(x.match)}</b><small>${esc(x.pick)}</small></div><span class="odd">${x.odd.toFixed(2)}</span>${x.res === 'won' ? '<i class="fa-solid fa-circle-check" style="color:var(--green)"></i>' : x.res === 'lost' ? '<i class="fa-solid fa-circle-xmark" style="color:var(--red)"></i>' : ''}</div>`).join('') : `<div class="empty">Hakuna mechi za API zilizopatikana kwa muda huu. Hakikisha intaneti ipo kisha jaribu tena.</div>`) +
+  $('slip-view').innerHTML = `<section class="card" id="slip-cap"><div class="ph" style="padding:0 0 10px"><span class="lg"><i class="fa-solid fa-ticket"></i></span><div style="flex:1"><b>MICKY • Slip ${slipT}</b><small>${fmtD(sd)} • ${slipT === 1 ? 'Safe' : 'Higher odds'}</small></div>${L.length ? `<span class="bd ${s}">${LBL[s]}</span>` : ''}</div>` +
+    (L.length ? L.map(x => `<div class="leg"><div><small>${esc(x.time)}${x.score ? ' • FT ' + esc(x.score) : ''}</small><b>${esc(x.match)}</b><small>${esc(x.pick)}</small></div><span class="odd">${x.odd.toFixed(2)}</span>${x.res === 'won' ? '<i class="fa-solid fa-circle-check" style="color:var(--green)"></i>' : x.res === 'lost' ? '<i class="fa-solid fa-circle-xmark" style="color:var(--red)"></i>' : ''}</div>`).join('') : `<div class="empty">No API matches available right now. Check connection and try again.</div>`) +
     `<div class="tot"><span>Combined odds</span><b>${L.length ? tot(L) : '0.00'}</b></div></section>`;
 }
 async function shareSlip() {
   const L = (slips[sd] || {})[slipT] || [];
-  if (!L.length || !window.html2canvas) return toast('Hakuna mkeka wa kushare');
+  if (!L.length || !window.html2canvas) return toast('No slip to share');
   try {
     const c = await html2canvas($('slip-cap'), { scale: 2, useCORS: true, backgroundColor: getComputedStyle(document.body).backgroundColor });
     const dataUrl = c.toDataURL('image/png');
-    const fileName = `mickster-vault-mkeka${slipT}-${sd}.png`;
-    if (callB(['saveImageBase64'], dataUrl, fileName)) { toast('Mkeka umehifadhiwa kama picha'); return; }
+    const fileName = `micky-slip${slipT}-${sd}.png`;
+    if (callB(['saveImageBase64'], dataUrl, fileName)) { toast('Slip saved as image'); return; }
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
     const file = new File([blob], fileName, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: `Mkeka ${slipT}` }).catch(() => {});
-    const a = document.createElement('a'); a.href = dataUrl; a.download = fileName; a.click(); toast('Picha imehifadhiwa');
-  } catch (_) { toast('Imeshindikana kutengeneza picha'); }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: `Slip ${slipT}` }).catch(() => {});
+    const a = document.createElement('a'); a.href = dataUrl; a.download = fileName; a.click(); toast('Image downloaded');
+  } catch (_) { toast('Failed to render image'); }
 }
 
 /* SOCCER NEWS */
@@ -1480,7 +1543,7 @@ async function loadNews() {
     const seen = new Set(), raw = [];
     res.forEach(r => (r.value?.results || []).forEach(a => { const k = String(a.title || '').toLowerCase().trim(); if (k && !seen.has(k) && !NOT_FOOTBALL.test(`${a.title} ${a.description}`)) { seen.add(k); raw.push(a); } }));
     raw.sort((a, b) => String(b.pubDate).localeCompare(String(a.pubDate)));
-    pool = await Promise.all(raw.slice(0, 20).map(async (a, i) => ({ id: a.article_id || 'n' + i, time: a.pubDate ? a.pubDate.slice(0, 16) : 'Soka', link: a.link || '', img: a.image_url || IMG, title: await tr(a.title), desc: await tr(a.description || '') })));
+    pool = await Promise.all(raw.slice(0, 20).map(async (a, i) => ({ id: a.article_id || 'n' + i, time: a.pubDate ? a.pubDate.slice(0, 16) : 'Football', link: a.link || '', img: a.image_url || IMG, title: await tr(a.title), desc: await tr(a.description || '') })));
     if (pool.length) keep('mk_news', { t: Date.now(), items: pool }); else if (c) pool = c.items;
   }
   pool.filter(n => !seenNews.includes(n.id)).slice(0, 2).forEach(n => { seenNews.push(n.id); notify(n.title, n.desc, n.img); });
@@ -1492,18 +1555,18 @@ function renderNews() {
   if (top.length) {
     $('slider').innerHTML = top.map((n, i) => `<div class="slide ${i ? '' : 'on'}" style="background-image:url('${esc(n.img)}')" onclick="go('news')"><span>${esc(n.title)}</span></div>`).join('');
     $('h-news').innerHTML = pool.slice(0, 4).map(n => `<button class="nrow" onclick="openNews('${esc(n.id)}')"><img src="${esc(n.img)}" alt="" loading="lazy"><div><b>${esc(n.title)}</b><small>${esc(n.time)}</small></div></button>`).join('');
-  } else $('h-news').innerHTML = '<div class="empty">Habari hazijapatikana. Angalia mtandao kisha fungua app tena.</div>';
+  } else $('h-news').innerHTML = '<div class="empty">No news available right now. Check connection and reopen.</div>';
   $('news').innerHTML = pool.slice(0, shown).map(n => { const on = liked.includes(n.id);
-    return `<article class="post" id="n-${esc(n.id)}"><div class="ph"><img src="${DP}" alt=""><div><b>MICKSTER VAULT <i class="fa-solid fa-circle-check"></i></b><small>${esc(n.time)}</small></div></div>
+    return `<article class="post" id="n-${esc(n.id)}"><div class="ph"><img src="${DP}" alt=""><div><b>MICKY <i class="fa-solid fa-circle-check"></i></b><small>${esc(n.time)}</small></div></div>
     <div class="pb"><b>${esc(n.title)}</b><p>${esc(n.desc)}</p></div><img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.src='${IMG}'">
-    <div class="pa"><button class="${on ? 'on' : ''}" onclick="like('${esc(n.id)}')"><i class="fa-${on ? 'solid' : 'regular'} fa-thumbs-up"></i>${on ? 'Liked' : 'Like'}</button><button onclick="shareNews('${esc(n.id)}')"><i class="fa-solid fa-share"></i>Share</button></div></article>`; }).join('') || '<div class="empty">Inavuta habari za soka…</div>';
-  const b = $('more-btn'); b.disabled = shown >= pool.length; b.textContent = b.disabled ? 'Hakuna habari zaidi kwa sasa' : 'Read more'; b.style.opacity = b.disabled ? .5 : 1;
+    <div class="pa"><button class="${on ? 'on' : ''}" onclick="like('${esc(n.id)}')"><i class="fa-${on ? 'solid' : 'regular'} fa-thumbs-up"></i>${on ? 'Liked' : 'Like'}</button><button onclick="shareNews('${esc(n.id)}')"><i class="fa-solid fa-share"></i>Share</button></div></article>`; }).join('') || '<div class="empty">Loading football news…</div>';
+  const b = $('more-btn'); b.disabled = shown >= pool.length; b.textContent = b.disabled ? 'No more news right now' : 'Read more'; b.style.opacity = b.disabled ? .5 : 1;
 }
 let sIdx = 0; setInterval(() => { const s = $('slider').children; if (s.length > 1 && page === 'home' && !document.hidden) { s[sIdx % s.length].classList.remove('on'); sIdx++; s[sIdx % s.length].classList.add('on'); } }, 4000);
 function moreNews() { shown = Math.min(shown + 5, pool.length); renderNews(); }
 function like(id) { liked = liked.includes(id) ? liked.filter(x => x !== id) : [...liked, id]; keep('boxfy_liked_news', liked); renderNews(); }
 function openNews(id) { const i = pool.findIndex(n => n.id === id); if (i >= shown) shown = i + 1; go('news'); renderNews(); setTimeout(() => $('n-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
-function shareNews(id) { const n = pool.find(x => x.id === id); if (!n) return; const t = `${n.title}\n\n${n.desc}${n.link ? '\n' + n.link : ''}\n\n— MICKSTER VAULT`;
+function shareNews(id) { const n = pool.find(x => x.id === id); if (!n) return; const t = `${n.title}\n\n${n.desc}${n.link ? '\n' + n.link : ''}\n\n— MICKY`;
   if (navigator.share) navigator.share({ title: n.title, text: t }).catch(() => {}); else open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); }
 
 /* TOOL UPDATES FROM FIREBASE */
@@ -1517,7 +1580,7 @@ async function loadUpdates() {
     [a, g].forEach(s => Object.values(s?.val() || {}).forEach(n => { if (n && (n.title || n.body || n.message)) items.push({ title: n.title || 'Tool', desc: n.body || n.message || '', ts: +(n.createdAt || n.ts || 0) }); }));
   } catch (_) {}
   items.sort((x, y) => y.ts - x.ts);
-  $('updates').innerHTML = items.length ? items.slice(0, 10).map(n => `<div class="li" style="padding:12px 0;align-items:flex-start"><span class="ico" style="background:var(--green)"><i class="fa-solid fa-bell"></i></span><div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(n.title)}</b><div style="color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px">${esc(n.desc)}</div></div></div>`).join('') : '<div class="empty">Hakuna updates mpya kwa sasa.</div>';
+  $('updates').innerHTML = items.length ? items.slice(0, 10).map(n => `<div class="li" style="padding:12px 0;align-items:flex-start"><span class="ico" style="background:var(--green)"><i class="fa-solid fa-bell"></i></span><div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(n.title)}</b><div style="color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px">${esc(n.desc)}</div></div></div>`).join('') : '<div class="empty">No new updates right now.</div>';
 }
 
 /* INTEGRATED SPA LIVESCORE + MATCH EVENT NOTIFICATIONS (GOAL, PENALTY, HT, FT, BOOKING, SUB) */
@@ -1600,7 +1663,7 @@ function isTodayMatch(dt, rawDateStr = '', status = '') {
   return dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth() && dt.getDate() === now.getDate();
 }
 function formatClockTime(dt) {
-  if (!dt || isNaN(dt.getTime())) return 'Leo';
+  if (!dt || isNaN(dt.getTime())) return 'Today';
   return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 function formatBoardLine(m) {
@@ -1839,14 +1902,14 @@ async function loadLivescores(notifyUser = false) {
   populateScoreLeagues();
   renderScores();
   pollLiveEventsForAlerts(scoresData).catch(() => {});
-  if (notifyUser) toast(`Mechi (${iso}): ${scoresData.length}`);
+  if (notifyUser) toast(`Matches (${iso}): ${scoresData.length}`);
 }
 function populateScoreLeagues() {
   const select = $('score-league-select');
   if (!select) return;
   const currentVal = select.value || 'ALL';
   const leagues = [...new Set(scoresData.map(m => m.league).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  select.innerHTML = `<option value="ALL">Ligi Zote &amp; Michuano Yote (${scoresData.length})</option>` +
+  select.innerHTML = `<option value="ALL">All Leagues &amp; Tournaments (${scoresData.length})</option>` +
     leagues.map(lg => `<option value="${esc(lg)}">${esc(lg)}</option>`).join('');
   if ([...select.options].some(o => o.value === currentVal)) select.value = currentVal;
 }
@@ -1854,10 +1917,10 @@ function togglePinMatch(e, matchId) {
   e.stopPropagation();
   if (pinnedMatchIds.includes(matchId)) {
     pinnedMatchIds = pinnedMatchIds.filter(id => id !== matchId);
-    toast('Mechi imeondolewa kwenye pin');
+    toast('Match unpinned');
   } else {
     pinnedMatchIds.push(matchId);
-    toast('Mechi imewekwa kwenye pin');
+    toast('Match pinned');
   }
   keep('mickster_pinned_matches', pinnedMatchIds);
   renderScores();
@@ -1876,7 +1939,7 @@ function renderScores() {
     .sort((a, b) => (pinnedMatchIds.includes(a.id) ? 0 : 1) - (pinnedMatchIds.includes(b.id) ? 0 : 1));
   const container = $('scores-list');
   if (!rows.length) {
-    container.innerHTML = `<div class="ls-card" style="font-size:12.5px;color:var(--muted);text-align:center;">Hakuna mechi katika kundi hili kwa sasa.</div>`;
+    container.innerHTML = `<div class="ls-card" style="font-size:12.5px;color:var(--muted);text-align:center;">No matches found for this filter right now.</div>`;
     return;
   }
   container.innerHTML = rows.map(m => {
@@ -1891,7 +1954,7 @@ function renderScores() {
           <span>${esc(m.league)}</span>
           <div class="ls-card-actions">
             <span style="color:${m.status === 'LIVE' ? 'var(--red)' : 'var(--muted)'}">${statusBadgeText} • ${esc(m.time)}</span>
-            <button type="button" class="ls-mini-btn ${isPinned ? 'active' : ''}" onclick="togglePinMatch(event, '${esc(m.id)}')" aria-label="Pin mechi">
+            <button type="button" class="ls-mini-btn ${isPinned ? 'active' : ''}" onclick="togglePinMatch(event, '${esc(m.id)}')" aria-label="Pin match">
               <i class="fa-solid fa-thumbtack"></i>
             </button>
             <span class="ls-more-pill">More &gt;</span>
@@ -2032,7 +2095,7 @@ function renderPitchAndLineups(match, homeRoster, awayRoster, homeFormation, awa
   };
   const renderCols = cols => cols.map(col => `<div class="pitch-vertical-col">${col.map(renderPitchNode).join('')}</div>`).join('');
   const renderSubList = (subs, labelTeam) => {
-    if (!subs.length) return `<div class="player-row"><span style="color:var(--muted);">Hakuna wachezaji wa akiba (${esc(labelTeam)})</span></div>`;
+    if (!subs.length) return `<div class="player-row"><span style="color:var(--muted);">No bench players (${esc(labelTeam)})</span></div>`;
     return subs.map(p => {
       const num = p.jersey || '-', name = p.athlete?.displayName || p.athlete?.shortName || '-';
       const { primary, fallbacks } = resolvePlayerPhoto(p);
@@ -2040,7 +2103,7 @@ function renderPitchAndLineups(match, homeRoster, awayRoster, homeFormation, awa
     }).join('');
   };
   if (!hStarters.length && !aStarters.length && !hPlayers.length && !aPlayers.length) {
-    return `<div class="stat-row"><span>Lineups rasmi hazijatolewa kwa mechi hii bado.</span><strong>-</strong></div>`;
+    return `<div class="stat-row"><span>Official lineups not available yet.</span><strong>-</strong></div>`;
   }
   return `
     <div class="pitch-header-bar">
@@ -2051,9 +2114,9 @@ function renderPitchAndLineups(match, homeRoster, awayRoster, homeFormation, awa
       <div class="pitch-penalty-left"></div><div class="pitch-goal-left"></div>
       <div class="pitch-penalty-right"></div><div class="pitch-goal-right"></div>
       <div class="pitch-center-circle"></div>
-      <div class="pitch-half-side"><div class="pitch-side-label"><span>${esc(match.home)}</span><span>${esc(homeFormation)}</span></div><div class="pitch-lines-row">${renderCols(hCols) || `<div style="font-size:11px;color:#fff;">Lineup haijatoka bado</div>`}</div></div>
+      <div class="pitch-half-side"><div class="pitch-side-label"><span>${esc(match.home)}</span><span>${esc(homeFormation)}</span></div><div class="pitch-lines-row">${renderCols(hCols) || `<div style="font-size:11px;color:#fff;">Lineup not available yet</div>`}</div></div>
       <div class="pitch-midline"></div>
-      <div class="pitch-half-side"><div class="pitch-side-label"><span>${esc(awayFormation)}</span><span>${esc(match.away)}</span></div><div class="pitch-lines-row">${renderCols(aCols) || `<div style="font-size:11px;color:#fff;">Lineup haijatoka bado</div>`}</div></div>
+      <div class="pitch-half-side"><div class="pitch-side-label"><span>${esc(awayFormation)}</span><span>${esc(match.away)}</span></div><div class="pitch-lines-row">${renderCols(aCols) || `<div style="font-size:11px;color:#fff;">Lineup not available yet</div>`}</div></div>
     </div>
     <div class="lineup-grid">
       <div class="lineup-col"><div style="font-size:12px;font-weight:800;color:var(--green);margin-bottom:6px;">Subs • ${esc(match.home)}</div>${renderSubList(hSubs, match.home)}</div>
@@ -2119,9 +2182,9 @@ function extractStandingsRows(json) {
 }
 async function loadAndRenderStandings(match) {
   const panel = $('md-panel-table');
-  if (!match.leagueSlug) { panel.innerHTML = `<div class="stat-row"><span>Full Table haipatikani kwa ligi hii kwa sasa.</span><strong>-</strong></div>`; return; }
+  if (!match.leagueSlug) { panel.innerHTML = `<div class="stat-row"><span>Full Table unavailable for this league right now.</span><strong>-</strong></div>`; return; }
   if (standingsCache.has(match.leagueSlug)) { renderStandingsTable(panel, standingsCache.get(match.leagueSlug), match); return; }
-  panel.innerHTML = `<div class="stat-row"><span>Inapakua msimamo kamili (Full Table)...</span><strong>...</strong></div>`;
+  panel.innerHTML = `<div class="stat-row"><span>Loading Full Table...</span><strong>...</strong></div>`;
   try {
     const res = await fetch(LS_APIS.espnStandings(match.leagueSlug));
     if (!res.ok) throw new Error('HTTP');
@@ -2129,11 +2192,11 @@ async function loadAndRenderStandings(match) {
     standingsCache.set(match.leagueSlug, rows);
     if (currentDetailMatch?.id === match.id) renderStandingsTable(panel, rows, match);
   } catch (_) {
-    if (currentDetailMatch?.id === match.id) panel.innerHTML = `<div class="stat-row"><span>Imeshindwa kupakua Table kwa sasa.</span><strong>-</strong></div>`;
+    if (currentDetailMatch?.id === match.id) panel.innerHTML = `<div class="stat-row"><span>Unable to load Table right now.</span><strong>-</strong></div>`;
   }
 }
 function renderStandingsTable(panel, rows, match) {
-  if (!Array.isArray(rows) || !rows.length) { panel.innerHTML = `<div class="stat-row"><span>Hakuna msimamo kamili (Full Table) uliopatikana.</span><strong>-</strong></div>`; return; }
+  if (!Array.isArray(rows) || !rows.length) { panel.innerHTML = `<div class="stat-row"><span>No Full Table data available.</span><strong>-</strong></div>`; return; }
   const hNorm = String(match.home || '').toLowerCase(), aNorm = String(match.away || '').toLowerCase();
   panel.innerHTML = `<div class="standings-wrap"><table class="standings-table"><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead><tbody>${
     rows.map(r => {
@@ -2212,1292 +2275,6 @@ setInterval(() => {
   loadSlip(false);
   if (!document.hidden) loadLivescores(false);
 }, 6e4);
-
-/* MICKY ADDON: NAME MICKY, AUDIO MODES, FAVORITE/DELETE, LOCKSCREEN, EN/SW & BETTING NAV */
-(function initMickyEnhancements(){
-  const LANG_KEY = 'micky_lang_v1';
-  const FAV_KEY = 'micky_fav_tracks_v1';
-  const MODE_KEY = 'micky_play_mode_v1';
-
-  let mickyLang = localStorage.getItem(LANG_KEY) || 'en';
-  if (!localStorage.getItem(LANG_KEY)) localStorage.setItem(LANG_KEY, 'en');
-
-  let favTracks = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
-  let playMode = localStorage.getItem(MODE_KEY) || 'off'; // off | repeat | loop_all | loop_repeat
-  let favOnly = false;
-
-  const I18N = {
-    en: {
-      home: 'Home', news: 'News', live: 'Live Score', betting: 'Betting', tools: 'Tools', settings: 'Settings',
-      play: 'Play', pause: 'Pause', next: 'Next', prev: 'Prev', delete: 'Delete',
-      fav: 'Favorite', favList: 'Favorite Playlist', allSongs: 'All Songs',
-      modeOff: 'Mode: Normal', modeRepeat: 'Mode: Repeat One', modeLoopAll: 'Mode: Loop All', modeLoopRepeat: 'Mode: Loop + Repeat',
-      language: 'Language', english: 'English', swahili: 'Swahili'
-    },
-    sw: {
-      home: 'Nyumbani', news: 'Habari', live: 'Live Score', betting: 'Betting', tools: 'Zana', settings: 'Mipangilio',
-      play: 'Cheza', pause: 'Simamisha', next: 'Inayofuata', prev: 'Iliyopita', delete: 'Futa',
-      fav: 'Pendwa', favList: 'Playlist Pendwa', allSongs: 'Nyimbo Zote',
-      modeOff: 'Hali: Kawaida', modeRepeat: 'Hali: Rudia Moja', modeLoopAll: 'Hali: Zungusha Zote', modeLoopRepeat: 'Hali: Loop + Rudia',
-      language: 'Lugha', english: 'Kiingereza', swahili: 'Kiswahili'
-    }
-  };
-
-  function tr(k){
-    const dict = I18N[mickyLang] || I18N.en;
-    return dict[k] || I18N.en[k] || k;
-  }
-
-  function applyOfficialBrandName(){
-    document.title = 'MICKY';
-    document.querySelectorAll('h1,h2,h3,.brand,.logo,.app-name').forEach(el => {
-      if (el.children.length === 0 && /mickster/i.test(el.textContent)) {
-        el.textContent = 'MICKY';
-      }
-    });
-  }
-
-  function translateVisibleUi(){
-    const mapPairs = [
-      ['Home', tr('home')], ['Nyumbani', tr('home')],
-      ['News', tr('news')], ['Habari', tr('news')],
-      ['Live Score', tr('live')],
-      ['Betting', tr('betting')],
-      ['Tools', tr('tools')], ['Zana', tr('tools')],
-      ['Settings', tr('settings')], ['Mipangilio', tr('settings')]
-    ];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      const parentTag = node.parentElement ? node.parentElement.tagName : '';
-      if (parentTag === 'SCRIPT' || parentTag === 'STYLE') continue;
-      const raw = node.nodeValue.trim();
-      for (const [src, dst] of mapPairs) {
-        if (raw === src) {
-          node.nodeValue = node.nodeValue.replace(src, dst);
-          break;
-        }
-      }
-    }
-    const sel = document.getElementById('micky-lang-select');
-    if (sel) sel.value = mickyLang;
-  }
-
-  window.setMickyLanguage = function(lang){
-    mickyLang = (lang === 'sw') ? 'sw' : 'en';
-    localStorage.setItem(LANG_KEY, mickyLang);
-    translateVisibleUi();
-    syncMediaSession();
-    if (typeof toast === 'function') {
-      toast(mickyLang === 'en' ? 'Language set to English' : 'Lugha imebadilishwa kuwa Kiswahili');
-    }
-  };
-
-  function ensureLanguageControl(){
-    if (document.getElementById('micky-lang-box')) return;
-    const settingsHost = document.getElementById('sheet-settings') || document.getElementById('tab-settings') || document.body;
-    const box = document.createElement('div');
-    box.id = 'micky-lang-box';
-    box.style.cssText = 'background:var(--card);border-radius:16px;margin:10px 12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px';
-    box.innerHTML = `
-      <div>
-        <b id="micky-lang-label" style="font-size:13.5px">${tr('language')}</b>
-        <small style="display:block;color:var(--muted)">English (Default) / Kiswahili</small>
-      </div>
-      <select id="micky-lang-select" onchange="setMickyLanguage(this.value)" style="background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:700">
-        <option value="en">${tr('english')}</option>
-        <option value="sw">${tr('swahili')}</option>
-      </select>
-    `;
-    settingsHost.prepend(box);
-  }
-
-  function getTrackKey(trObj){
-    if (!trObj) return '';
-    return String(trObj.id || trObj.url || trObj.name || '');
-  }
-
-  function getActiveList(){
-    const base = Array.isArray(window.A) ? window.A : [];
-    if (!favOnly) return base;
-    const filtered = base.filter(t => favTracks.includes(getTrackKey(t)));
-    return filtered.length ? filtered : base;
-  }
-
-  function getAudioEl(){
-    return document.getElementById('audio') || document.querySelector('audio');
-  }
-
-  function updateModeLabel(){
-    const btn = document.getElementById('micky-mode-btn');
-    if (!btn) return;
-    const labels = {
-      off: tr('modeOff'),
-      repeat: tr('modeRepeat'),
-      loop_all: tr('modeLoopAll'),
-      loop_repeat: tr('modeLoopRepeat')
-    };
-    btn.textContent = labels[playMode] || tr('modeOff');
-    btn.classList.toggle('on', playMode !== 'off');
-  }
-
-  window.cycleMickyPlayMode = function(){
-    const order = ['off', 'repeat', 'loop_all', 'loop_repeat'];
-    const idx = order.indexOf(playMode);
-    playMode = order[(idx + 1) % order.length];
-    localStorage.setItem(MODE_KEY, playMode);
-    const au = getAudioEl();
-    if (au) au.loop = (playMode === 'repeat');
-    updateModeLabel();
-    if (typeof toast === 'function') toast(document.getElementById('micky-mode-btn')?.textContent || playMode);
-  };
-
-  window.toggleMickyFavorite = function(){
-    const list = getActiveList();
-    const curIdx = typeof window.curA === 'number' ? window.curA : 0;
-    const track = list[curIdx] || (Array.isArray(window.A) ? window.A[curIdx] : null);
-    if (!track) return;
-    const key = getTrackKey(track);
-    if (!key) return;
-    if (favTracks.includes(key)) favTracks = favTracks.filter(k => k !== key);
-    else favTracks.push(key);
-    localStorage.setItem(FAV_KEY, JSON.stringify(favTracks));
-    renderMickyPopupState();
-    if (typeof toast === 'function') {
-      toast(favTracks.includes(key) ? tr('fav') + ' ✓' : tr('fav') + ' ✕');
-    }
-  };
-
-  window.toggleMickyFavPlaylist = function(){
-    favOnly = !favOnly;
-    const btn = document.getElementById('micky-fav-list-btn');
-    if (btn) {
-      btn.textContent = favOnly ? tr('favList') : tr('allSongs');
-      btn.classList.toggle('on', favOnly);
-    }
-    if (typeof toast === 'function') toast(favOnly ? tr('favList') : tr('allSongs'));
-  };
-
-  window.deleteCurrentMickyTrack = function(){
-    if (!Array.isArray(window.A) || !window.A.length) return;
-    const idx = typeof window.curA === 'number' ? window.curA : 0;
-    const removed = window.A[idx];
-    if (!removed) return;
-    const rKey = getTrackKey(removed);
-    favTracks = favTracks.filter(k => k !== rKey);
-    localStorage.setItem(FAV_KEY, JSON.stringify(favTracks));
-    window.A.splice(idx, 1);
-    if (typeof window.saveA === 'function') window.saveA();
-    if (typeof window.renderAudio === 'function') window.renderAudio();
-    const au = getAudioEl();
-    if (window.A.length > 0) {
-      const nextIdx = idx % window.A.length;
-      if (typeof window.playA === 'function') window.playA(nextIdx);
-    } else if (au) {
-      au.pause();
-      au.removeAttribute('src');
-    }
-    renderMickyPopupState();
-    if (typeof toast === 'function') toast(tr('delete') + ': ' + (removed.name || 'Track'));
-  };
-
-  window.mickyNextTrack = function(){
-    const list = getActiveList();
-    if (!list.length) return;
-    let nextIdx = (typeof window.curA === 'number' ? window.curA : 0) + 1;
-    if (nextIdx >= list.length) {
-      if (playMode === 'loop_all' || playMode === 'loop_repeat') nextIdx = 0;
-      else return;
-    }
-    if (Array.isArray(window.A) && list[nextIdx]) {
-      const realIdx = window.A.indexOf(list[nextIdx]);
-      if (realIdx >= 0 && typeof window.playA === 'function') window.playA(realIdx);
-    }
-    renderMickyPopupState();
-  };
-
-  window.mickyPrevTrack = function(){
-    const list = getActiveList();
-    if (!list.length) return;
-    let prevIdx = (typeof window.curA === 'number' ? window.curA : 0) - 1;
-    if (prevIdx < 0) {
-      if (playMode === 'loop_all' || playMode === 'loop_repeat') prevIdx = list.length - 1;
-      else prevIdx = 0;
-    }
-    if (Array.isArray(window.A) && list[prevIdx]) {
-      const realIdx = window.A.indexOf(list[prevIdx]);
-      if (realIdx >= 0 && typeof window.playA === 'function') window.playA(realIdx);
-    }
-    renderMickyPopupState();
-  };
-
-  window.mickyTogglePlayPause = function(){
-    const au = getAudioEl();
-    if (!au) return;
-    if (au.paused) au.play().catch(() => {});
-    else au.pause();
-    renderMickyPopupState();
-  };
-
-  function syncMediaSession(){
-    const au = getAudioEl();
-    const list = Array.isArray(window.A) ? window.A : [];
-    const trk = list[typeof window.curA === 'number' ? window.curA : 0] || {};
-    const title = trk.name || trk.title || 'MICKY Music';
-    const art = trk.cover || trk.img || trk.thumb || (window.FALLBACK_IMG || '');
-    const paused = au ? au.paused : true;
-
-    try {
-      if (typeof callB === 'function') {
-        callB(['updateMediaNotification', 'setMediaSessionState', 'syncMusicNotification'], title, 'MICKY', !paused, art);
-      }
-    } catch (_) {}
-
-    if ('mediaSession' in navigator) {
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title,
-          artist: 'MICKY',
-          artwork: art ? [{ src: art, sizes: '512x512', type: 'image/jpeg' }] : []
-        });
-        navigator.mediaSession.playbackState = paused ? 'paused' : 'playing';
-        navigator.mediaSession.setActionHandler('play', () => { au && au.play().catch(() => {}); });
-        navigator.mediaSession.setActionHandler('pause', () => { au && au.pause(); });
-        navigator.mediaSession.setActionHandler('nexttrack', () => { window.mickyNextTrack(); });
-        navigator.mediaSession.setActionHandler('previoustrack', () => { window.mickyPrevTrack(); });
-      } catch (_) {}
-    }
-  }
-
-  function ensureMusicPopup(){
-    if (document.getElementById('micky-music-popup')) return;
-    const pop = document.createElement('div');
-    pop.id = 'micky-music-popup';
-    pop.className = 'sheet hidden';
-    pop.innerHTML = `
-      <div class="sh">
-        <button type="button" class="ib" onclick="closeMickyMusicPopup()" aria-label="Close"><i class="fa-solid fa-chevron-down"></i></button>
-        <h3>MICKY Player</h3>
-        <button type="button" id="micky-fav-list-btn" class="micky-btn" onclick="toggleMickyFavPlaylist()">${tr('allSongs')}</button>
-      </div>
-      <div class="micky-popup-sheet" style="padding:14px;text-align:center">
-        <img id="micky-pop-cover" class="micky-cover-lg" src="" alt="Cover">
-        <div id="micky-pop-title" style="font-size:17px;font-weight:800;margin-bottom:4px">MICKY Audio</div>
-        <div id="micky-pop-artist" style="font-size:12.5px;color:var(--muted);margin-bottom:10px">MICKY</div>
-        <input id="micky-pop-seek" type="range" min="0" max="100" value="0" style="width:100%">
-        <div class="micky-ctrl-row">
-          <button type="button" class="micky-btn" onclick="mickyPrevTrack()"><i class="fa-solid fa-backward-step"></i> ${tr('prev')}</button>
-          <button type="button" id="micky-pop-play-btn" class="micky-btn on" onclick="mickyTogglePlayPause()"><i class="fa-solid fa-play"></i> ${tr('play')}</button>
-          <button type="button" class="micky-btn" onclick="mickyNextTrack()"><i class="fa-solid fa-forward-step"></i> ${tr('next')}</button>
-        </div>
-        <div class="micky-ctrl-row">
-          <button type="button" id="micky-mode-btn" class="micky-btn" onclick="cycleMickyPlayMode()">${tr('modeOff')}</button>
-          <button type="button" id="micky-fav-btn" class="micky-btn" onclick="toggleMickyFavorite()"><i class="fa-solid fa-heart"></i> ${tr('fav')}</button>
-          <button type="button" class="micky-btn danger" onclick="deleteCurrentMickyTrack()"><i class="fa-solid fa-trash"></i> ${tr('delete')}</button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(pop);
-    updateModeLabel();
-  }
-
-  window.openMickyMusicPopup = function(){
-    ensureMusicPopup();
-    renderMickyPopupState();
-    const pop = document.getElementById('micky-music-popup');
-    if (pop) pop.classList.remove('hidden');
-  };
-
-  window.closeMickyMusicPopup = function(){
-    const pop = document.getElementById('micky-music-popup');
-    if (pop) pop.classList.add('hidden');
-  };
-
-  function renderMickyPopupState(){
-    ensureMusicPopup();
-    const list = Array.isArray(window.A) ? window.A : [];
-    const trk = list[typeof window.curA === 'number' ? window.curA : 0] || {};
-    const coverEl = document.getElementById('micky-pop-cover');
-    const titleEl = document.getElementById('micky-pop-title');
-    const playBtn = document.getElementById('micky-pop-play-btn');
-    const favBtn = document.getElementById('micky-fav-btn');
-    const au = getAudioEl();
-
-    if (coverEl) {
-      coverEl.src = trk.cover || trk.img || trk.thumb || (window.FALLBACK_IMG || '');
-      coverEl.style.width = '128px';
-      coverEl.style.height = '128px';
-    }
-    if (titleEl) titleEl.textContent = trk.name || trk.title || 'MICKY Track';
-    if (playBtn) {
-      const isPaused = au ? au.paused : true;
-      playBtn.innerHTML = isPaused
-        ? `<i class="fa-solid fa-play"></i> ${tr('play')}`
-        : `<i class="fa-solid fa-pause"></i> ${tr('pause')}`;
-    }
-    if (favBtn) {
-      const isFav = favTracks.includes(getTrackKey(trk));
-      favBtn.classList.toggle('on', isFav);
-    }
-    updateModeLabel();
-    syncMediaSession();
-  }
-
-  // Kugusa wimbo kwenye list kufungue pop-up moja kwa moja na kucheza
-  document.addEventListener('click', function(e){
-    const audioRow = e.target.closest('[data-audio-idx], .audio-item, .track-item, #audio-list > div, #music-list > div');
-    if (audioRow && !e.target.closest('button')) {
-      setTimeout(() => {
-        openMickyMusicPopup();
-        renderMickyPopupState();
-      }, 60);
-    }
-    // Kuzuia back/exit ghafla ndani ya betting sheets/views
-    const betContainer = e.target.closest('#sheet-betting, [id*="betting"], [data-view*="bet"]');
-    const backBtn = e.target.closest('[aria-label*="Back"], [onclick*="exit"], [onclick*="finish"]');
-    if (betContainer && backBtn) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof navBack === 'function') navBack();
-    }
-  }, true);
-
-  window.addEventListener('popstate', function(){
-    const pop = document.getElementById('micky-music-popup');
-    if (pop && !pop.classList.contains('hidden')) {
-      closeMickyMusicPopup();
-    }
-  });
-
-  function hookAudioEvents(){
-    const au = getAudioEl();
-    if (!au || au._mickyHooked) return;
-    au._mickyHooked = true;
-    au.loop = (playMode === 'repeat');
-    au.addEventListener('play', () => { renderMickyPopupState(); });
-    au.addEventListener('pause', () => { renderMickyPopupState(); });
-    au.addEventListener('timeupdate', () => {
-      const seek = document.getElementById('micky-pop-seek');
-      if (seek && au.duration > 0) {
-        seek.value = String(Math.round((au.currentTime / au.duration) * 100));
-      }
-    });
-    au.addEventListener('ended', () => {
-      if (playMode === 'repeat') {
-        au.currentTime = 0;
-        au.play().catch(() => {});
-      } else if (playMode === 'loop_all' || playMode === 'loop_repeat') {
-        window.mickyNextTrack();
-      }
-    });
-    const seek = document.getElementById('micky-pop-seek');
-    if (seek && !seek._mickySeekHooked) {
-      seek._mickySeekHooked = true;
-      seek.addEventListener('input', () => {
-        if (au.duration > 0) au.currentTime = (Number(seek.value) / 100) * au.duration;
-      });
-    }
-  }
-
-  applyOfficialBrandName();
-  ensureLanguageControl();
-  translateVisibleUi();
-  hookAudioEvents();
-  setInterval(() => {
-    applyOfficialBrandName();
-    ensureLanguageControl();
-    hookAudioEvents();
-    syncMediaSession();
-  }, 1500);
-})();
 </script>
-
-
-<script>
-
-/* MICKY CLEAN FIX v2 */
-(function(){
-  if (window.__MICKY_V2__) return;
-  window.__MICKY_V2__ = true;
-
-  const DARK_URL = "https://files.catbox.moe/bijttl.png";
-  const WHITE_URL = "https://files.catbox.moe/epge4b.png";
-
-  const K_LANG = "micky_lang_v2";
-  const K_MODE = "micky_mode_v2"; // off | repeat_one | loop_all | loop_repeat
-  const K_FAV  = "micky_favs_v2";
-  const K_FAV_ONLY = "micky_fav_only_v2";
-
-  let lang = localStorage.getItem(K_LANG);
-  if (!lang) { lang = "en"; localStorage.setItem(K_LANG, "en"); }
-
-  const MODES = ["off", "repeat_one", "loop_all", "loop_repeat"];
-  let mode = localStorage.getItem(K_MODE) || "off";
-  if (!MODES.includes(mode)) mode = "off";
-
-  let favs = [];
-  try { favs = JSON.parse(localStorage.getItem(K_FAV) || "[]"); } catch(_){ favs = []; }
-  let favOnly = localStorage.getItem(K_FAV_ONLY) === "1";
-
-  let queue = [];
-  let cur = 0;
-  let slipViewActive = false;
-
-  const L = {
-    en: {
-      play: "Play", pause: "Pause", next: "Next", prev: "Prev",
-      fav: "Favorite", favPl: "Fav Playlist", allPl: "All Songs", del: "Delete",
-      m_off: "Off", m_rep: "Repeat One", m_loop: "Loop All", m_both: "Loop + Repeat",
-      langLbl: "Language", langSub: "Default: English • Switch anytime",
-      slipTag: "COMING SOON",
-      slipH: "MICKY Slip Is Coming Soon!",
-      slipP: "Smart picks, live match odds, and instant slip tools are on the way. Get ready for something big!",
-      slipF: "Stay tuned — dropping soon on MICKY."
-    },
-    sw: {
-      play: "Cheza", pause: "Simamisha", next: "Inayofuata", prev: "Iliyopita",
-      fav: "Pendwa", favPl: "Playlist Pendwa", allPl: "Nyimbo Zote", del: "Futa",
-      m_off: "Kawaida", m_rep: "Rudia Moja", m_loop: "Zungusha Zote", m_both: "Loop + Rudia",
-      langLbl: "Lugha", langSub: "Chaguo-msingi: English • Badili muda wowote",
-      slipTag: "INAKUJA HIVI KARIBUNI",
-      slipH: "MICKY Slip Inakuja Hivi Karibuni!",
-      slipP: "Uchambuzi wa haraka, odds za mechi, na mfumo mpya wa slip vinakuja. Kaa tayari!",
-      slipF: "Subiri kwa hamu — inakuja hivi karibuni ndani ya MICKY."
-    }
-  };
-
-  const t = (k) => (L[lang] && L[lang][k]) || L.en[k] || k;
-
-  function isLightTheme(){
-    const bg = getComputedStyle(document.body).backgroundColor || "";
-    const m = bg.match(/\d+/g);
-    if (!m || m.length < 3) return false;
-    const lum = (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]);
-    return lum > 155 || document.body.classList.contains("light") || document.documentElement.classList.contains("light");
-  }
-
-  function applyHeaderLogo(){
-    document.title = "MICKY";
-    const light = isLightTheme();
-    const url = light ? WHITE_URL : DARK_URL;
-
-    let logo = document.getElementById("micky-header-logo");
-    if (!logo) {
-      logo = document.createElement("img");
-      logo.id = "micky-header-logo";
-      logo.className = "micky-brand-logo";
-      logo.alt = "MICKY";
-
-      const header = document.querySelector("header, .header, .topbar, .app-header, .nav-top") || document.body.firstElementChild;
-      if (header) {
-        const titleNode = header.querySelector("h1, h2, .brand, .logo, .app-title");
-        if (titleNode) {
-          titleNode.innerHTML = "";
-          titleNode.appendChild(logo);
-        } else {
-          header.prepend(logo);
-        }
-      }
-    }
-    if (logo.src !== url) logo.src = url;
-  }
-
-  function ensureAudio(){
-    let au = document.querySelector("audio");
-    if (!au) {
-      au = document.createElement("audio");
-      au.id = "micky-main-audio";
-      au.preload = "metadata";
-      document.body.appendChild(au);
-    }
-    if (!au.__mickyWired) {
-      au.__mickyWired = true;
-      au.loop = (mode === "repeat_one" || mode === "loop_repeat");
-      au.addEventListener("play", () => { syncModal(); syncMedia(); });
-      au.addEventListener("pause", () => { syncModal(); syncMedia(); });
-      au.addEventListener("timeupdate", () => {
-        const sk = document.getElementById("micky-seek");
-        if (sk && au.duration > 0) {
-          sk.value = String(Math.round((au.currentTime / au.duration) * 100));
-        }
-      });
-      au.addEventListener("ended", () => {
-        if (mode === "repeat_one") {
-          au.currentTime = 0;
-          au.play().catch(()=>{});
-        } else if (mode === "loop_all" || mode === "loop_repeat") {
-          stepTrack(1);
-        }
-      });
-    }
-    return au;
-  }
-
-  function scanTracksFromDom(){
-    const found = [];
-    const seen = new Set();
-    const candidates = document.querySelectorAll("[data-src],[data-url],[data-audio],[data-music],[data-track],audio source");
-    candidates.forEach((el, idx) => {
-      const src = el.getAttribute("data-src") || el.getAttribute("data-url") || el.getAttribute("data-audio") || el.getAttribute("data-music") || el.getAttribute("data-track") || el.getAttribute("src");
-      if (!src || seen.has(src)) return;
-      seen.add(src);
-      const container = el.closest("li, .item, .row, .card, .track, .song, .audio-item, .music-item, div") || el;
-      const imgEl = container.querySelector("img");
-      const titleText = (container.innerText || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || `Track ${idx + 1}`;
-      found.push({
-        id: src,
-        title: titleText.slice(0, 60),
-        src: src,
-        cover: imgEl ? imgEl.src : "",
-        el: container
-      });
-    });
-    if (found.length) {
-      queue = found;
-      if (cur >= queue.length) cur = 0;
-    }
-  }
-
-  function activePool(){
-    if (!queue.length) return [];
-    if (!favOnly) return queue;
-    const f = queue.filter(x => favs.includes(x.id));
-    return f.length ? f : queue;
-  }
-
-  function playItem(item){
-    if (!item || !item.src) return;
-    const au = ensureAudio();
-    if (au.src !== item.src) au.src = item.src;
-    au.loop = (mode === "repeat_one" || mode === "loop_repeat");
-    au.play().catch(()=>{});
-    syncModal();
-    syncMedia();
-  }
-
-  function stepTrack(delta){
-    const pool = activePool();
-    if (!pool.length) return;
-    const curItem = queue[cur];
-    let idx = curItem ? pool.findIndex(x => x.id === curItem.id) : 0;
-    if (idx < 0) idx = 0;
-    let nextIdx = idx + delta;
-    if (nextIdx >= pool.length) {
-      if (mode === "loop_all" || mode === "loop_repeat") nextIdx = 0;
-      else return;
-    }
-    if (nextIdx < 0) {
-      if (mode === "loop_all" || mode === "loop_repeat") nextIdx = pool.length - 1;
-      else nextIdx = 0;
-    }
-    const target = pool[nextIdx];
-    const qIdx = queue.findIndex(x => x.id === target.id);
-    if (qIdx >= 0) cur = qIdx;
-    playItem(target);
-  }
-
-  function ensureModal(){
-    let m = document.getElementById("micky-modal");
-    if (!m) {
-      m = document.createElement("div");
-      m.id = "micky-modal";
-      m.className = "micky-modal";
-      m.innerHTML = `
-        <div id="micky-card" class="micky-card" onclick="event.stopPropagation()">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <strong style="font-size:15px">MICKY</strong>
-            <button type="button" id="micky-favpl-btn" class="micky-btn"></button>
-            <button type="button" id="micky-close-btn" class="micky-btn">✕</button>
-          </div>
-          <img id="micky-art" class="micky-art" src="" alt="Cover">
-          <div id="micky-title" style="font-size:17px;font-weight:800;margin-bottom:4px">MICKY Player</div>
-          <div id="micky-sub" style="font-size:12px;opacity:.7;margin-bottom:10px">MICKY</div>
-          <input id="micky-seek" type="range" min="0" max="100" value="0" style="width:100%;accent-color:#16a34a">
-          <div class="micky-bar">
-            <button type="button" id="micky-prev-btn" class="micky-btn"></button>
-            <button type="button" id="micky-play-btn" class="micky-btn active"></button>
-            <button type="button" id="micky-next-btn" class="micky-btn"></button>
-          </div>
-          <div class="micky-bar">
-            <button type="button" id="micky-mode-btn" class="micky-btn"></button>
-            <button type="button" id="micky-fav-btn" class="micky-btn"></button>
-            <button type="button" id="micky-del-btn" class="micky-btn del"></button>
-          </div>
-        </div>
-      `;
-      m.addEventListener("click", () => m.classList.remove("show"));
-      document.body.appendChild(m);
-
-      document.getElementById("micky-close-btn").onclick = () => m.classList.remove("show");
-      document.getElementById("micky-play-btn").onclick = () => {
-        const au = ensureAudio();
-        if (!au.src && queue[cur]) au.src = queue[cur].src;
-        if (au.paused) au.play().catch(()=>{});
-        else au.pause();
-        setTimeout(() => { syncModal(); syncMedia(); }, 50);
-      };
-      document.getElementById("micky-prev-btn").onclick = () => stepTrack(-1);
-      document.getElementById("micky-next-btn").onclick = () => stepTrack(1);
-      document.getElementById("micky-mode-btn").onclick = () => {
-        const i = MODES.indexOf(mode);
-        mode = MODES[(i + 1) % MODES.length];
-        localStorage.setItem(K_MODE, mode);
-        const au = ensureAudio();
-        au.loop = (mode === "repeat_one" || mode === "loop_repeat");
-        syncModal();
-      };
-      document.getElementById("micky-fav-btn").onclick = () => {
-        const item = queue[cur];
-        if (!item) return;
-        if (favs.includes(item.id)) favs = favs.filter(x => x !== item.id);
-        else favs.push(item.id);
-        localStorage.setItem(K_FAV, JSON.stringify(favs));
-        syncModal();
-      };
-      document.getElementById("micky-favpl-btn").onclick = () => {
-        favOnly = !favOnly;
-        localStorage.setItem(K_FAV_ONLY, favOnly ? "1" : "0");
-        syncModal();
-      };
-      document.getElementById("micky-del-btn").onclick = () => {
-        const item = queue[cur];
-        if (!item) return;
-        favs = favs.filter(x => x !== item.id);
-        localStorage.setItem(K_FAV, JSON.stringify(favs));
-        if (item.el && item.el.parentElement) item.el.remove();
-        queue.splice(cur, 1);
-        const au = ensureAudio();
-        if (queue.length) {
-          if (cur >= queue.length) cur = 0;
-          playItem(queue[cur]);
-        } else {
-          au.pause();
-          au.removeAttribute("src");
-          m.classList.remove("show");
-        }
-        syncModal();
-      };
-      document.getElementById("micky-seek").oninput = (e) => {
-        const au = ensureAudio();
-        if (au.duration > 0) au.currentTime = (Number(e.target.value) / 100) * au.duration;
-      };
-    }
-    return m;
-  }
-
-  function syncModal(){
-    const m = ensureModal();
-    const card = document.getElementById("micky-card");
-    if (card) card.classList.toggle("light", isLightTheme());
-
-    const item = queue[cur] || {};
-    const au = ensureAudio();
-    const art = document.getElementById("micky-art");
-    const title = document.getElementById("micky-title");
-    const playBtn = document.getElementById("micky-play-btn");
-    const prevBtn = document.getElementById("micky-prev-btn");
-    const nextBtn = document.getElementById("micky-next-btn");
-    const modeBtn = document.getElementById("micky-mode-btn");
-    const favBtn = document.getElementById("micky-fav-btn");
-    const favPlBtn = document.getElementById("micky-favpl-btn");
-    const delBtn = document.getElementById("micky-del-btn");
-
-    const coverUrl = item.cover || (isLightTheme() ? WHITE_URL : DARK_URL);
-    if (art && art.src !== coverUrl) art.src = coverUrl;
-    if (title) title.textContent = item.title || "MICKY Track";
-    if (playBtn) playBtn.textContent = au.paused ? `▶ ${t("play")}` : `⏸ ${t("pause")}`;
-    if (prevBtn) prevBtn.textContent = `⏮ ${t("prev")}`;
-    if (nextBtn) nextBtn.textContent = `⏭ ${t("next")}`;
-    if (delBtn) delBtn.textContent = `🗑 ${t("del")}`;
-
-    const isFav = item.id ? favs.includes(item.id) : false;
-    if (favBtn) {
-      favBtn.textContent = `${isFav ? "♥" : "♡"} ${t("fav")}`;
-      favBtn.classList.toggle("fav", isFav);
-    }
-    if (favPlBtn) {
-      favPlBtn.textContent = favOnly ? `★ ${t("favPl")}` : t("allPl");
-      favPlBtn.classList.toggle("active", favOnly);
-    }
-    if (modeBtn) {
-      const mm = {
-        off: t("m_off"),
-        repeat_one: t("m_rep"),
-        loop_all: t("m_loop"),
-        loop_repeat: t("m_both")
-      };
-      modeBtn.textContent = `${mm[mode] || t("m_off")}`;
-      modeBtn.classList.toggle("active", mode !== "off");
-    }
-  }
-
-  function syncMedia(){
-    const item = queue[cur] || {};
-    const au = ensureAudio();
-    const title = item.title || "MICKY Music";
-    const art = item.cover || (isLightTheme() ? WHITE_URL : DARK_URL);
-    const playing = !au.paused;
-
-    try {
-      if (typeof window.callB === "function") {
-        window.callB(["updateMediaNotification", "setMediaState", "syncMusicNotification"], title, "MICKY", playing, art);
-      }
-    } catch(_){}
-
-    if ("mediaSession" in navigator) {
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title,
-          artist: "MICKY",
-          artwork: art ? [{ src: art, sizes: "512x512", type: "image/png" }] : []
-        });
-        navigator.mediaSession.playbackState = playing ? "playing" : "paused";
-        navigator.mediaSession.setActionHandler("play", () => {
-          const a = ensureAudio();
-          if (!a.src && queue[cur]) a.src = queue[cur].src;
-          a.play().catch(()=>{});
-          setTimeout(() => { syncModal(); syncMedia(); }, 50);
-        });
-        navigator.mediaSession.setActionHandler("pause", () => {
-          ensureAudio().pause();
-          setTimeout(() => { syncModal(); syncMedia(); }, 50);
-        });
-        navigator.mediaSession.setActionHandler("nexttrack", () => stepTrack(1));
-        navigator.mediaSession.setActionHandler("previoustrack", () => stepTrack(-1));
-      } catch(_){}
-    }
-  }
-
-  function enlargeMusicImages(){
-    document.querySelectorAll("img").forEach(img => {
-      if (img.id === "micky-art") {
-        img.style.width = "220px";
-        img.style.height = "220px";
-        return;
-      }
-      if (img.id === "micky-header-logo") return;
-      const sec = img.closest('[id*="music"],[id*="audio"],[class*="music"],[class*="audio"],[class*="player"]');
-      if (sec) {
-        const r = img.getBoundingClientRect();
-        if (r.width > 0 && r.width < 110) {
-          img.style.width = "84px";
-          img.style.height = "84px";
-          img.style.borderRadius = "14px";
-          img.style.objectFit = "cover";
-        }
-      }
-    });
-  }
-
-  // Ondoa teaser yoyote iliyoingia nje ya slip view
-  function cleanupOutsideSlipTeasers(){
-    document.querySelectorAll(".micky-slip-box").forEach(box => {
-      const inSlip = box.closest('[id*="slip"],[data-view*="slip"],[data-tab*="slip"],[class*="slip-page"],[class*="slip-view"]');
-      if (!inSlip || !slipViewActive) box.remove();
-    });
-  }
-
-  function renderSlipOnlyWhenViewed(){
-    cleanupOutsideSlipTeasers();
-    if (!slipViewActive) return;
-    const targets = Array.from(document.querySelectorAll('[id*="slip"],[data-view*="slip"],[data-tab*="slip"],[class*="slip-page"],[class*="slip-view"]'))
-      .filter(el => el.tagName !== "BUTTON" && el.tagName !== "A" && el.offsetParent !== null);
-    if (!targets.length) return;
-    const target = targets[0];
-    if (target.querySelector(".micky-slip-box")) return;
-    const box = document.createElement("div");
-    box.className = "micky-slip-box";
-    box.innerHTML = `
-      <div class="micky-slip-tag">${t("slipTag")}</div>
-      <h3 style="margin:0 0 8px;font-size:20px;font-weight:800">${t("slipH")}</h3>
-      <p style="margin:0 0 12px;font-size:13.5px;line-height:1.5;opacity:.92">${t("slipP")}</p>
-      <div style="font-size:12.5px;font-weight:700;color:#22c55e">${t("slipF")}</div>
-    `;
-    target.appendChild(box);
-  }
-
-  function ensureLanguageBox(){
-    if (document.getElementById("micky-lang-box")) return;
-    const host = document.querySelector('[id*="setting"],[data-view*="setting"],[data-tab*="setting"],[class*="setting"]') || document.body;
-    const box = document.createElement("div");
-    box.id = "micky-lang-box";
-    box.style.cssText = "margin:12px;padding:14px;border-radius:16px;border:1px solid rgba(148,163,184,.25);display:flex;align-items:center;justify-content:space-between;gap:12px";
-    box.innerHTML = `
-      <div>
-        <div id="micky-lang-t" style="font-weight:800;font-size:14px">${t("langLbl")}</div>
-        <div id="micky-lang-s" style="font-size:12px;opacity:.75">${t("langSub")}</div>
-      </div>
-      <select id="micky-lang-sel" style="padding:8px 12px;border-radius:10px;font-weight:700;background:#1e293b;color:#fff;border:1px solid rgba(148,163,184,.35)">
-        <option value="en">English</option>
-        <option value="sw">Kiswahili</option>
-      </select>
-    `;
-    host.prepend(box);
-    const sel = document.getElementById("micky-lang-sel");
-    sel.value = lang;
-    sel.onchange = (e) => {
-      lang = e.target.value === "sw" ? "sw" : "en";
-      localStorage.setItem(K_LANG, lang);
-      applyLang();
-      syncModal();
-      renderSlipOnlyWhenViewed();
-    };
-  }
-
-  function applyLang(){
-    const lt = document.getElementById("micky-lang-t");
-    const ls = document.getElementById("micky-lang-s");
-    const sel = document.getElementById("micky-lang-sel");
-    if (lt) lt.textContent = t("langLbl");
-    if (ls) ls.textContent = t("langSub");
-    if (sel) sel.value = lang;
-
-    const dict = lang === "sw"
-      ? { "Home":"Nyumbani", "News":"Habari", "Live Score":"Matokeo Live", "Tools":"Zana", "Settings":"Mipangilio" }
-      : { "Nyumbani":"Home", "Habari":"News", "Matokeo Live":"Live Score", "Zana":"Tools", "Mipangilio":"Settings" };
-
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      const pTag = node.parentElement ? node.parentElement.tagName : "";
-      if (pTag === "SCRIPT" || pTag === "STYLE") continue;
-      if (node.parentElement && node.parentElement.closest("#micky-modal")) continue;
-      const trim = node.nodeValue.trim();
-      if (dict[trim]) node.nodeValue = node.nodeValue.replace(trim, dict[trim]);
-    }
-  }
-
-  // Zuia back/navigation ndani ya betting au popstate kutoa nje ya app
-  try { history.pushState({ mickySafe: 1 }, "", location.href); } catch(_){}
-  window.addEventListener("popstate", function(ev){
-    const m = document.getElementById("micky-modal");
-    if (m && m.classList.contains("show")) {
-      m.classList.remove("show");
-      return;
-    }
-    try { history.pushState({ mickySafe: 1 }, "", location.href); } catch(_){}
-  });
-
-  document.addEventListener("click", function(e){
-    if (e.target.closest("#micky-modal")) return;
-
-    // Kugusa Slip view / button -> weka flag ili Coming Soon ionekane kwenye view ya Slip pekee
-    const slipHit = e.target.closest('[id*="slip"],[data-view*="slip"],[data-tab*="slip"],[href*="slip"]');
-    if (slipHit) {
-      slipViewActive = true;
-      setTimeout(renderSlipOnlyWhenViewed, 80);
-    } else if (e.target.closest("button, a, [role=tab], [data-tab], [data-view]")) {
-      slipViewActive = false;
-      cleanupOutsideSlipTeasers();
-    }
-
-    // Kugusa wimbo kwenye music/audio list -> fungua pop-up pekee na ucheze
-    scanTracksFromDom();
-    const audioHit = e.target.closest('[data-src],[data-url],[data-audio],[data-music],[data-track],[class*="song"],[class*="track"],[class*="audio-item"],[class*="music-item"]');
-    if (audioHit && !e.target.closest("button, input, select, a")) {
-      const src = audioHit.getAttribute("data-src") || audioHit.getAttribute("data-url") || audioHit.getAttribute("data-audio") || audioHit.getAttribute("data-music") || audioHit.getAttribute("data-track");
-      let idx = -1;
-      if (src) idx = queue.findIndex(x => x.src === src);
-      if (idx < 0) {
-        const innerAudio = audioHit.querySelector("[src],[data-src]");
-        const iSrc = innerAudio && (innerAudio.getAttribute("src") || innerAudio.getAttribute("data-src"));
-        if (iSrc) idx = queue.findIndex(x => x.src === iSrc);
-      }
-      if (idx >= 0) {
-        cur = idx;
-        playItem(queue[cur]);
-      }
-      const m = ensureModal();
-      m.classList.toggle("light", isLightTheme());
-      m.classList.add("show");
-      syncModal();
-      syncMedia();
-    }
-  }, true);
-
-  function tick(){
-    applyHeaderLogo();
-    ensureAudio();
-    scanTracksFromDom();
-    enlargeMusicImages();
-    ensureLanguageBox();
-    applyLang();
-    renderSlipOnlyWhenViewed();
-    syncMedia();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", tick);
-  } else {
-    tick();
-  }
-  setInterval(tick, 1200);
-})();
-
-</script>
-
-
-<script id="micky-step1-script">
-(function(){
-  if (window.__MICKY_STEP1_LOADED__) return;
-  window.__MICKY_STEP1_LOADED__ = true;
-
-  const DARK_URL = "https://files.catbox.moe/bijttl.png";
-  const WHITE_URL = "https://files.catbox.moe/epge4b.png";
-  const MODES = ["off", "repeat_one", "loop_all", "loop_repeat"];
-
-  let mode = localStorage.getItem("micky_s1_mode") || "off";
-  if (!MODES.includes(mode)) mode = "off";
-
-  let favs = [];
-  try { favs = JSON.parse(localStorage.getItem("micky_s1_favs") || "[]"); } catch(_){ favs = []; }
-  let favOnly = localStorage.getItem("micky_s1_fav_only") === "1";
-  let btnsHidden = localStorage.getItem("micky_s1_hide_btns") === "1";
-
-  let list = [];
-  let idxCur = 0;
-
-  function isLight(){
-    const bg = getComputedStyle(document.body).backgroundColor || "";
-    const nums = bg.match(/\d+/g);
-    if (!nums || nums.length < 3) return false;
-    const lum = 0.299 * (+nums[0]) + 0.587 * (+nums[1]) + 0.114 * (+nums[2]);
-    return lum > 155 || document.body.classList.contains("light") || document.documentElement.classList.contains("light");
-  }
-
-  function syncTopLogo(){
-    const targetUrl = isLight() ? WHITE_URL : DARK_URL;
-    let logo = document.getElementById("micky-top-logo");
-    if (!logo) {
-      logo = document.createElement("img");
-      logo.id = "micky-top-logo";
-      logo.alt = "MICKY";
-      const top = document.querySelector("header, .header, .topbar, .app-header, .nav-top") || document.body.firstElementChild;
-      if (top) {
-        const titleEl = top.querySelector("h1, h2, .brand, .logo, .app-title");
-        if (titleEl) {
-          titleEl.innerHTML = "";
-          titleEl.appendChild(logo);
-        } else {
-          top.prepend(logo);
-        }
-      }
-    }
-    if (logo.src !== targetUrl) logo.src = targetUrl;
-  }
-
-  function getAudio(){
-    let au = document.querySelector("audio");
-    if (!au) {
-      au = document.createElement("audio");
-      au.id = "micky-s1-audio";
-      au.preload = "metadata";
-      document.body.appendChild(au);
-    }
-    if (!au.__mickyS1Bound) {
-      au.__mickyS1Bound = true;
-      au.loop = (mode === "repeat_one" || mode === "loop_repeat");
-      au.addEventListener("play", () => { renderPopup(); syncMedia(); });
-      au.addEventListener("pause", () => { renderPopup(); syncMedia(); });
-      au.addEventListener("timeupdate", () => {
-        const sk = document.getElementById("micky-mp-seek");
-        if (sk && au.duration > 0) {
-          sk.value = String(Math.round((au.currentTime / au.duration) * 100));
-        }
-      });
-      au.addEventListener("ended", () => {
-        if (mode === "repeat_one") {
-          au.currentTime = 0;
-          au.play().catch(()=>{});
-        } else if (mode === "loop_all" || mode === "loop_repeat") {
-          nextOrPrev(1);
-        }
-      });
-    }
-    return au;
-  }
-
-  function scanSongs(){
-    const items = [];
-    const seen = new Set();
-    const els = document.querySelectorAll("[data-src],[data-url],[data-audio],[data-music],[data-track],audio source");
-    els.forEach((el, i) => {
-      const src = el.getAttribute("data-src") || el.getAttribute("data-url") || el.getAttribute("data-audio") || el.getAttribute("data-music") || el.getAttribute("data-track") || el.getAttribute("src");
-      if (!src || seen.has(src)) return;
-      seen.add(src);
-      const row = el.closest("li, .item, .row, .card, .track, .song, .audio-item, .music-item, div") || el;
-      const img = row.querySelector("img");
-      const name = (row.innerText || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || `Track ${i + 1}`;
-      items.push({
-        id: src,
-        title: name.slice(0, 65),
-        src,
-        cover: img ? img.src : "",
-        row
-      });
-    });
-    if (items.length) {
-      list = items;
-      if (idxCur >= list.length) idxCur = 0;
-    }
-  }
-
-  function pool(){
-    if (!list.length) return [];
-    if (!favOnly) return list;
-    const f = list.filter(x => favs.includes(x.id));
-    return f.length ? f : list;
-  }
-
-  function playSong(item){
-    if (!item || !item.src) return;
-    const au = getAudio();
-    if (au.src !== item.src) au.src = item.src;
-    au.loop = (mode === "repeat_one" || mode === "loop_repeat");
-    au.play().catch(()=>{});
-    renderPopup();
-    syncMedia();
-  }
-
-  function nextOrPrev(delta){
-    const p = pool();
-    if (!p.length) return;
-    const current = list[idxCur];
-    let pos = current ? p.findIndex(x => x.id === current.id) : 0;
-    if (pos < 0) pos = 0;
-    let targetPos = pos + delta;
-    if (targetPos >= p.length) {
-      if (mode === "loop_all" || mode === "loop_repeat") targetPos = 0;
-      else return;
-    }
-    if (targetPos < 0) {
-      if (mode === "loop_all" || mode === "loop_repeat") targetPos = p.length - 1;
-      else targetPos = 0;
-    }
-    const chosen = p[targetPos];
-    const foundIdx = list.findIndex(x => x.id === chosen.id);
-    if (foundIdx >= 0) idxCur = foundIdx;
-    playSong(chosen);
-  }
-
-  function ensurePopup(){
-    let wrap = document.getElementById("micky-mp-backdrop");
-    if (!wrap) {
-      wrap = document.createElement("div");
-      wrap.id = "micky-mp-backdrop";
-      wrap.innerHTML = `
-        <div id="micky-mp-box" onclick="event.stopPropagation()">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <button type="button" id="micky-mp-toggle-btns" class="micky-mp-btn">Hide Buttons</button>
-            <button type="button" id="micky-mp-favpl" class="micky-mp-btn">All Songs</button>
-            <button type="button" id="micky-mp-close" class="micky-mp-btn">✕</button>
-          </div>
-          <img id="micky-mp-art" src="" alt="Cover">
-          <div id="micky-mp-title" style="font-size:18px;font-weight:800;margin-bottom:4px">MICKY Music</div>
-          <div id="micky-mp-sub" style="font-size:12px;opacity:.72;margin-bottom:10px">MICKY</div>
-          <input id="micky-mp-seek" type="range" min="0" max="100" value="0" style="width:100%;accent-color:#16a34a">
-          <div id="micky-mp-btns">
-            <div class="micky-mp-row">
-              <button type="button" id="micky-mp-prev" class="micky-mp-btn">⏮ Prev</button>
-              <button type="button" id="micky-mp-play" class="micky-mp-btn on">▶ Play</button>
-              <button type="button" id="micky-mp-next" class="micky-mp-btn">⏭ Next</button>
-            </div>
-            <div class="micky-mp-row">
-              <button type="button" id="micky-mp-mode" class="micky-mp-btn">Off</button>
-              <button type="button" id="micky-mp-fav" class="micky-mp-btn">♡ Fav</button>
-              <button type="button" id="micky-mp-del" class="micky-mp-btn del">🗑 Delete</button>
-            </div>
-          </div>
-        </div>
-      `;
-      wrap.addEventListener("click", () => wrap.classList.remove("show"));
-      document.body.appendChild(wrap);
-
-      document.getElementById("micky-mp-close").onclick = () => wrap.classList.remove("show");
-      document.getElementById("micky-mp-toggle-btns").onclick = () => {
-        btnsHidden = !btnsHidden;
-        localStorage.setItem("micky_s1_hide_btns", btnsHidden ? "1" : "0");
-        renderPopup();
-      };
-      document.getElementById("micky-mp-play").onclick = () => {
-        const au = getAudio();
-        if (!au.src && list[idxCur]) au.src = list[idxCur].src;
-        if (au.paused) au.play().catch(()=>{});
-        else au.pause();
-        setTimeout(() => { renderPopup(); syncMedia(); }, 50);
-      };
-      document.getElementById("micky-mp-prev").onclick = () => nextOrPrev(-1);
-      document.getElementById("micky-mp-next").onclick = () => nextOrPrev(1);
-      document.getElementById("micky-mp-mode").onclick = () => {
-        const i = MODES.indexOf(mode);
-        mode = MODES[(i + 1) % MODES.length];
-        localStorage.setItem("micky_s1_mode", mode);
-        getAudio().loop = (mode === "repeat_one" || mode === "loop_repeat");
-        renderPopup();
-      };
-      document.getElementById("micky-mp-fav").onclick = () => {
-        const item = list[idxCur];
-        if (!item) return;
-        if (favs.includes(item.id)) favs = favs.filter(x => x !== item.id);
-        else favs.push(item.id);
-        localStorage.setItem("micky_s1_favs", JSON.stringify(favs));
-        renderPopup();
-      };
-      document.getElementById("micky-mp-favpl").onclick = () => {
-        favOnly = !favOnly;
-        localStorage.setItem("micky_s1_fav_only", favOnly ? "1" : "0");
-        renderPopup();
-      };
-      document.getElementById("micky-mp-del").onclick = () => {
-        const item = list[idxCur];
-        if (!item) return;
-        favs = favs.filter(x => x !== item.id);
-        localStorage.setItem("micky_s1_favs", JSON.stringify(favs));
-        if (item.row && item.row.parentElement) item.row.remove();
-        list.splice(idxCur, 1);
-        const au = getAudio();
-        if (list.length) {
-          if (idxCur >= list.length) idxCur = 0;
-          playSong(list[idxCur]);
-        } else {
-          au.pause();
-          au.removeAttribute("src");
-          wrap.classList.remove("show");
-        }
-        renderPopup();
-      };
-      document.getElementById("micky-mp-seek").oninput = (e) => {
-        const au = getAudio();
-        if (au.duration > 0) au.currentTime = (Number(e.target.value) / 100) * au.duration;
-      };
-    }
-    return wrap;
-  }
-
-  function renderPopup(){
-    const wrap = ensurePopup();
-    const box = document.getElementById("micky-mp-box");
-    const btnsBox = document.getElementById("micky-mp-btns");
-    const tglBtn = document.getElementById("micky-mp-toggle-btns");
-    if (box) box.classList.toggle("light", isLight());
-    if (btnsBox) btnsBox.classList.toggle("hidden-btns", btnsHidden);
-    if (tglBtn) {
-      tglBtn.textContent = btnsHidden ? "Show Buttons" : "Hide Buttons";
-      tglBtn.classList.toggle("on", btnsHidden);
-    }
-
-    const item = list[idxCur] || {};
-    const au = getAudio();
-    const art = document.getElementById("micky-mp-art");
-    const title = document.getElementById("micky-mp-title");
-    const playBtn = document.getElementById("micky-mp-play");
-    const modeBtn = document.getElementById("micky-mp-mode");
-    const favBtn = document.getElementById("micky-mp-fav");
-    const favPlBtn = document.getElementById("micky-mp-favpl");
-
-    const fallbackArt = isLight() ? WHITE_URL : DARK_URL;
-    const artUrl = item.cover || fallbackArt;
-    if (art && art.src !== artUrl) art.src = artUrl;
-    if (title) title.textContent = item.title || "MICKY Track";
-    if (playBtn) playBtn.textContent = au.paused ? "▶ Play" : "⏸ Pause";
-
-    const modeLabels = {
-      off: "Off",
-      repeat_one: "Repeat One",
-      loop_all: "Loop All",
-      loop_repeat: "Loop + Repeat"
-    };
-    if (modeBtn) {
-      modeBtn.textContent = modeLabels[mode] || "Off";
-      modeBtn.classList.toggle("on", mode !== "off");
-    }
-    const isFav = item.id ? favs.includes(item.id) : false;
-    if (favBtn) {
-      favBtn.textContent = isFav ? "♥ Fav" : "♡ Fav";
-      favBtn.classList.toggle("fav", isFav);
-    }
-    if (favPlBtn) {
-      favPlBtn.textContent = favOnly ? "★ Fav Playlist" : "All Songs";
-      favPlBtn.classList.toggle("on", favOnly);
-    }
-  }
-
-  function syncMedia(){
-    const item = list[idxCur] || {};
-    const au = getAudio();
-    const title = item.title || "MICKY Music";
-    const art = item.cover || (isLight() ? WHITE_URL : DARK_URL);
-    const playing = !au.paused;
-
-    try {
-      if (typeof window.callB === "function") {
-        window.callB(["updateMediaNotification", "setMediaState", "syncMusicNotification"], title, "MICKY", playing, art);
-      }
-    } catch(_){}
-
-    if ("mediaSession" in navigator) {
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title,
-          artist: "MICKY",
-          artwork: art ? [{ src: art, sizes: "512x512", type: "image/png" }] : []
-        });
-        navigator.mediaSession.playbackState = playing ? "playing" : "paused";
-        navigator.mediaSession.setActionHandler("play", () => {
-          const a = getAudio();
-          if (!a.src && list[idxCur]) a.src = list[idxCur].src;
-          a.play().catch(()=>{});
-          setTimeout(() => { renderPopup(); syncMedia(); }, 50);
-        });
-        navigator.mediaSession.setActionHandler("pause", () => {
-          getAudio().pause();
-          setTimeout(() => { renderPopup(); syncMedia(); }, 50);
-        });
-        navigator.mediaSession.setActionHandler("nexttrack", () => nextOrPrev(1));
-        navigator.mediaSession.setActionHandler("previoustrack", () => nextOrPrev(-1));
-      } catch(_){}
-    }
-  }
-
-  document.addEventListener("click", function(e){
-    if (e.target.closest("#micky-mp-backdrop")) return;
-    scanSongs();
-    const hit = e.target.closest("[data-src],[data-url],[data-audio],[data-music],[data-track],[class*='song'],[class*='track'],[class*='audio-item'],[class*='music-item']");
-    if (hit && !e.target.closest("button, input, select, a")) {
-      const src = hit.getAttribute("data-src") || hit.getAttribute("data-url") || hit.getAttribute("data-audio") || hit.getAttribute("data-music") || hit.getAttribute("data-track");
-      let found = -1;
-      if (src) found = list.findIndex(x => x.src === src);
-      if (found < 0) {
-        const sub = hit.querySelector("[src],[data-src]");
-        const s = sub && (sub.getAttribute("src") || sub.getAttribute("data-src"));
-        if (s) found = list.findIndex(x => x.src === s);
-      }
-      if (found >= 0) {
-        idxCur = found;
-        playSong(list[idxCur]);
-      }
-      const wrap = ensurePopup();
-      wrap.classList.add("show");
-      renderPopup();
-      syncMedia();
-    }
-  }, true);
-
-  function tick(){
-    syncTopLogo();
-    getAudio();
-    scanSongs();
-    syncMedia();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", tick);
-  } else {
-    tick();
-  }
-  setInterval(tick, 1200);
-})();
-</script>
-
 </body>
 </html>
