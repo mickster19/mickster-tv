@@ -89,9 +89,8 @@ a{color:inherit;text-decoration:none}
 .np-a{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 12px}
 .seek{display:flex;align-items:center;gap:8px;padding:0 20px;font-size:12px;color:var(--muted)}
 .seek input{flex:1;accent-color:var(--green)}
-.npc{display:flex;justify-content:center;align-items:center;gap:14px;margin:12px 0 14px;flex-wrap:wrap}
+.npc{display:flex;justify-content:center;align-items:center;gap:18px;margin:12px 0 14px}
 .npc .play{width:62px;height:62px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:22px}
-.rep-badge{font-size:10px;font-weight:800;background:var(--green);color:#fff;border-radius:999px;padding:1px 5px;margin-left:2px}
 
 .eq-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:95;display:flex;align-items:flex-end}
 .eq-card{width:100%;background:var(--card);border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
@@ -150,7 +149,7 @@ a{color:inherit;text-decoration:none}
 .pbtns{display:flex;gap:18px;align-items:center;margin-top:22px}.pbtns .ib{background:rgba(255,255,255,.15);width:46px;height:46px}.pbtns .play{width:62px;height:62px;background:#fff;color:#111;font-size:22px}
 .phint{font-size:12px;opacity:.6;margin-top:14px}
 
-/* SPA LIVESCORE STYLES */
+/* SPA LIVESCORE STYLES (MAIN THEME + RANGI) */
 .ls-pill{font-size:11px;font-weight:700;color:var(--green);background:var(--soft);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
 .ls-controls{display:flex;flex-direction:column;gap:8px;padding:0 12px 10px}
 .ls-search,.ls-select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;color:var(--text);font-size:13px;outline:none}
@@ -238,7 +237,7 @@ a{color:inherit;text-decoration:none}
 <main>
 <!-- HOME -->
 <div id="p-home">
- <div class="slider" id="slider"><div class="slide on" style="background-image:url('https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=70')"><span>Habari za soka za leo</span></div></div>
+ <div class="slider" id="slider"><div class="slide on" style="background-image:url(https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=70)"><span>Habari za soka za leo</span></div></div>
  <section class="card">
   <div class="grid">
    <button class="gi" onclick="openSheet('video')"><span class="sq" style="background:#8b5cf6"><i class="fa-solid fa-play"></i></span>Videos</button>
@@ -265,10 +264,6 @@ a{color:inherit;text-decoration:none}
  <section class="card">
   <div class="ch"><h2>Status saver</h2><button class="more" onclick="openSheet('status')">Manage ›</button></div>
   <div class="box"><div class="stack" id="st-stack"></div><div class="big" id="st-count"></div><button class="pill" onclick="openSheet('status')">View</button></div>
- </section>
- <section class="card">
-  <div class="ch"><h2>Turbo Share</h2><button class="more" onclick="openSheet('betting')">Fungua ›</button></div>
-  <div class="box"><span class="ico" style="background:#00b85c"><i class="fa-solid fa-bolt"></i></span><div class="big" style="font-size:14.5px;line-height:1.4"><b>Wi-Fi / Hotspot</b><br><span style="color:var(--muted);font-size:12.5px">Videos, images, music, PDF, ZIP n.k. bila data</span></div><button class="pill" onclick="openSheet('betting')">Share</button></div>
  </section>
  <section class="card">
   <div class="ch"><h2>Music</h2><button class="more" id="mu-all" onclick="openSheet('music')">Nyimbo zote ›</button></div>
@@ -357,7 +352,6 @@ a{color:inherit;text-decoration:none}
  <div class="np-t" id="np-t">—</div><div class="np-a" id="np-a">MICKSTER VAULT</div>
  <div class="seek"><span id="np-c">0:00</span><input type="range" id="np-s" min="0" max="100" value="0" step="0.1" aria-label="Seek"><span id="np-d">0:00</span></div>
  <div class="npc">
-  <button class="ib" id="rep-btn" onclick="cyclePlayMode()" aria-label="Repeat / Shuffle"><i id="rep-i" class="fa-solid fa-repeat"></i><span class="rep-badge hidden" id="rep-badge">1</span></button>
   <button class="ib" onclick="stepA(-1)"><i class="fa-solid fa-backward-step"></i></button>
   <button class="play" onclick="togA()"><i id="np-i" class="fa-solid fa-play"></i></button>
   <button class="ib" onclick="stepA(1)"><i class="fa-solid fa-forward-step"></i></button>
@@ -477,7 +471,6 @@ a{color:inherit;text-decoration:none}
 <input type="file" id="in-video" accept="video/*,.mp4,.mkv,.3gp,.webm,.mov" multiple hidden>
 <input type="file" id="in-music" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" multiple hidden>
 <input type="file" id="in-status" accept="image/*,video/*,.jpg,.jpeg,.png,.webp,.mp4,.3gp" multiple hidden>
-<input type="file" id="in-share" accept="*/*" multiple hidden>
 <input type="file" id="in-sub" accept=".srt,.vtt,.txt" hidden>
 
 <script>
@@ -485,9 +478,6 @@ const $ = id => document.getElementById(id);
 const vid = $('vid'), aud = $('aud');
 const DP = 'https://files.catbox.moe/ceqt5d.jpg';
 const IMG = 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=70';
-const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220"><rect width="400" height="220" fill="#182028"/><circle cx="200" cy="110" r="54" fill="none" stroke="#00b85c" stroke-width="5"/><polygon points="186,86 226,110 186,134" fill="#00b85c"/></svg>`
-);
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (_) { return d; } };
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -521,7 +511,6 @@ function callB(fns, ...a) {
   return null;
 }
 function pick(k) { $('in-' + k).value = ''; $('in-' + k).click(); }
-function isOnline() { return navigator.onLine !== false; }
 
 /* PERMISSIONS */
 function askPerms(manual) {
@@ -550,7 +539,7 @@ function setLang(l) { lang = l; localStorage.setItem('mv_lang', l); document.doc
 let page = 'home', cur = null;
 const TITLE = { home: 'MICKSTER VAULT', tools: 'TOOLS', slip: 'MKEKA', news: 'NEWS' };
 function setTitle() { $('title').textContent = page === 'slip' && lang === 'en' ? 'SLIP' : TITLE[page]; }
-function setNav() { const k = cur === 'scores' ? 'scores' : (['video','music','status','turboshare','np'].includes(cur) ? 'tools' : page); document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
+function setNav() { const k = cur === 'scores' ? 'scores' : (['video','music','status','np'].includes(cur) ? 'tools' : page); document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
 function showPage(p) { page = p; ['home','tools','slip','news'].forEach(x => $('p-' + x).classList.toggle('hidden', x !== p)); setTitle(); setNav(); scrollTo({ top: 0 }); }
 function go(p) { if (cur) { $('sheet-' + cur).classList.add('hidden'); cur = null; } showPage(p); }
 function openSheet(k) {
@@ -560,7 +549,6 @@ function openSheet(k) {
   if (k === 'music') loadA(false);
   if (k === 'status') loadStatus(false);
   if (k === 'scores') loadLivescores(false);
-  if (k === 'turboshare') refreshLanInfo();
 }
 function closeMatchDetail() {
   const screen = $('match-detail-screen');
@@ -728,7 +716,6 @@ async function tr(t) {
   t = String(t || '').trim();
   if (!t) return '';
   if (trCache[t]) return trCache[t];
-  if (!isOnline()) return quickGlossary(t);
   let result = '';
   try {
     const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=sw&dt=t&q=' + encodeURIComponent(t.slice(0, 500)));
@@ -739,7 +726,7 @@ async function tr(t) {
       }
     }
   } catch (_) {}
-  if (!result && isOnline()) {
+  if (!result) {
     try {
       const r2 = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(t.slice(0, 450)) + '&langpair=en|sw');
       if (r2.ok) {
@@ -862,32 +849,7 @@ function onBandChange(idx, val) {
   if (eqFilters[idx]) eqFilters[idx].gain.value = eqEnabled ? Number(val) : 0;
 }
 
-/* PLAYBACK MODE (LIST / REPEAT ONE / SHUFFLE) + FAVORITES + MUSIC PLAYER */
-let playMode = localStorage.getItem('mk_play_mode') || 'list';
-function syncPlayModeUi() {
-  const icon = $('rep-i'), badge = $('rep-badge'), btn = $('rep-btn');
-  if (!icon || !badge || !btn) return;
-  btn.classList.remove('on');
-  badge.classList.add('hidden');
-  if (playMode === 'one') {
-    icon.className = 'fa-solid fa-repeat';
-    badge.textContent = '1';
-    badge.classList.remove('hidden');
-    btn.classList.add('on');
-  } else if (playMode === 'shuffle') {
-    icon.className = 'fa-solid fa-shuffle';
-    btn.classList.add('on');
-  } else {
-    icon.className = 'fa-solid fa-repeat';
-  }
-}
-function cyclePlayMode() {
-  playMode = playMode === 'list' ? 'one' : (playMode === 'one' ? 'shuffle' : 'list');
-  localStorage.setItem('mk_play_mode', playMode);
-  syncPlayModeUi();
-  toast(playMode === 'one' ? 'Repeat wimbo mmoja (1)' : (playMode === 'shuffle' ? 'Shuffle (kuchanganya nyimbo)' : 'Moja baada ya nyingine'));
-}
-
+/* FAVORITES + MUSIC PLAYER + ANDROID MEDIA NOTIFICATION */
 function songKey(t) { return String(t?.name || t?.url || '').toLowerCase().trim(); }
 function isFav(t) { return !!(t && favs.includes(songKey(t))); }
 function toggleFavBySong(t) {
@@ -991,16 +953,7 @@ function playA(i) {
   syncNativeMedia(true);
   renderA(); popSync();
 }
-function stepA(d) {
-  if (!A.length) return;
-  if (playMode === 'shuffle' && A.length > 1) {
-    let nextIdx = Math.floor(Math.random() * A.length);
-    if (nextIdx === ai) nextIdx = (ai + 1) % A.length;
-    playA(nextIdx);
-    return;
-  }
-  playA(ai + d);
-}
+function stepA(d) { playA(ai + d); }
 function togA() { if (!aud.src) return quickPlay(); if (eqEnabled) ensureAudioGraph(); aud.paused ? aud.play().catch(() => {}) : aud.pause(); }
 aud.onplay = aud.onpause = () => {
   const c = aud.paused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
@@ -1015,14 +968,7 @@ aud.ontimeupdate = () => {
   if (aud.duration) $('np-s').value = aud.currentTime / aud.duration * 100;
 };
 $('np-s').oninput = e => { if (aud.duration) aud.currentTime = e.target.value / 100 * aud.duration; };
-aud.onended = () => {
-  if (playMode === 'one' && ai >= 0 && A[ai]) {
-    aud.currentTime = 0;
-    aud.play().catch(() => {});
-    return;
-  }
-  stepA(1);
-};
+aud.onended = () => stepA(1);
 function hue(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
 function openPop() { if (!aud.src) { toast('Cheza wimbo kwanza'); return; } $('pop').classList.remove('hidden', 'clean'); popSync(); }
 function closePop() { $('pop').classList.add('hidden'); }
@@ -1041,11 +987,22 @@ async function savePop() {
     const dataUrl = c.toDataURL('image/png');
     const fileName = `mickster-vault-${Date.now()}.png`;
     const nativeSaved = callB(['saveImageBase64'], dataUrl, fileName);
-    if (nativeSaved) { toast('Picha ya pop-up imehifadhiwa kwenye Gallery'); return; }
+    if (nativeSaved) {
+      toast('Picha ya pop-up imehifadhiwa kwenye Gallery');
+      return;
+    }
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
     const file = new File([blob], fileName, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: $('np-t').textContent }).catch(() => {}); return; }
-    const a = document.createElement('a'); a.href = dataUrl; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: $('np-t').textContent }).catch(() => {});
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
     toast('Picha imepakuliwa');
   } catch (_) { toast('Imeshindikana kutengeneza picha'); }
 }
@@ -1070,12 +1027,7 @@ function loadStatus(ask) {
   renderS();
   if (ask && !S.length) askPerms();
 }
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
-    loadStatus(false);
-    if (isOnline()) { loadSlip(false); loadLivescores(false); }
-  }
-});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadStatus(false); loadSlip(); loadLivescores(false); } });
 $('in-status').onchange = e => {
   const added = [...e.target.files].map(f => ({ name: f.name, type: f.type, url: URL.createObjectURL(f) }));
   if (added.length) { S = added; renderS(); }
@@ -1084,13 +1036,13 @@ function renderS() {
   const uns = S.filter(s => !saved.includes(s.name)).length;
   $('c-status').textContent = S.length || '—';
   $('st-count').innerHTML = S.length ? `<b>${uns}</b> unsaved` : '<span style="color:var(--muted)">Status za WhatsApp</span>';
-  $('st-stack').innerHTML = (S.length ? S.slice(0, 3) : [{}, {}, {}]).map(s => s.url && !isVid(s) ? `<img src="${esc(s.url)}" alt="" onerror="this.src='${FALLBACK_IMG}'">` : '<div></div>').join('');
+  $('st-stack').innerHTML = (S.length ? S.slice(0, 3) : [{}, {}, {}]).map(s => s.url && !isVid(s) ? `<img src="${esc(s.url)}" alt="">` : '<div></div>').join('');
   $('s-grid').innerHTML = S.length
     ? S.map((s, i) => {
         const ok = saved.includes(s.name);
         const media = isVid(s)
           ? `<video src="${esc(s.url)}#t=0.5" muted playsinline preload="metadata"></video><span class="v"><i class="fa-solid fa-play"></i></span>`
-          : `<img src="${esc(s.url)}" alt="" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">`;
+          : `<img src="${esc(s.url)}" alt="" loading="lazy">`;
         return `<div class="st">${media}<a href="${esc(s.url)}" download="${esc(s.name)}" class="${ok ? 'ok' : ''}" onclick="markSaved(${i})" aria-label="Save"><i class="fa-solid fa-${ok ? 'check' : 'download'}"></i></a></div>`;
       }).join('')
     : `<div class="empty" style="grid-column:1/-1">Hakuna status zilizopatikana bado. Hakikisha ruhusa za Files/Media zimewashwa au gusa ikoni ya <b>folda</b> juu.</div>`;
@@ -1109,21 +1061,28 @@ function notify(title, body, img = '') {
   if (!bridges().length && 'Notification' in window && Notification.permission === 'granted') try { new Notification(title, { body, ...(img ? { icon: img } : {}), tag: 'mickster-' + Date.now() }); } catch (_) {}
 }
 
-/* BETTING BRANDS WITH LOCAL OFFLINE FALLBACK */
+/* BETTING BRANDS */
 $('brands').innerHTML = [['Betpawa','https://www.betpawa.co.tz','q2b6pe.png'],['1win','https://1win.com','2u1d2n.png'],['Helabet','https://helabet.com','dsf3id.png'],['Sportybet','https://www.sportybet.com','x7z1z0.webp'],['Fansport','https://fansport.com','1j2yw8.png']]
-  .map(([n, u, i]) => `<a class="gi" href="${u}" target="_blank" rel="noopener"><span class="sq" style="background:var(--soft)"><img src="https://files.catbox.moe/${i}" alt="" onerror="this.src='${FALLBACK_IMG}'"></span><small>${n}</small></a>`).join('');
+  .map(([n, u, i]) => `<a class="gi" href="${u}" target="_blank" rel="noopener"><span class="sq" style="background:var(--soft)"><img src="https://files.catbox.moe/${i}" alt=""></span><small>${n}</small></a>`).join('');
 
-/* REAL MULTI-API ODDS ENGINE (PRESERVES CACHED SLIPS WHEN OFFLINE) */
+/* REAL MULTI-API ODDS ENGINE (NO FAKE / DEMO ODDS) */
 const ODDS_KEY = '5dacfa9e32458a9bb918d11f811d88cc';
 const SPORTS = [
-  'soccer_epl', 'soccer_spain_la_liga', 'soccer_germany_bundesliga',
-  'soccer_italy_serie_a', 'soccer_france_ligue_one',
-  'soccer_uefa_champs_league', 'soccer_uefa_europa_league'
+  'soccer_epl',
+  'soccer_spain_la_liga',
+  'soccer_germany_bundesliga',
+  'soccer_italy_serie_a',
+  'soccer_france_ligue_one',
+  'soccer_uefa_champs_league',
+  'soccer_uefa_europa_league'
 ];
 const ESPN_ODDS_LEAGUES = [
-  ['eng.1', 'soccer_epl'], ['esp.1', 'soccer_spain_la_liga'],
-  ['ger.1', 'soccer_germany_bundesliga'], ['ita.1', 'soccer_italy_serie_a'],
-  ['fra.1', 'soccer_france_ligue_one'], ['uefa.champions', 'soccer_uefa_champs_league']
+  ['eng.1', 'soccer_epl'],
+  ['esp.1', 'soccer_spain_la_liga'],
+  ['ger.1', 'soccer_germany_bundesliga'],
+  ['ita.1', 'soccer_italy_serie_a'],
+  ['fra.1', 'soccer_france_ligue_one'],
+  ['uefa.champions', 'soccer_uefa_champs_league']
 ];
 const LBL = { won: 'WON ✓', lost: 'LOST ✗', pend: 'Inasubiri' };
 let slips = load('mk_slips', {}), slipT = 1, sd = today();
@@ -1175,7 +1134,6 @@ function choose(pool, f, n, used) {
 async function activeSports() {
   const c = load('mk_sports', null);
   if (c && Date.now() - c.t < 6 * 36e5) return c.l;
-  if (!isOnline()) return SPORTS;
   let l = SPORTS;
   try {
     const r = await fetch(`https://api.the-odds-api.com/v4/sports/?apiKey=${ODDS_KEY}`);
@@ -1190,7 +1148,6 @@ async function activeSports() {
   return l;
 }
 async function fetchEspnRealOdds() {
-  if (!isOnline()) return [];
   const out = [];
   const calls = ESPN_ODDS_LEAGUES.map(async ([code, spKey]) => {
     try {
@@ -1215,11 +1172,15 @@ async function fetchEspnRealOdds() {
         const aMl = Number(oddsObj.awayTeamOdds?.moneyLine);
         if (isFinite(hMl) && hMl !== 0) {
           const decH = hMl > 0 ? +(1 + hMl / 100).toFixed(2) : +(1 + 100 / Math.abs(hMl)).toFixed(2);
-          if (decH > 1.05 && decH <= 12) out.push({ ...base, kind: 'h', team: home, pick: `1X2 • ${home} (1)`, odd: decH, p: +(1 / decH).toFixed(3) });
+          if (decH > 1.05 && decH <= 12) {
+            out.push({ ...base, kind: 'h', team: home, pick: `1X2 • ${home} (1)`, odd: decH, p: +(1 / decH).toFixed(3) });
+          }
         }
         if (isFinite(aMl) && aMl !== 0) {
           const decA = aMl > 0 ? +(1 + aMl / 100).toFixed(2) : +(1 + 100 / Math.abs(aMl)).toFixed(2);
-          if (decA > 1.05 && decA <= 12) out.push({ ...base, id: base.id + '_a', kind: 'h', team: away, pick: `1X2 • ${away} (2)`, odd: decA, p: +(1 / decA).toFixed(3) });
+          if (decA > 1.05 && decA <= 12) {
+            out.push({ ...base, id: base.id + '_a', kind: 'h', team: away, pick: `1X2 • ${away} (2)`, odd: decA, p: +(1 / decA).toFixed(3) });
+          }
         }
         const totLine = Number(oddsObj.overUnder);
         const overOdds = Number(oddsObj.overOdds);
@@ -1243,7 +1204,6 @@ async function fetchEspnRealOdds() {
 async function genSlips(force) {
   const t = today();
   if (!force && slips[t] && ((slips[t][1] || []).length || (slips[t][2] || []).length)) return;
-  if (!isOnline()) return;
   if (!force && Date.now() - load('mk_slip_try', 0) < 9e5) return;
   keep('mk_slip_try', Date.now());
 
@@ -1296,7 +1256,6 @@ async function genSlips(force) {
   keep('mk_slips', slips);
 }
 async function settle() {
-  if (!isOnline()) return;
   const need = new Set(), now = Date.now();
   Object.values(slips).forEach(d => [1, 2].forEach(k => (d[k] || []).forEach(l => {
     if (l.res) return;
@@ -1327,25 +1286,15 @@ async function settle() {
   keep('mk_slips', slips);
   renderSlip();
 }
-async function loadSlip(force) {
-  slips = load('mk_slips', {});
-  renderSlip();
-  if (!isOnline()) return;
-  await genSlips(force);
-  renderSlip();
-  await settle();
-}
+async function loadSlip(force) { slips = load('mk_slips', {}); renderSlip(); await genSlips(force); renderSlip(); await settle(); }
 function slipTab(t) { slipT = t; sd = t === 'h' ? sd : today(); renderSlip(); }
 function openDay(d, k) { sd = d; slipT = k; renderSlip(); scrollTo({ top: 0 }); }
 const fmtD = d => new Date(d + 'T12:00').toLocaleDateString(lang === 'en' ? 'en-GB' : 'sw-TZ', { weekday: 'short', day: 'numeric', month: 'short' });
 function renderSlip() {
   ['1', '2', 'h'].forEach(k => $('sb-' + k).classList.toggle('on', String(slipT) === k));
   $('slip-share').classList.toggle('hidden', slipT === 'h');
-  const activeDay = slips[today()] ? today() : Object.keys(slips).sort().pop();
-  const t = slips[today()] || (activeDay ? slips[activeDay] : {}) || {};
-  $('h-slip').innerHTML = (t[1] || t[2])
-    ? `Mkeka 1 • odds <b style="color:var(--green)">${tot(t[1])}</b>${!isOnline() ? ' <small style="color:var(--muted)">(Offline)</small>' : ''}<br>Mkeka 2 • odds <b style="color:var(--green)">${tot(t[2])}</b>`
-    : '<span style="color:var(--muted)">Inavuta odds halisi za leo…</span>';
+  const t = slips[today()] || {};
+  $('h-slip').innerHTML = (t[1] || t[2]) ? `Mkeka 1 • odds <b style="color:var(--green)">${tot(t[1])}</b><br>Mkeka 2 • odds <b style="color:var(--green)">${tot(t[2])}</b>` : '<span style="color:var(--muted)">Inavuta odds halisi za leo…</span>';
   if (slipT === 'h') {
     let w = 0, l = 0, p = 0;
     Object.values(slips).forEach(d => [1, 2].forEach(k => { if (!(d[k] || []).length) return; const s = status(d[k]); s === 'won' ? w++ : s === 'lost' ? l++ : p++; }));
@@ -1355,10 +1304,9 @@ function renderSlip() {
         return `<button class="li" style="padding:12px 0" onclick="openDay('${d}',${k})"><span class="n"><b>Mkeka ${k}</b><br><small>${L.length} mechi • odds ${tot(L)}</small></span><span class="bd ${s}">${LBL[s]}</span></button>`; }).join('')}</section>`).join('') || '<div class="empty">History itaonekana hapa mkeka ukianza kutoka.</div>');
     return;
   }
-  const viewDay = slips[sd] ? sd : (activeDay || sd);
-  const L = (slips[viewDay] || {})[slipT] || [], s = status(L);
-  $('slip-view').innerHTML = `<section class="card" id="slip-cap"><div class="ph" style="padding:0 0 10px"><span class="lg"><i class="fa-solid fa-ticket"></i></span><div style="flex:1"><b>MICKSTER VAULT • Mkeka ${slipT}</b><small>${fmtD(viewDay)} • ${slipT === 1 ? 'Salama' : 'Odds kubwa'}${!isOnline() ? ' • Offline' : ''}</small></div>${L.length ? `<span class="bd ${s}">${LBL[s]}</span>` : ''}</div>` +
-    (L.length ? L.map(x => `<div class="leg"><div><small>${esc(x.time)}${x.score ? ' • FT ' + esc(x.score) : ''}</small><b>${esc(x.match)}</b><small>${esc(x.pick)}</small></div><span class="odd">${x.odd.toFixed(2)}</span>${x.res === 'won' ? '<i class="fa-solid fa-circle-check" style="color:var(--green)"></i>' : x.res === 'lost' ? '<i class="fa-solid fa-circle-xmark" style="color:var(--red)"></i>' : ''}</div>`).join('') : `<div class="empty">Hakuna mkeka uliopatikana kwa sasa. Ukipata internet utajijaza kiotomatiki.</div>`) +
+  const L = (slips[sd] || {})[slipT] || [], s = status(L);
+  $('slip-view').innerHTML = `<section class="card" id="slip-cap"><div class="ph" style="padding:0 0 10px"><span class="lg"><i class="fa-solid fa-ticket"></i></span><div style="flex:1"><b>MICKSTER VAULT • Mkeka ${slipT}</b><small>${fmtD(sd)} • ${slipT === 1 ? 'Salama' : 'Odds kubwa'}</small></div>${L.length ? `<span class="bd ${s}">${LBL[s]}</span>` : ''}</div>` +
+    (L.length ? L.map(x => `<div class="leg"><div><small>${esc(x.time)}${x.score ? ' • FT ' + esc(x.score) : ''}</small><b>${esc(x.match)}</b><small>${esc(x.pick)}</small></div><span class="odd">${x.odd.toFixed(2)}</span>${x.res === 'won' ? '<i class="fa-solid fa-circle-check" style="color:var(--green)"></i>' : x.res === 'lost' ? '<i class="fa-solid fa-circle-xmark" style="color:var(--red)"></i>' : ''}</div>`).join('') : `<div class="empty">Hakuna mechi za API zilizopatikana kwa muda huu. Hakikisha intaneti ipo kisha jaribu tena.</div>`) +
     `<div class="tot"><span>Combined odds</span><b>${L.length ? tot(L) : '0.00'}</b></div></section>`;
 }
 async function shareSlip() {
@@ -1376,49 +1324,36 @@ async function shareSlip() {
   } catch (_) { toast('Imeshindikana kutengeneza picha'); }
 }
 
-/* SOCCER NEWS (PERSISTS OFFLINE UNTIL ONLINE) */
+/* SOCCER NEWS */
 const NEWS_KEY = 'pub_c76f41a58e954c7cb2718fb6099bec72';
 const NQ = ['("Premier League" OR Arsenal OR Liverpool OR Chelsea OR "Manchester City")', '(Bundesliga OR "La Liga" OR "Real Madrid" OR Barcelona OR Bayern)', '("Serie A" OR "Champions League" OR "Ligue 1")', '(Simba OR Yanga OR CAF OR AFCON)'];
 const NOT_FOOTBALL = /\b(nfl|nba|nhl|mlb|cricket|tennis|golf|f1|formula 1|ufc|mma|boxing|rugby|baseball|basketball|hockey)\b/i;
 let pool = [], shown = 5, liked = load('boxfy_liked_news', []), seenNews = load('boxfy_notified_news', []);
 async function loadNews() {
   const c = load('mk_news', null);
-  if (c && Array.isArray(c.items) && c.items.length) pool = c.items;
-  renderNews();
-  if (!isOnline()) return;
-  if (c && Date.now() - c.t < 18e5 && c.items.length) return;
-  try {
+  if (c && Date.now() - c.t < 18e5 && c.items.length) pool = c.items;
+  else {
     const res = await Promise.allSettled(NQ.map(q => fetch(`https://newsdata.io/api/1/latest?apikey=${NEWS_KEY}&q=${encodeURIComponent(q + ' AND (football OR soccer)')}`).then(r => r.ok ? r.json() : {})));
     const seen = new Set(), raw = [];
     res.forEach(r => (r.value?.results || []).forEach(a => { const k = String(a.title || '').toLowerCase().trim(); if (k && !seen.has(k) && !NOT_FOOTBALL.test(`${a.title} ${a.description}`)) { seen.add(k); raw.push(a); } }));
     raw.sort((a, b) => String(b.pubDate).localeCompare(String(a.pubDate)));
-    const fresh = await Promise.all(raw.slice(0, 20).map(async (a, i) => ({
-      id: a.article_id || 'n' + i,
-      time: a.pubDate ? a.pubDate.slice(0, 16) : 'Soka',
-      link: a.link || '',
-      img: a.image_url || FALLBACK_IMG,
-      title: await tr(a.title),
-      desc: await tr(a.description || '')
-    })));
-    if (fresh.length) {
-      pool = fresh;
-      keep('mk_news', { t: Date.now(), items: pool });
-      pool.filter(n => !seenNews.includes(n.id)).slice(0, 2).forEach(n => { seenNews.push(n.id); notify(n.title, n.desc, n.img); });
-      keep('boxfy_notified_news', seenNews.slice(-60));
-      renderNews();
-    }
-  } catch (_) {}
+    pool = await Promise.all(raw.slice(0, 20).map(async (a, i) => ({ id: a.article_id || 'n' + i, time: a.pubDate ? a.pubDate.slice(0, 16) : 'Soka', link: a.link || '', img: a.image_url || IMG, title: await tr(a.title), desc: await tr(a.description || '') })));
+    if (pool.length) keep('mk_news', { t: Date.now(), items: pool }); else if (c) pool = c.items;
+  }
+  pool.filter(n => !seenNews.includes(n.id)).slice(0, 2).forEach(n => { seenNews.push(n.id); notify(n.title, n.desc, n.img); });
+  keep('boxfy_notified_news', seenNews.slice(-60));
+  renderNews();
 }
 function renderNews() {
   const top = pool.slice(0, 5);
   if (top.length) {
     $('slider').innerHTML = top.map((n, i) => `<div class="slide ${i ? '' : 'on'}" style="background-image:url('${esc(n.img)}')" onclick="go('news')"><span>${esc(n.title)}</span></div>`).join('');
-    $('h-news').innerHTML = pool.slice(0, 4).map(n => `<button class="nrow" onclick="openNews('${esc(n.id)}')"><img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.src='${FALLBACK_IMG}'"><div><b>${esc(n.title)}</b><small>${esc(n.time)}</small></div></button>`).join('');
-  } else $('h-news').innerHTML = '<div class="empty">Habari za awali hazipo bado. Ukipata internet zitahifadhiwa na kubaki offline.</div>';
+    $('h-news').innerHTML = pool.slice(0, 4).map(n => `<button class="nrow" onclick="openNews('${esc(n.id)}')"><img src="${esc(n.img)}" alt="" loading="lazy"><div><b>${esc(n.title)}</b><small>${esc(n.time)}</small></div></button>`).join('');
+  } else $('h-news').innerHTML = '<div class="empty">Habari hazijapatikana. Angalia mtandao kisha fungua app tena.</div>';
   $('news').innerHTML = pool.slice(0, shown).map(n => { const on = liked.includes(n.id);
-    return `<article class="post" id="n-${esc(n.id)}"><div class="ph"><img src="${DP}" alt="" onerror="this.src='${FALLBACK_IMG}'"><div><b>MICKSTER VAULT <i class="fa-solid fa-circle-check"></i></b><small>${esc(n.time)}</small></div></div>
-    <div class="pb"><b>${esc(n.title)}</b><p>${esc(n.desc)}</p></div><img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">
-    <div class="pa"><button class="${on ? 'on' : ''}" onclick="like('${esc(n.id)}')"><i class="fa-${on ? 'solid' : 'regular'} fa-thumbs-up"></i>${on ? 'Liked' : 'Like'}</button><button onclick="shareNews('${esc(n.id)}')"><i class="fa-solid fa-share"></i>Share</button></div></article>`; }).join('') || '<div class="empty">Hakuna habari zilizohifadhiwa bado.</div>';
+    return `<article class="post" id="n-${esc(n.id)}"><div class="ph"><img src="${DP}" alt=""><div><b>MICKSTER VAULT <i class="fa-solid fa-circle-check"></i></b><small>${esc(n.time)}</small></div></div>
+    <div class="pb"><b>${esc(n.title)}</b><p>${esc(n.desc)}</p></div><img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.src='${IMG}'">
+    <div class="pa"><button class="${on ? 'on' : ''}" onclick="like('${esc(n.id)}')"><i class="fa-${on ? 'solid' : 'regular'} fa-thumbs-up"></i>${on ? 'Liked' : 'Like'}</button><button onclick="shareNews('${esc(n.id)}')"><i class="fa-solid fa-share"></i>Share</button></div></article>`; }).join('') || '<div class="empty">Inavuta habari za soka…</div>';
   const b = $('more-btn'); b.disabled = shown >= pool.length; b.textContent = b.disabled ? 'Hakuna habari zaidi kwa sasa' : 'Read more'; b.style.opacity = b.disabled ? .5 : 1;
 }
 let sIdx = 0; setInterval(() => { const s = $('slider').children; if (s.length > 1 && page === 'home' && !document.hidden) { s[sIdx % s.length].classList.remove('on'); sIdx++; s[sIdx % s.length].classList.add('on'); } }, 4000);
@@ -1428,33 +1363,21 @@ function openNews(id) { const i = pool.findIndex(n => n.id === id); if (i >= sho
 function shareNews(id) { const n = pool.find(x => x.id === id); if (!n) return; const t = `${n.title}\n\n${n.desc}${n.link ? '\n' + n.link : ''}\n\n— MICKSTER VAULT`;
   if (navigator.share) navigator.share({ title: n.title, text: t }).catch(() => {}); else open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); }
 
-/* TOOL UPDATES FROM FIREBASE (PERSISTS OFFLINE) */
+/* TOOL UPDATES FROM FIREBASE */
 async function loadUpdates() {
-  let items = load('mk_updates_cache', []);
-  renderUpdates(items);
-  if (!isOnline()) return;
-  const fresh = [];
+  let items = [];
   try {
     const [{ initializeApp }, { getDatabase, ref, get }] = await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'), import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js')]);
     const db = getDatabase(initializeApp({ apiKey: 'AIzaSyBXLW5Vq7dbpxh750DGCIia-camkIiJ1S8', authDomain: 'moby-42aca.firebaseapp.com', databaseURL: 'https://moby-42aca-default-rtdb.firebaseio.com', projectId: 'moby-42aca', appId: '1:170893692184:web:1ea7276b746260789da26d' }));
     const [u, a, g] = await Promise.all(['app_update', 'mv_admin_notifications', 'mv_notifications/all'].map(p => get(ref(db, p)).catch(() => null)));
-    const uv = u?.val(); if (uv && uv.active !== false && (uv.title || uv.message)) fresh.push({ title: uv.title || 'Update', desc: uv.message || '', ts: +uv.createdAt || Date.now() });
-    [a, g].forEach(s => Object.values(s?.val() || {}).forEach(n => { if (n && (n.title || n.body || n.message)) fresh.push({ title: n.title || 'Tool', desc: n.body || n.message || '', ts: +(n.createdAt || n.ts || 0) }); }));
+    const uv = u?.val(); if (uv && uv.active !== false && (uv.title || uv.message)) items.push({ title: uv.title || 'Update', desc: uv.message || '', ts: +uv.createdAt || Date.now() });
+    [a, g].forEach(s => Object.values(s?.val() || {}).forEach(n => { if (n && (n.title || n.body || n.message)) items.push({ title: n.title || 'Tool', desc: n.body || n.message || '', ts: +(n.createdAt || n.ts || 0) }); }));
   } catch (_) {}
-  if (fresh.length) {
-    fresh.sort((x, y) => y.ts - x.ts);
-    items = fresh.slice(0, 10);
-    keep('mk_updates_cache', items);
-    renderUpdates(items);
-  }
-}
-function renderUpdates(items) {
-  $('updates').innerHTML = (items && items.length)
-    ? items.map(n => `<div class="li" style="padding:12px 0;align-items:flex-start"><span class="ico" style="background:var(--green)"><i class="fa-solid fa-bell"></i></span><div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(n.title)}</b><div style="color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px">${esc(n.desc)}</div></div></div>`).join('')
-    : '<div class="empty">Hakuna updates zilizohifadhiwa bado.</div>';
+  items.sort((x, y) => y.ts - x.ts);
+  $('updates').innerHTML = items.length ? items.slice(0, 10).map(n => `<div class="li" style="padding:12px 0;align-items:flex-start"><span class="ico" style="background:var(--green)"><i class="fa-solid fa-bell"></i></span><div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(n.title)}</b><div style="color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px">${esc(n.desc)}</div></div></div>`).join('') : '<div class="empty">Hakuna updates mpya kwa sasa.</div>';
 }
 
-/* INTEGRATED SPA LIVESCORE + PINNED-ONLY MATCH EVENT NOTIFICATIONS */
+/* INTEGRATED SPA LIVESCORE + MATCH EVENT NOTIFICATIONS (GOAL, PENALTY, HT, FT, BOOKING, SUB) */
 const LS_APIS = {
   espnScoreboard: (slug, ymdDate) => `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ymdDate}`,
   espnSummary: (slug, eventId) => `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/summary?event=${eventId}`,
@@ -1465,36 +1388,53 @@ const LS_APIS = {
   openLiga: (leagueId) => `https://api.openligadb.de/getmatchdata/${leagueId}`
 };
 const ESPN_LEAGUES = [
-  { slug: 'eng.1', name: 'English Premier League' }, { slug: 'eng.2', name: 'English Championship' },
-  { slug: 'eng.fa', name: 'FA Cup' }, { slug: 'esp.1', name: 'Spanish La Liga' },
-  { slug: 'ita.1', name: 'Italian Serie A' }, { slug: 'ger.1', name: 'German Bundesliga' },
-  { slug: 'fra.1', name: 'French Ligue 1' }, { slug: 'uefa.champions', name: 'UEFA Champions League' },
-  { slug: 'uefa.europa', name: 'UEFA Europa League' }, { slug: 'uefa.europa.conf', name: 'UEFA Conference League' },
-  { slug: 'ned.1', name: 'Eredivisie' }, { slug: 'por.1', name: 'Primeira Liga' },
-  { slug: 'tur.1', name: 'Turkish Super Lig' }, { slug: 'ksa.1', name: 'Saudi Pro League' },
-  { slug: 'usa.1', name: 'MLS' }, { slug: 'bra.1', name: 'Brazilian Serie A' },
-  { slug: 'arg.1', name: 'Argentine Liga Profesional' }, { slug: 'caf.champions', name: 'CAF Champions League' },
-  { slug: 'caf.confederation', name: 'CAF Confederation Cup' }, { slug: 'caf.nations', name: 'Africa Cup of Nations' },
+  { slug: 'eng.1', name: 'English Premier League' },
+  { slug: 'eng.2', name: 'English Championship' },
+  { slug: 'eng.fa', name: 'FA Cup' },
+  { slug: 'esp.1', name: 'Spanish La Liga' },
+  { slug: 'ita.1', name: 'Italian Serie A' },
+  { slug: 'ger.1', name: 'German Bundesliga' },
+  { slug: 'fra.1', name: 'French Ligue 1' },
+  { slug: 'uefa.champions', name: 'UEFA Champions League' },
+  { slug: 'uefa.europa', name: 'UEFA Europa League' },
+  { slug: 'uefa.europa.conf', name: 'UEFA Conference League' },
+  { slug: 'ned.1', name: 'Eredivisie' },
+  { slug: 'por.1', name: 'Primeira Liga' },
+  { slug: 'tur.1', name: 'Turkish Super Lig' },
+  { slug: 'ksa.1', name: 'Saudi Pro League' },
+  { slug: 'usa.1', name: 'MLS' },
+  { slug: 'bra.1', name: 'Brazilian Serie A' },
+  { slug: 'arg.1', name: 'Argentine Liga Profesional' },
+  { slug: 'caf.champions', name: 'CAF Champions League' },
+  { slug: 'caf.confederation', name: 'CAF Confederation Cup' },
+  { slug: 'caf.nations', name: 'Africa Cup of Nations' },
   { slug: 'fifa.world', name: 'FIFA World Cup' }
 ];
 const TSDB_LEAGUES = [
-  { id: '4328', name: 'English Premier League' }, { id: '4335', name: 'Spanish La Liga' },
-  { id: '4332', name: 'Italian Serie A' }, { id: '4331', name: 'German Bundesliga' },
-  { id: '4334', name: 'French Ligue 1' }, { id: '4480', name: 'UEFA Champions League' },
-  { id: '4481', name: 'UEFA Europa League' }, { id: '4337', name: 'Dutch Eredivisie' },
-  { id: '4344', name: 'Portuguese Primeira Liga' }, { id: '4668', name: 'Saudi Pro League' },
+  { id: '4328', name: 'English Premier League' },
+  { id: '4335', name: 'Spanish La Liga' },
+  { id: '4332', name: 'Italian Serie A' },
+  { id: '4331', name: 'German Bundesliga' },
+  { id: '4334', name: 'French Ligue 1' },
+  { id: '4480', name: 'UEFA Champions League' },
+  { id: '4481', name: 'UEFA Europa League' },
+  { id: '4337', name: 'Dutch Eredivisie' },
+  { id: '4344', name: 'Portuguese Primeira Liga' },
+  { id: '4668', name: 'Saudi Pro League' },
   { id: '4851', name: 'NBC Premier League' }
 ];
 const OPENLIGA_LEAGUES = [
-  { id: 'bl1', name: 'Bundesliga' }, { id: 'bl2', name: '2. Bundesliga' },
-  { id: 'dfb', name: 'DFB Pokal' }, { id: 'cl', name: 'UEFA Champions League' },
+  { id: 'bl1', name: 'Bundesliga' },
+  { id: 'bl2', name: '2. Bundesliga' },
+  { id: 'dfb', name: 'DFB Pokal' },
+  { id: 'cl', name: 'UEFA Champions League' },
   { id: 'el', name: 'UEFA Europa League' }
 ];
 const DEFAULT_PLAYER_PIC = "data:image/svg+xml;utf8," + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="#1e293b"/><circle cx="40" cy="30" r="14" fill="#94a3b8"/><path d="M16 70c2-14 12-22 24-22s22 8 24 22" fill="#94a3b8"/></svg>`
 );
 
-let scoresData = load('mk_scores_cache', []);
+let scoresData = [];
 let activeScoreStatusMode = 'ALL';
 let pinnedMatchIds = load('mickster_pinned_matches', []);
 let notifiedMatchKeys = load('mk_match_notifs', []);
@@ -1535,23 +1475,44 @@ function processMatchStateNotifications(match) {
   if (!match || !match.id) return;
   if (!pinnedMatchIds.includes(match.id)) return;
   const prev = matchSnapshots[match.id];
-  const hsNum = Number(match.hs), asNum = Number(match.as);
+  const hsNum = Number(match.hs);
+  const asNum = Number(match.as);
   const hasNums = !isNaN(hsNum) && !isNaN(asNum);
   const timeStr = String(match.time || '').toUpperCase();
   const board = formatBoardLine(match);
+
   if (prev) {
     if (hasNums && !isNaN(prev.hs) && !isNaN(prev.as)) {
-      if (hsNum > prev.hs) pushMatchAlert(`goal_${match.id}_${hsNum}_${asNum}`, `⚽GOAL! ${match.home}`, board, match.homeLogo || FALLBACK_IMG);
-      else if (asNum > prev.as) pushMatchAlert(`goal_${match.id}_${hsNum}_${asNum}`, `⚽GOAL! ${match.away}`, board, match.awayLogo || FALLBACK_IMG);
+      if (hsNum > prev.hs) {
+        pushMatchAlert(`goal_${match.id}_${hsNum}_${asNum}`, `⚽GOAL! ${match.home}`, board, match.homeLogo || IMG);
+      } else if (asNum > prev.as) {
+        pushMatchAlert(`goal_${match.id}_${hsNum}_${asNum}`, `⚽GOAL! ${match.away}`, board, match.awayLogo || IMG);
+      }
     }
-    if (timeStr === 'HT' && prev.time !== 'HT') pushMatchAlert(`ht_${match.id}`, `⏸️Half Time (${hsNum || 0}-${asNum || 0})`, board, match.homeLogo || FALLBACK_IMG);
-    if (match.status === 'FINISHED' && prev.status !== 'FINISHED') pushMatchAlert(`ft_${match.id}`, `▶ Full Time ${hsNum || 0}:${asNum || 0}`, board, match.homeLogo || FALLBACK_IMG);
+    if (timeStr === 'HT' && prev.time !== 'HT') {
+      pushMatchAlert(`ht_${match.id}`, `⏸️Half Time (${hsNum || 0}-${asNum || 0})`, board, match.homeLogo || IMG);
+    }
+    if (match.status === 'FINISHED' && prev.status !== 'FINISHED') {
+      pushMatchAlert(`ft_${match.id}`, `▶ Full Time ${hsNum || 0}:${asNum || 0}`, board, match.homeLogo || IMG);
+    }
+  } else {
+    if (timeStr === 'HT') {
+      pushMatchAlert(`ht_${match.id}`, `⏸️Half Time (${hsNum || 0}-${asNum || 0})`, board, match.homeLogo || IMG);
+    } else if (match.status === 'FINISHED' && hasNums) {
+      pushMatchAlert(`ft_${match.id}`, `▶ Full Time ${hsNum}:${asNum}`, board, match.homeLogo || IMG);
+    }
   }
-  matchSnapshots[match.id] = { hs: hasNums ? hsNum : NaN, as: hasNums ? asNum : NaN, status: match.status, time: timeStr };
+
+  matchSnapshots[match.id] = {
+    hs: hasNums ? hsNum : NaN,
+    as: hasNums ? asNum : NaN,
+    status: match.status,
+    time: timeStr
+  };
   keep('mk_match_snaps', matchSnapshots);
 }
 async function pollLiveEventsForAlerts(matches) {
-  if (!isOnline() || !pinnedMatchIds.length) return;
+  if (!pinnedMatchIds.length) return;
   const targets = matches.filter(m => m.source === 'espn' && m.leagueSlug && m.eventId && pinnedMatchIds.includes(m.id)).slice(0, 8);
   await Promise.allSettled(targets.map(async m => {
     try {
@@ -1563,21 +1524,32 @@ async function pollLiveEventsForAlerts(matches) {
       const awayId = comp?.competitors?.find(c => c.homeAway === 'away')?.team?.id;
       const events = sum.keyEvents || comp?.details || [];
       const board = formatBoardLine(m);
+
       for (const ev of events) {
         const min = ev.clock?.displayValue || '';
         const typeTxt = String(ev.type?.text || ev.text || '');
         const lower = typeTxt.toLowerCase();
         const who = ev.participants?.[0]?.athlete?.displayName || ev.text || '';
         const teamId = ev.team?.id;
-        const teamName = (teamId && homeId && String(teamId) === String(homeId)) ? m.home : (teamId && awayId && String(teamId) === String(awayId)) ? m.away : m.home;
+        const teamName = (teamId && homeId && String(teamId) === String(homeId)) ? m.home
+          : (teamId && awayId && String(teamId) === String(awayId)) ? m.away : m.home;
         const evSig = `ev_${m.id}_${min}_${lower}_${who}`.replace(/\s+/g, '_').slice(0, 120);
-        if (lower.includes('penalty')) pushMatchAlert(evSig, `🎯PENALTY! ${teamName} (${min})`, `${who ? who + ' • ' : ''}${board}`, m.homeLogo || FALLBACK_IMG);
-        else if (lower.includes('goal') || lower.includes('own goal')) pushMatchAlert(evSig, `⚽GOAL! ${teamName} (${min})`, `${who ? who + ' • ' : ''}${board}`, m.homeLogo || FALLBACK_IMG);
-        else if (lower.includes('red card') || lower.includes('red')) pushMatchAlert(evSig, `🟥Red Card • ${who || teamName} (${min})`, board, m.homeLogo || FALLBACK_IMG);
-        else if (lower.includes('yellow card') || lower.includes('yellow') || lower.includes('booking')) pushMatchAlert(evSig, `🟨Booking • ${who || teamName} (${min})`, board, m.homeLogo || FALLBACK_IMG);
-        else if (lower.includes('sub')) pushMatchAlert(evSig, `🔄Substitution • ${teamName} (${min})`, `${who || typeTxt} • ${board}`, m.homeLogo || FALLBACK_IMG);
-        else if (lower.includes('half time') || lower.includes('halftime')) pushMatchAlert(evSig, `⏸️Half Time (${m.hs}-${m.as})`, board, m.homeLogo || FALLBACK_IMG);
-        else if (lower.includes('full time')) pushMatchAlert(evSig, `▶ Full Time ${m.hs}:${m.as}`, board, m.homeLogo || FALLBACK_IMG);
+
+        if (lower.includes('penalty')) {
+          pushMatchAlert(evSig, `🎯PENALTY! ${teamName} (${min})`, `${who ? who + ' • ' : ''}${board}`, m.homeLogo || IMG);
+        } else if (lower.includes('goal') || lower.includes('own goal')) {
+          pushMatchAlert(evSig, `⚽GOAL! ${teamName} (${min})`, `${who ? who + ' • ' : ''}${board}`, m.homeLogo || IMG);
+        } else if (lower.includes('red card') || lower.includes('red')) {
+          pushMatchAlert(evSig, `🟥Red Card • ${who || teamName} (${min})`, board, m.homeLogo || IMG);
+        } else if (lower.includes('yellow card') || lower.includes('yellow') || lower.includes('booking')) {
+          pushMatchAlert(evSig, `🟨Booking • ${who || teamName} (${min})`, board, m.homeLogo || IMG);
+        } else if (lower.includes('sub')) {
+          pushMatchAlert(evSig, `🔄Substitution • ${teamName} (${min})`, `${who || typeTxt} • ${board}`, m.homeLogo || IMG);
+        } else if (lower.includes('half time') || lower.includes('halftime')) {
+          pushMatchAlert(evSig, `⏸️Half Time (${m.hs}-${m.as})`, board, m.homeLogo || IMG);
+        } else if (lower.includes('full time')) {
+          pushMatchAlert(evSig, `▶ Full Time ${m.hs}:${m.as}`, board, m.homeLogo || IMG);
+        }
       }
     } catch (_) {}
   }));
@@ -1593,17 +1565,27 @@ function normalizeEspnEvent(ev, leagueSlug, fallbackLeague) {
   const st = ev.status || comp.status || {};
   const state = st.type?.state, typeName = st.type?.name || '';
   let status = 'UPCOMING', time = formatClockTime(dt), hs = '-', as = '-';
-  if (state === 'in') { status = 'LIVE'; time = typeName === 'STATUS_HALFTIME' ? 'HT' : (st.displayClock || st.type?.shortDetail || 'LIVE'); hs = home.score ?? 0; as = away.score ?? 0; }
-  else if (state === 'post') { status = 'FINISHED'; time = 'FT'; hs = home.score ?? '-'; as = away.score ?? '-'; }
+  if (state === 'in') {
+    status = 'LIVE';
+    time = typeName === 'STATUS_HALFTIME' ? 'HT' : (st.displayClock || st.type?.shortDetail || 'LIVE');
+    hs = home.score ?? 0; as = away.score ?? 0;
+  } else if (state === 'post') {
+    status = 'FINISHED'; time = 'FT';
+    hs = home.score ?? '-'; as = away.score ?? '-';
+  }
   if (!isTodayMatch(dt, '', status)) return null;
   return {
-    id: `espn-${ev.id}`, source: 'espn', eventId: String(ev.id), leagueSlug, league: fallbackLeague, status, time,
-    home: home.team?.displayName || home.team?.name || 'Home', away: away.team?.displayName || away.team?.name || 'Away',
-    homeLogo: home.team?.logo || '', awayLogo: away.team?.logo || '', hs, as, _ts: !isNaN(dt.getTime()) ? dt.getTime() : 0
+    id: `espn-${ev.id}`, source: 'espn', eventId: String(ev.id), leagueSlug,
+    league: fallbackLeague, status, time,
+    home: home.team?.displayName || home.team?.name || 'Home',
+    away: away.team?.displayName || away.team?.name || 'Away',
+    homeLogo: home.team?.logo || '', awayLogo: away.team?.logo || '',
+    hs, as, _ts: !isNaN(dt.getTime()) ? dt.getTime() : 0
   };
 }
 function normalizeTsdbEvent(ev, fallbackLeague, modeHint = 'auto') {
-  const rawDate = String(ev.dateEvent || '').trim(), rawTime = String(ev.strTime || '').trim().slice(0, 8);
+  const rawDate = String(ev.dateEvent || '').trim();
+  const rawTime = String(ev.strTime || '').trim().slice(0, 8);
   const dt = rawDate ? new Date(`${rawDate}T${rawTime || '00:00:00'}`) : null;
   const home = ev.strHomeTeam || 'Home', away = ev.strAwayTeam || 'Away';
   const rawStatus = String(ev.strStatus || '').trim(), up = rawStatus.toUpperCase();
@@ -1617,23 +1599,26 @@ function normalizeTsdbEvent(ev, fallbackLeague, modeHint = 'auto') {
   else if (isFinished) { status = 'FINISHED'; time = up === 'FT' || !rawStatus ? 'FT' : rawStatus; hs = hasHome ? ev.intHomeScore : '-'; as = hasAway ? ev.intAwayScore : '-'; }
   if (!isTodayMatch(dt, rawDate, status)) return null;
   return {
-    id: `tsdb-${ev.idEvent || `${fallbackLeague}-${home}-${away}-${status}`}`, source: 'tsdb', eventId: String(ev.idEvent || ''), leagueSlug: '',
-    league: ev.strLeague || fallbackLeague, status, time, home, away, homeLogo: ev.strHomeTeamBadge || '', awayLogo: ev.strAwayTeamBadge || '',
+    id: `tsdb-${ev.idEvent || `${fallbackLeague}-${home}-${away}-${status}`}`, source: 'tsdb',
+    eventId: String(ev.idEvent || ''), leagueSlug: '', league: ev.strLeague || fallbackLeague,
+    status, time, home, away, homeLogo: ev.strHomeTeamBadge || '', awayLogo: ev.strAwayTeamBadge || '',
     hs, as, _ts: dt && !isNaN(dt.getTime()) ? dt.getTime() : 0
   };
 }
 function normalizeOpenLigaMatch(m, fallbackLeague) {
   const dt = m.matchDateTime ? new Date(m.matchDateTime) : null;
   const home = m.team1?.teamName || m.team1?.shortName || 'Home', away = m.team2?.teamName || m.team2?.shortName || 'Away';
-  const results = m.matchResults || [], finalRes = results.find(r => r.resultName === 'Endergebnis') || results[results.length - 1];
+  const results = m.matchResults || [];
+  const finalRes = results.find(r => r.resultName === 'Endergebnis') || results[results.length - 1];
   const isFinished = Boolean(m.matchIsFinished), isLive = !isFinished && Boolean(finalRes);
   let status = 'UPCOMING', time = formatClockTime(dt), hs = '-', as = '-';
   if (isFinished) { status = 'FINISHED'; time = 'FT'; hs = finalRes?.pointsTeam1 ?? '-'; as = finalRes?.pointsTeam2 ?? '-'; }
   else if (isLive) { status = 'LIVE'; time = 'LIVE'; hs = finalRes?.pointsTeam1 ?? 0; as = finalRes?.pointsTeam2 ?? 0; }
   if (!isTodayMatch(dt, '', status)) return null;
   return {
-    id: `oldb-${m.matchID || `${home}-${away}`}`, source: 'openliga', eventId: String(m.matchID || ''), leagueSlug: '',
-    league: m.leagueName || fallbackLeague, status, time, home, away, homeLogo: m.team1?.teamIconUrl || '', awayLogo: m.team2?.teamIconUrl || '',
+    id: `oldb-${m.matchID || `${home}-${away}`}`, source: 'openliga',
+    eventId: String(m.matchID || ''), leagueSlug: '', league: m.leagueName || fallbackLeague,
+    status, time, home, away, homeLogo: m.team1?.teamIconUrl || '', awayLogo: m.team2?.teamIconUrl || '',
     hs, as, _ts: dt && !isNaN(dt.getTime()) ? dt.getTime() : 0
   };
 }
@@ -1646,7 +1631,10 @@ async function fetchTodayOnlyMatches() {
         const res = await fetch(LS_APIS.espnScoreboard(lg.slug, dStr));
         if (!res.ok) return;
         const json = await res.json();
-        (json.events || []).forEach(ev => { const item = normalizeEspnEvent(ev, lg.slug, json.leagues?.[0]?.name || lg.name); if (item) collected.push(item); });
+        (json.events || []).forEach(ev => {
+          const item = normalizeEspnEvent(ev, lg.slug, json.leagues?.[0]?.name || lg.name);
+          if (item) collected.push(item);
+        });
       } catch (_) {}
     }));
   });
@@ -1656,14 +1644,23 @@ async function fetchTodayOnlyMatches() {
         const res = await fetch(LS_APIS.tsdbDay(dIso));
         if (!res.ok) continue;
         const json = await res.json();
-        (json.events || []).forEach(ev => { const item = normalizeTsdbEvent(ev, ev.strLeague || 'Soccer', 'auto'); if (item) collected.push(item); });
+        (json.events || []).forEach(ev => {
+          const item = normalizeTsdbEvent(ev, ev.strLeague || 'Soccer', 'auto');
+          if (item) collected.push(item);
+        });
       } catch (_) {}
     }
   })();
   const tsdbLeagueTasks = TSDB_LEAGUES.map(async lg => {
     const [nextR, pastR] = await Promise.allSettled([fetch(LS_APIS.tsdbNext(lg.id)), fetch(LS_APIS.tsdbPast(lg.id))]);
-    if (nextR.status === 'fulfilled' && nextR.value.ok) { const j = await nextR.value.json().catch(() => ({})); (j.events || []).forEach(ev => { const item = normalizeTsdbEvent(ev, lg.name, 'next'); if (item) collected.push(item); }); }
-    if (pastR.status === 'fulfilled' && pastR.value.ok) { const j = await pastR.value.json().catch(() => ({})); (j.events || []).forEach(ev => { const item = normalizeTsdbEvent(ev, lg.name, 'past'); if (item) collected.push(item); }); }
+    if (nextR.status === 'fulfilled' && nextR.value.ok) {
+      const j = await nextR.value.json().catch(() => ({}));
+      (j.events || []).forEach(ev => { const item = normalizeTsdbEvent(ev, lg.name, 'next'); if (item) collected.push(item); });
+    }
+    if (pastR.status === 'fulfilled' && pastR.value.ok) {
+      const j = await pastR.value.json().catch(() => ({}));
+      (j.events || []).forEach(ev => { const item = normalizeTsdbEvent(ev, lg.name, 'past'); if (item) collected.push(item); });
+    }
   });
   const openLigaTasks = OPENLIGA_LEAGUES.map(async lg => {
     try {
@@ -1682,24 +1679,19 @@ async function fetchTodayOnlyMatches() {
     return true;
   });
   const order = { LIVE: 0, UPCOMING: 1, FINISHED: 2 };
-  return unique.sort((a, b) => (order[a.status] !== order[b.status]) ? (order[a.status] - order[b.status]) : (a._ts - b._ts));
+  return unique.sort((a, b) => {
+    if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
+    return a._ts - b._ts;
+  });
 }
 async function loadLivescores(notifyUser = false) {
   const { iso } = getTodayParts();
   if ($('today-pill')) $('today-pill').textContent = iso;
-  populateScoreLeagues();
-  renderScores();
-  if (!isOnline()) {
-    if (notifyUser) toast('Upo offline — yanaonyeshwa matokeo yaliyohifadhiwa');
-    return;
-  }
   try {
-    const fresh = await fetchTodayOnlyMatches();
-    if (fresh.length) {
-      scoresData = fresh;
-      keep('mk_scores_cache', scoresData.slice(0, 180));
-    }
-  } catch (_) {}
+    scoresData = await fetchTodayOnlyMatches();
+  } catch (_) {
+    scoresData = [];
+  }
   scoresData.forEach(processMatchStateNotifications);
   populateScoreLeagues();
   renderScores();
@@ -1711,20 +1703,33 @@ function populateScoreLeagues() {
   if (!select) return;
   const currentVal = select.value || 'ALL';
   const leagues = [...new Set(scoresData.map(m => m.league).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  select.innerHTML = `<option value="ALL">Ligi Zote &amp; Michuano Yote (${scoresData.length})</option>` + leagues.map(lg => `<option value="${esc(lg)}">${esc(lg)}</option>`).join('');
+  select.innerHTML = `<option value="ALL">Ligi Zote &amp; Michuano Yote (${scoresData.length})</option>` +
+    leagues.map(lg => `<option value="${esc(lg)}">${esc(lg)}</option>`).join('');
   if ([...select.options].some(o => o.value === currentVal)) select.value = currentVal;
 }
 function togglePinMatch(e, matchId) {
   e.stopPropagation();
-  if (pinnedMatchIds.includes(matchId)) { pinnedMatchIds = pinnedMatchIds.filter(id => id !== matchId); toast('Mechi imeondolewa kwenye pin'); }
-  else { pinnedMatchIds.push(matchId); toast('Mechi imewekwa kwenye pin (notification zitaingia)'); }
+  if (pinnedMatchIds.includes(matchId)) {
+    pinnedMatchIds = pinnedMatchIds.filter(id => id !== matchId);
+    toast('Mechi imeondolewa kwenye pin');
+  } else {
+    pinnedMatchIds.push(matchId);
+    toast('Mechi imewekwa kwenye pin');
+  }
   keep('mickster_pinned_matches', pinnedMatchIds);
   renderScores();
 }
 function renderScores() {
-  const mode = activeScoreStatusMode, query = ($('score-search-input')?.value || '').trim().toLowerCase(), leagueVal = $('score-league-select')?.value || 'ALL';
+  const mode = activeScoreStatusMode;
+  const query = ($('score-search-input')?.value || '').trim().toLowerCase();
+  const leagueVal = $('score-league-select')?.value || 'ALL';
   const rows = scoresData
-    .filter(x => (mode === 'ALL' || x.status === mode) && (leagueVal === 'ALL' || x.league === leagueVal) && (!query || x.home.toLowerCase().includes(query) || x.away.toLowerCase().includes(query) || x.league.toLowerCase().includes(query)))
+    .filter(x => {
+      const matchStatus = mode === 'ALL' || x.status === mode;
+      const matchLeague = leagueVal === 'ALL' || x.league === leagueVal;
+      const matchQuery = !query || x.home.toLowerCase().includes(query) || x.away.toLowerCase().includes(query) || x.league.toLowerCase().includes(query);
+      return matchStatus && matchLeague && matchQuery;
+    })
     .sort((a, b) => (pinnedMatchIds.includes(a.id) ? 0 : 1) - (pinnedMatchIds.includes(b.id) ? 0 : 1));
   const container = $('scores-list');
   if (!rows.length) {
@@ -1732,19 +1737,37 @@ function renderScores() {
     return;
   }
   container.innerHTML = rows.map(m => {
-    const isPinned = pinnedMatchIds.includes(m.id), isUpcoming = m.status === 'UPCOMING';
+    const isPinned = pinnedMatchIds.includes(m.id);
+    const isUpcoming = m.status === 'UPCOMING';
+    const displayHomeScore = isUpcoming ? '-' : m.hs;
+    const displayAwayScore = isUpcoming ? '-' : m.as;
+    const statusBadgeText = m.status === 'FINISHED' ? 'FT' : m.status;
     return `
       <div class="ls-card ${isPinned ? 'pinned-card' : ''}" onclick="openMatchDetail('${esc(m.id)}')">
         <div class="ls-card-top">
           <span>${esc(m.league)}</span>
           <div class="ls-card-actions">
-            <span style="color:${m.status === 'LIVE' ? 'var(--red)' : 'var(--muted)'}">${m.status === 'FINISHED' ? 'FT' : m.status} • ${esc(m.time)}</span>
-            <button type="button" class="ls-mini-btn ${isPinned ? 'active' : ''}" onclick="togglePinMatch(event, '${esc(m.id)}')" aria-label="Pin mechi"><i class="fa-solid fa-thumbtack"></i></button>
+            <span style="color:${m.status === 'LIVE' ? 'var(--red)' : 'var(--muted)'}">${statusBadgeText} • ${esc(m.time)}</span>
+            <button type="button" class="ls-mini-btn ${isPinned ? 'active' : ''}" onclick="togglePinMatch(event, '${esc(m.id)}')" aria-label="Pin mechi">
+              <i class="fa-solid fa-thumbtack"></i>
+            </button>
             <span class="ls-more-pill">More &gt;</span>
           </div>
         </div>
-        <div class="ls-team-line"><div class="ls-team-info">${m.homeLogo ? `<img class="ls-team-logo" src="${esc(m.homeLogo)}" alt="" onerror="this.style.display='none'">` : ''}<span class="ls-team-name">${esc(m.home)}</span></div><span>${isUpcoming ? '-' : m.hs}</span></div>
-        <div class="ls-team-line"><div class="ls-team-info">${m.awayLogo ? `<img class="ls-team-logo" src="${esc(m.awayLogo)}" alt="" onerror="this.style.display='none'">` : ''}<span class="ls-team-name">${esc(m.away)}</span></div><span>${isUpcoming ? '-' : m.as}</span></div>
+        <div class="ls-team-line">
+          <div class="ls-team-info">
+            ${m.homeLogo ? `<img class="ls-team-logo" src="${esc(m.homeLogo)}" alt="">` : ''}
+            <span class="ls-team-name">${esc(m.home)}</span>
+          </div>
+          <span>${displayHomeScore}</span>
+        </div>
+        <div class="ls-team-line">
+          <div class="ls-team-info">
+            ${m.awayLogo ? `<img class="ls-team-logo" src="${esc(m.awayLogo)}" alt="">` : ''}
+            <span class="ls-team-name">${esc(m.away)}</span>
+          </div>
+          <span>${displayAwayScore}</span>
+        </div>
       </div>`;
   }).join('');
 }
@@ -1755,7 +1778,8 @@ function filterScores(mode, btn) {
   renderScores();
 }
 function resolvePlayerPhoto(player) {
-  const athlete = player?.athlete || {}, athleteId = athlete.id ? String(athlete.id).trim() : '';
+  const athlete = player?.athlete || {};
+  const athleteId = athlete.id ? String(athlete.id).trim() : '';
   const candidates = [
     athlete.headshot?.href, player?.headshot?.href, athlete.portrait?.href,
     athleteId ? `https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/${encodeURIComponent(athleteId)}.png&w=96&h=96&scale=crop&location=origin` : '',
@@ -1766,21 +1790,32 @@ function resolvePlayerPhoto(player) {
 }
 function bindPhotoFallbacks(imgEl, fallbacks) {
   let idx = 0;
-  imgEl.onerror = function () { if (idx < fallbacks.length) imgEl.src = fallbacks[idx++]; else { imgEl.onerror = null; imgEl.src = DEFAULT_PLAYER_PIC; } };
+  imgEl.onerror = function () {
+    if (idx < fallbacks.length) imgEl.src = fallbacks[idx++];
+    else { imgEl.onerror = null; imgEl.src = DEFAULT_PLAYER_PIC; }
+  };
 }
 function applyAllLineupPhotoFallbacks(containerEl) {
   if (!containerEl) return;
   containerEl.querySelectorAll('img[data-fallbacks]').forEach(img => {
-    try { bindPhotoFallbacks(img, JSON.parse(decodeURIComponent(img.getAttribute('data-fallbacks') || '[]'))); } catch (_) { bindPhotoFallbacks(img, []); }
+    try { bindPhotoFallbacks(img, JSON.parse(decodeURIComponent(img.getAttribute('data-fallbacks') || '[]'))); }
+    catch (_) { bindPhotoFallbacks(img, []); }
   });
 }
 function buildPlayerBadgesFromEvents(keyEvents = []) {
   const map = new Map();
-  const addFlag = (name, key) => { const k = String(name || '').trim().toLowerCase(); if (!k) return; if (!map.has(k)) map.set(k, { yc: 0, rc: 0, goals: 0 }); map.get(k)[key] += 1; };
+  const addFlag = (name, key) => {
+    const k = String(name || '').trim().toLowerCase();
+    if (!k) return;
+    if (!map.has(k)) map.set(k, { yc: 0, rc: 0, goals: 0 });
+    map.get(k)[key] += 1;
+  };
   (keyEvents || []).forEach(ev => {
     const typeTxt = String(ev.type?.text || ev.text || '').toLowerCase();
     const who = ev.participants?.[0]?.athlete?.displayName || ev.athletesInvolved?.[0]?.displayName || '';
-    if (typeTxt.includes('yellow')) addFlag(who, 'yc'); else if (typeTxt.includes('red')) addFlag(who, 'rc'); else if (typeTxt.includes('goal') || typeTxt.includes('penalty')) addFlag(who, 'goals');
+    if (typeTxt.includes('yellow')) addFlag(who, 'yc');
+    else if (typeTxt.includes('red')) addFlag(who, 'rc');
+    else if (typeTxt.includes('goal') || typeTxt.includes('penalty')) addFlag(who, 'goals');
   });
   return map;
 }
@@ -1788,19 +1823,22 @@ function getBadgesForPlayer(name, badgeMap) {
   const k = String(name || '').trim().toLowerCase();
   if (!k || !badgeMap) return { yc: 0, rc: 0, goals: 0 };
   if (badgeMap.has(k)) return badgeMap.get(k);
-  for (const [mKey, val] of badgeMap.entries()) if (k.includes(mKey) || mKey.includes(k)) return val;
+  for (const [mKey, val] of badgeMap.entries()) {
+    if (k.includes(mKey) || mKey.includes(k)) return val;
+  }
   return { yc: 0, rc: 0, goals: 0 };
 }
 function renderCardFlagsHtml(b) {
   if (!b || (!b.yc && !b.rc && !b.goals)) return '';
   let html = '<span class="card-flag">';
-  for (let i = 0; i < Math.min(b.yc, 2); i++) html += '<span class="yc-rect"></span>';
-  for (let i = 0; i < Math.min(b.rc, 1); i++) html += '<span class="rc-rect"></span>';
+  for (let i = 0; i < Math.min(b.yc, 2); i++) html += '<span class="yc-rect" title="Yellow Card"></span>';
+  for (let i = 0; i < Math.min(b.rc, 1); i++) html += '<span class="rc-rect" title="Red Card"></span>';
   if (b.goals > 0) html += `<span class="goal-dot"><i class="fa-solid fa-futbol"></i>${b.goals > 1 ? b.goals : ''}</span>`;
   return html + '</span>';
 }
 function getPlayerRoleBucket(player) {
-  const posAbbr = String(player.position?.abbreviation || '').toUpperCase(), posName = String(player.position?.name || '').toLowerCase();
+  const posAbbr = String(player.position?.abbreviation || '').toUpperCase();
+  const posName = String(player.position?.name || '').toLowerCase();
   if (posAbbr === 'G' || posAbbr === 'GK' || posName.includes('goal')) return 'GK';
   if (['D', 'DF', 'CB', 'LB', 'RB', 'LWB', 'RWB'].includes(posAbbr) || posName.includes('defen') || posName.includes('back')) return 'DEF';
   if (['M', 'MF', 'CDM', 'CM', 'CAM', 'LM', 'RM'].includes(posAbbr) || posName.includes('mid')) return 'MID';
@@ -1809,18 +1847,26 @@ function getPlayerRoleBucket(player) {
 }
 function buildRealLineupColumns(starters = [], formationStr = '') {
   if (!Array.isArray(starters) || !starters.length) return [];
-  const gk = starters.filter(p => getPlayerRoleBucket(p) === 'GK'), def = starters.filter(p => getPlayerRoleBucket(p) === 'DEF');
-  const mid = starters.filter(p => getPlayerRoleBucket(p) === 'MID'), fwd = starters.filter(p => getPlayerRoleBucket(p) === 'FWD');
+  const gk = starters.filter(p => getPlayerRoleBucket(p) === 'GK');
+  const def = starters.filter(p => getPlayerRoleBucket(p) === 'DEF');
+  const mid = starters.filter(p => getPlayerRoleBucket(p) === 'MID');
+  const fwd = starters.filter(p => getPlayerRoleBucket(p) === 'FWD');
   const other = starters.filter(p => getPlayerRoleBucket(p) === 'OTHER');
   if ((def.length + mid.length + fwd.length) > 0) {
-    const cols = []; if (gk.length) cols.push(gk); if (def.length) cols.push(def); if (mid.length) cols.push(mid); if (fwd.length) cols.push(fwd);
+    const cols = [];
+    if (gk.length) cols.push(gk);
+    if (def.length) cols.push(def);
+    if (mid.length) cols.push(mid);
+    if (fwd.length) cols.push(fwd);
     if (other.length) { const lastCol = cols[cols.length - 1]; if (lastCol) lastCol.push(...other); else cols.push(other); }
     return cols;
   }
   const parts = String(formationStr || '').split('-').map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n) && n > 0);
   if (parts.length && starters.length >= 10) {
-    const cols = []; if (gk.length) cols.push(gk);
-    const outfield = starters.filter(p => !gk.includes(p)); let idx = 0;
+    const cols = [];
+    if (gk.length) cols.push(gk);
+    const outfield = starters.filter(p => !gk.includes(p));
+    let idx = 0;
     for (const count of parts) { const chunk = outfield.slice(idx, idx + count); idx += count; if (chunk.length) cols.push(chunk); }
     if (idx < outfield.length) cols.push(outfield.slice(idx));
     return cols;
@@ -1828,30 +1874,48 @@ function buildRealLineupColumns(starters = [], formationStr = '') {
   return [starters];
 }
 function renderPitchAndLineups(match, homeRoster, awayRoster, homeFormation, awayFormation, badgeMap) {
-  const hPlayers = Array.isArray(homeRoster?.roster) ? homeRoster.roster : [], aPlayers = Array.isArray(awayRoster?.roster) ? awayRoster.roster : [];
+  const hPlayers = Array.isArray(homeRoster?.roster) ? homeRoster.roster : [];
+  const aPlayers = Array.isArray(awayRoster?.roster) ? awayRoster.roster : [];
   const hStarters = hPlayers.some(p => p.starter === true) ? hPlayers.filter(p => p.starter === true) : [];
   const aStarters = aPlayers.some(p => p.starter === true) ? aPlayers.filter(p => p.starter === true) : [];
-  const hSubs = hPlayers.filter(p => p.starter !== true), aSubs = aPlayers.filter(p => p.starter !== true);
-  const hCols = buildRealLineupColumns(hStarters, homeFormation), aCols = [...buildRealLineupColumns(aStarters, awayFormation)].reverse();
+  const hSubs = hPlayers.filter(p => p.starter !== true);
+  const aSubs = aPlayers.filter(p => p.starter !== true);
+  const hCols = buildRealLineupColumns(hStarters, homeFormation);
+  const aCols = [...buildRealLineupColumns(aStarters, awayFormation)].reverse();
   const renderPitchNode = p => {
     const num = p.jersey || '', name = p.athlete?.displayName || p.athlete?.shortName || '-', shortLast = name.split(' ').slice(-1)[0];
     const { primary, fallbacks } = resolvePlayerPhoto(p);
     return `<div class="pitch-player" title="${esc(name)}"><div class="player-avatar-wrap"><img class="player-avatar" src="${esc(primary)}" data-fallbacks="${encodeURIComponent(JSON.stringify(fallbacks))}" alt="${esc(name)}">${num ? `<span class="player-jersey-num">${esc(num)}</span>` : ''}${renderCardFlagsHtml(getBadgesForPlayer(name, badgeMap))}</div><span class="pitch-player-name">${esc(shortLast)}</span></div>`;
   };
   const renderCols = cols => cols.map(col => `<div class="pitch-vertical-col">${col.map(renderPitchNode).join('')}</div>`).join('');
-  const renderSubList = (subs, labelTeam) => subs.length
-    ? subs.map(p => { const num = p.jersey || '-', name = p.athlete?.displayName || p.athlete?.shortName || '-'; const { primary, fallbacks } = resolvePlayerPhoto(p);
-        return `<div class="player-row"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><img class="sub-mini-pic" src="${esc(primary)}" data-fallbacks="${encodeURIComponent(JSON.stringify(fallbacks))}" alt="${esc(name)}"><strong style="color:var(--green);">${esc(num)}</strong><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(name)}</span></span>${renderCardFlagsHtml(getBadgesForPlayer(name, badgeMap))}</div>`; }).join('')
-    : `<div class="player-row"><span style="color:var(--muted);">Hakuna wachezaji wa akiba (${esc(labelTeam)})</span></div>`;
-  if (!hStarters.length && !aStarters.length && !hPlayers.length && !aPlayers.length) return `<div class="stat-row"><span>Lineups rasmi hazijatolewa kwa mechi hii bado.</span><strong>-</strong></div>`;
+  const renderSubList = (subs, labelTeam) => {
+    if (!subs.length) return `<div class="player-row"><span style="color:var(--muted);">Hakuna wachezaji wa akiba (${esc(labelTeam)})</span></div>`;
+    return subs.map(p => {
+      const num = p.jersey || '-', name = p.athlete?.displayName || p.athlete?.shortName || '-';
+      const { primary, fallbacks } = resolvePlayerPhoto(p);
+      return `<div class="player-row"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><img class="sub-mini-pic" src="${esc(primary)}" data-fallbacks="${encodeURIComponent(JSON.stringify(fallbacks))}" alt="${esc(name)}"><strong style="color:var(--green);">${esc(num)}</strong><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(name)}</span></span>${renderCardFlagsHtml(getBadgesForPlayer(name, badgeMap))}</div>`;
+    }).join('');
+  };
+  if (!hStarters.length && !aStarters.length && !hPlayers.length && !aPlayers.length) {
+    return `<div class="stat-row"><span>Lineups rasmi hazijatolewa kwa mechi hii bado.</span><strong>-</strong></div>`;
+  }
   return `
-    <div class="pitch-header-bar"><span><strong style="color:var(--green);">${esc(match.home)}</strong> <span class="formation-badge">${esc(homeFormation)}</span></span><span><span class="formation-badge">${esc(awayFormation)}</span> <strong style="color:var(--blue);">${esc(match.away)}</strong></span></div>
-    <div class="landscape-pitch"><div class="pitch-penalty-left"></div><div class="pitch-goal-left"></div><div class="pitch-penalty-right"></div><div class="pitch-goal-right"></div><div class="pitch-center-circle"></div>
+    <div class="pitch-header-bar">
+      <span><strong style="color:var(--green);">${esc(match.home)}</strong> <span class="formation-badge">${esc(homeFormation)}</span></span>
+      <span><span class="formation-badge">${esc(awayFormation)}</span> <strong style="color:var(--blue);">${esc(match.away)}</strong></span>
+    </div>
+    <div class="landscape-pitch">
+      <div class="pitch-penalty-left"></div><div class="pitch-goal-left"></div>
+      <div class="pitch-penalty-right"></div><div class="pitch-goal-right"></div>
+      <div class="pitch-center-circle"></div>
       <div class="pitch-half-side"><div class="pitch-side-label"><span>${esc(match.home)}</span><span>${esc(homeFormation)}</span></div><div class="pitch-lines-row">${renderCols(hCols) || `<div style="font-size:11px;color:#fff;">Lineup haijatoka bado</div>`}</div></div>
       <div class="pitch-midline"></div>
       <div class="pitch-half-side"><div class="pitch-side-label"><span>${esc(awayFormation)}</span><span>${esc(match.away)}</span></div><div class="pitch-lines-row">${renderCols(aCols) || `<div style="font-size:11px;color:#fff;">Lineup haijatoka bado</div>`}</div></div>
     </div>
-    <div class="lineup-grid"><div class="lineup-col"><div style="font-size:12px;font-weight:800;color:var(--green);margin-bottom:6px;">Subs • ${esc(match.home)}</div>${renderSubList(hSubs, match.home)}</div><div class="lineup-col"><div style="font-size:12px;font-weight:800;color:var(--blue);margin-bottom:6px;">Subs • ${esc(match.away)}</div>${renderSubList(aSubs, match.away)}</div></div>`;
+    <div class="lineup-grid">
+      <div class="lineup-col"><div style="font-size:12px;font-weight:800;color:var(--green);margin-bottom:6px;">Subs • ${esc(match.home)}</div>${renderSubList(hSubs, match.home)}</div>
+      <div class="lineup-col"><div style="font-size:12px;font-weight:800;color:var(--blue);margin-bottom:6px;">Subs • ${esc(match.away)}</div>${renderSubList(aSubs, match.away)}</div>
+    </div>`;
 }
 function getEventBadgeInfo(typeText = '') {
   const t = String(typeText).toLowerCase();
@@ -1864,34 +1928,56 @@ function getEventBadgeInfo(typeText = '') {
 }
 function renderFormattedEvents(keyEvents, match) {
   const panel = $('md-panel-events');
-  if (!Array.isArray(keyEvents) || !keyEvents.length || match.status === 'UPCOMING') { panel.innerHTML = `<div class="stat-row"><span>Match Events</span><strong>-</strong></div>`; return; }
+  if (!Array.isArray(keyEvents) || !keyEvents.length || match.status === 'UPCOMING') {
+    panel.innerHTML = `<div class="stat-row"><span>Match Events</span><strong>-</strong></div>`;
+    return;
+  }
   panel.innerHTML = keyEvents.map(ev => {
-    const min = ev.clock?.displayValue || '-', info = getEventBadgeInfo(ev.type?.text || ev.text || 'Event'), who = ev.participants?.[0]?.athlete?.displayName || ev.text || '-', teamId = ev.team?.id;
-    const teamLabel = (teamId && match.homeTeamId && String(teamId) === String(match.homeTeamId)) ? match.home : (teamId && match.awayTeamId && String(teamId) === String(match.awayTeamId)) ? match.away : '';
+    const min = ev.clock?.displayValue || '-', info = getEventBadgeInfo(ev.type?.text || ev.text || 'Event'), who = ev.participants?.[0]?.athlete?.displayName || ev.text || '-';
+    const teamId = ev.team?.id;
+    const teamLabel = (teamId && match.homeTeamId && String(teamId) === String(match.homeTeamId)) ? match.home
+      : (teamId && match.awayTeamId && String(teamId) === String(match.awayTeamId)) ? match.away : '';
     return `<div class="event-item"><div class="event-left"><span class="event-min">${esc(min)}</span><div class="event-main"><span class="event-type"><i class="fa-solid ${info.icon}" style="color:${info.color};"></i><span>${esc(info.label)}</span></span><span class="event-who">${esc(who)}</span></div></div>${teamLabel ? `<span class="event-team-tag">${esc(teamLabel)}</span>` : ''}</div>`;
   }).join('');
 }
 function parseStatValue(teamsArr, homeId, awayId, statNames) {
-  const homeObj = teamsArr.find(t => String(t.team?.id) === String(homeId)) || teamsArr[0], awayObj = teamsArr.find(t => String(t.team?.id) === String(awayId)) || teamsArr[1];
-  const findVal = obj => { const found = (obj?.statistics || []).find(s => statNames.includes(String(s.name || '').toLowerCase())); return found && found.displayValue !== undefined && found.displayValue !== '' ? found.displayValue : '-'; };
+  const homeObj = teamsArr.find(t => String(t.team?.id) === String(homeId)) || teamsArr[0];
+  const awayObj = teamsArr.find(t => String(t.team?.id) === String(awayId)) || teamsArr[1];
+  const findVal = obj => {
+    const found = (obj?.statistics || []).find(s => statNames.includes(String(s.name || '').toLowerCase()));
+    return found && found.displayValue !== undefined && found.displayValue !== '' ? found.displayValue : '-';
+  };
   return [findVal(homeObj), findVal(awayObj)];
 }
 function extractStandingsRows(json) {
   const groups = [];
-  const walk = node => { if (!node || typeof node !== 'object') return; if (Array.isArray(node.standings?.entries)) groups.push(node.standings.entries); if (Array.isArray(node.entries)) groups.push(node.entries); Object.values(node).forEach(v => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') walk(v); }); };
+  const walk = node => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node.standings?.entries)) groups.push(node.standings.entries);
+    if (Array.isArray(node.entries)) groups.push(node.entries);
+    Object.values(node).forEach(v => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') walk(v); });
+  };
   walk(json);
   const entries = groups.find(g => g.length > 0) || [];
-  const getStat = (stats, names) => { const hit = (stats || []).find(s => names.includes(String(s.name || s.abbreviation || s.type || '').toLowerCase())); return hit ? (hit.displayValue ?? hit.value ?? '-') : '-'; };
+  const getStat = (stats, names) => {
+    const hit = (stats || []).find(s => names.includes(String(s.name || s.abbreviation || s.type || '').toLowerCase()));
+    return hit ? (hit.displayValue ?? hit.value ?? '-') : '-';
+  };
   return entries.map((en, i) => {
-    const stats = en.stats || [], rankVal = getStat(stats, ['rank', 'playoffseed']) !== '-' ? getStat(stats, ['rank', 'playoffseed']) : (en.note?.rank || i + 1);
-    return { pos: String(rankVal), team: en.team?.displayName || en.team?.shortDisplayName || en.team?.name || 'Team', logo: en.team?.logos?.[0]?.href || '', p: getStat(stats, ['gamesplayed', 'gp']), w: getStat(stats, ['wins', 'w']), d: getStat(stats, ['ties', 'draws', 'd']), l: getStat(stats, ['losses', 'l']), gd: getStat(stats, ['pointdifferential', 'goaldifference', 'gd']), pts: getStat(stats, ['points', 'pts']) };
+    const stats = en.stats || [];
+    const rankVal = getStat(stats, ['rank', 'playoffseed']) !== '-' ? getStat(stats, ['rank', 'playoffseed']) : (en.note?.rank || i + 1);
+    return {
+      pos: String(rankVal), team: en.team?.displayName || en.team?.shortDisplayName || en.team?.name || 'Team',
+      logo: en.team?.logos?.[0]?.href || '', p: getStat(stats, ['gamesplayed', 'gp']), w: getStat(stats, ['wins', 'w']),
+      d: getStat(stats, ['ties', 'draws', 'd']), l: getStat(stats, ['losses', 'l']), gd: getStat(stats, ['pointdifferential', 'goaldifference', 'gd']),
+      pts: getStat(stats, ['points', 'pts'])
+    };
   });
 }
 async function loadAndRenderStandings(match) {
   const panel = $('md-panel-table');
   if (!match.leagueSlug) { panel.innerHTML = `<div class="stat-row"><span>Full Table haipatikani kwa ligi hii kwa sasa.</span><strong>-</strong></div>`; return; }
   if (standingsCache.has(match.leagueSlug)) { renderStandingsTable(panel, standingsCache.get(match.leagueSlug), match); return; }
-  if (!isOnline()) { panel.innerHTML = `<div class="stat-row"><span>Upo offline — Table itapakuliwa internet ikirudi.</span><strong>-</strong></div>`; return; }
   panel.innerHTML = `<div class="stat-row"><span>Inapakua msimamo kamili (Full Table)...</span><strong>...</strong></div>`;
   try {
     const res = await fetch(LS_APIS.espnStandings(match.leagueSlug));
@@ -1907,8 +1993,11 @@ function renderStandingsTable(panel, rows, match) {
   if (!Array.isArray(rows) || !rows.length) { panel.innerHTML = `<div class="stat-row"><span>Hakuna msimamo kamili (Full Table) uliopatikana.</span><strong>-</strong></div>`; return; }
   const hNorm = String(match.home || '').toLowerCase(), aNorm = String(match.away || '').toLowerCase();
   panel.innerHTML = `<div class="standings-wrap"><table class="standings-table"><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead><tbody>${
-    rows.map(r => { const tNorm = String(r.team || '').toLowerCase(); const isMatchTeam = (hNorm && tNorm.includes(hNorm)) || (aNorm && tNorm.includes(aNorm));
-      return `<tr class="${isMatchTeam ? 'highlight-team' : ''}"><td><strong>${esc(r.pos)}</strong></td><td><div class="standings-team-cell">${r.logo ? `<img src="${esc(r.logo)}" alt="" onerror="this.style.display='none'">` : ''}<span>${esc(r.team)}</span></div></td><td>${esc(r.p)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td>${esc(r.gd)}</td><td><strong style="color:var(--green);">${esc(r.pts)}</strong></td></tr>`; }).join('')
+    rows.map(r => {
+      const tNorm = String(r.team || '').toLowerCase();
+      const isMatchTeam = (hNorm && tNorm.includes(hNorm)) || (aNorm && tNorm.includes(aNorm));
+      return `<tr class="${isMatchTeam ? 'highlight-team' : ''}"><td><strong>${esc(r.pos)}</strong></td><td><div class="standings-team-cell">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ''}<span>${esc(r.team)}</span></div></td><td>${esc(r.p)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td>${esc(r.gd)}</td><td><strong style="color:var(--green);">${esc(r.pts)}</strong></td></tr>`;
+    }).join('')
   }</tbody></table></div>`;
 }
 async function openMatchDetail(matchId) {
@@ -1918,9 +2007,9 @@ async function openMatchDetail(matchId) {
   const screen = $('match-detail-screen'), isUpcoming = match.status === 'UPCOMING';
   $('md-league').textContent = match.league;
   $('md-banner').innerHTML = `
-    <div class="md-team">${match.homeLogo ? `<img src="${esc(match.homeLogo)}" alt="" onerror="this.style.display='none'">` : ''}<span>${esc(match.home)}</span></div>
+    <div class="md-team">${match.homeLogo ? `<img src="${esc(match.homeLogo)}" alt="">` : ''}<span>${esc(match.home)}</span></div>
     <div><div class="md-score">${isUpcoming ? '- - -' : `${match.hs} - ${match.as}`}</div><div class="md-status">${esc(match.status === 'FINISHED' ? 'FT' : match.status)} • ${esc(match.time)}</div></div>
-    <div class="md-team">${match.awayLogo ? `<img src="${esc(match.awayLogo)}" alt="" onerror="this.style.display='none'">` : ''}<span>${esc(match.away)}</span></div>`;
+    <div class="md-team">${match.awayLogo ? `<img src="${esc(match.awayLogo)}" alt="">` : ''}<span>${esc(match.away)}</span></div>`;
   renderStatsRows(isUpcoming, []);
   $('md-panel-lineups').innerHTML = `<div class="stat-row"><span>Lineups</span><strong>-</strong></div>`;
   $('md-panel-events').innerHTML = `<div class="stat-row"><span>Events</span><strong>-</strong></div>`;
@@ -1928,16 +2017,21 @@ async function openMatchDetail(matchId) {
   selectDetailTab('stats');
   screen.classList.add('open');
   loadAndRenderStandings(match);
-  if (isOnline() && match.source === 'espn' && match.leagueSlug && match.eventId) {
+  if (match.source === 'espn' && match.leagueSlug && match.eventId) {
     try {
       const res = await fetch(LS_APIS.espnSummary(match.leagueSlug, match.eventId));
       if (res.ok) {
-        const summary = await res.json(), comp = summary.header?.competitions?.[0];
-        const homeTeamId = comp?.competitors?.find(c => c.homeAway === 'home')?.team?.id, awayTeamId = comp?.competitors?.find(c => c.homeAway === 'away')?.team?.id;
+        const summary = await res.json();
+        const comp = summary.header?.competitions?.[0];
+        const homeTeamId = comp?.competitors?.find(c => c.homeAway === 'home')?.team?.id;
+        const awayTeamId = comp?.competitors?.find(c => c.homeAway === 'away')?.team?.id;
         match.homeTeamId = homeTeamId; match.awayTeamId = awayTeamId;
         renderStatsRows(isUpcoming, summary.boxscore?.teams || [], homeTeamId, awayTeamId);
-        const keyEvents = summary.keyEvents || comp?.details || [], badgeMap = buildPlayerBadgesFromEvents(keyEvents), rosters = summary.rosters || [];
-        const homeRoster = rosters.find(r => String(r.team?.id) === String(homeTeamId)) || rosters[0], awayRoster = rosters.find(r => String(r.team?.id) === String(awayTeamId)) || rosters[1];
+        const keyEvents = summary.keyEvents || comp?.details || [];
+        const badgeMap = buildPlayerBadgesFromEvents(keyEvents);
+        const rosters = summary.rosters || [];
+        const homeRoster = rosters.find(r => String(r.team?.id) === String(homeTeamId)) || rosters[0];
+        const awayRoster = rosters.find(r => String(r.team?.id) === String(awayTeamId)) || rosters[1];
         const lineupsPanel = $('md-panel-lineups');
         lineupsPanel.innerHTML = renderPitchAndLineups(match, homeRoster, awayRoster, homeRoster?.formation || comp?.formation || '-', awayRoster?.formation || comp?.formation || '-', badgeMap);
         applyAllLineupPhotoFallbacks(lineupsPanel);
@@ -1947,7 +2041,10 @@ async function openMatchDetail(matchId) {
   }
 }
 function renderStatsRows(isUpcoming, boxTeams, homeId, awayId) {
-  const metrics = [['Possession (%)', ['possessionpct']], ['Shots', ['totalshots']], ['Shots on Target', ['shotsontarget']], ['Corners', ['woncorners']], ['Fouls', ['foulscommitted']], ['Yellow Cards', ['yellowcards']], ['Red Cards', ['redcards']]];
+  const metrics = [
+    ['Possession (%)', ['possessionpct']], ['Shots', ['totalshots']], ['Shots on Target', ['shotsontarget']],
+    ['Corners', ['woncorners']], ['Fouls', ['foulscommitted']], ['Yellow Cards', ['yellowcards']], ['Red Cards', ['redcards']]
+  ];
   $('md-panel-stats').innerHTML = metrics.map(([label, keys]) => {
     const [hv, av] = (!isUpcoming && boxTeams.length) ? parseStatValue(boxTeams, homeId, awayId, keys) : ['-', '-'];
     return `<div class="stat-row"><strong style="color:var(--green);">${esc(hv)}</strong><span style="color:var(--muted);font-weight:700;">${label}</span><strong style="color:var(--blue);">${esc(av)}</strong></div>`;
@@ -1961,118 +2058,17 @@ function selectDetailTab(tab) {
   });
 }
 
-/* WHEN INTERNET RETURNS, UPDATE CACHED DATA AUTOMATICALLY */
-addEventListener('online', () => {
-  toast('Internet imerudi — inasasisha...');
-  refreshLanInfo();
-  loadSlip(false);
-  loadNews();
-  loadUpdates();
-  loadLivescores(false);
-});
-addEventListener('offline', () => {
-  toast('Upo offline — data zilizohifadhiwa zinaendelea');
-  refreshLanInfo();
-});
-
 /* START */
 setLang(lang);
 initEqUi();
-syncPlayModeUi();
-renderShareQueue();
-refreshLanInfo();
 loadV(false); loadA(false); loadStatus(false); renderV(); renderA(); renderS();
 loadSlip(false); loadNews(); loadUpdates(); loadLivescores(false);
 let curDay = today();
 setInterval(() => {
   if (today() !== curDay) { curDay = today(); sd = curDay; }
-  if (!isOnline() || document.hidden) return;
   loadSlip(false);
-  loadLivescores(false);
+  if (!document.hidden) loadLivescores(false);
 }, 6e4);
-
-(function initRealOddsBox(){
-  const inp = document.getElementById('mk-odds-apikey');
-  if (inp) {
-    inp.value = localStorage.getItem('mk_real_odds_key') || '';
-    inp.addEventListener('change', () => localStorage.setItem('mk_real_odds_key', inp.value.trim()));
-  }
-})();
-
-async function loadRealOddsAndMikeka() {
-  const box = document.getElementById('mk-daily-mikeka');
-  const keyInp = document.getElementById('mk-odds-apikey');
-  const sportSel = document.getElementById('mk-odds-sport');
-  const apiKey = (keyInp ? keyInp.value : localStorage.getItem('mk_real_odds_key') || '').trim();
-  const sport = sportSel ? sportSel.value : 'soccer_epl';
-  if (apiKey) localStorage.setItem('mk_real_odds_key', apiKey);
-  if (!apiKey) {
-    if (box) box.innerHTML = '<div style="font-size:12.5px;color:#e11d48;font-weight:700">Hakuna API Key. Weka Odds API Key kwanza.</div>';
-    return;
-  }
-  if (box) box.innerHTML = '<div style="font-size:12.5px;color:var(--muted)">Inavuta odds halisi...</div>';
-  try {
-    const url = `https://api.the-odds-api.com/v4/sports/${encodeURIComponent(sport)}/odds/?apiKey=${encodeURIComponent(apiKey)}&regions=eu,uk&markets=h2h&oddsFormat=decimal`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const matches = await res.json();
-    if (!Array.isArray(matches) || !matches.length) {
-      if (box) box.innerHTML = '<div style="font-size:12.5px;color:var(--muted)">Hakuna mechi za odds zilizorudi kwa ligi hii leo.</div>';
-      return;
-    }
-    const picks = [];
-    for (const m of matches) {
-      const bm = (m.bookmakers && m.bookmakers[0]) || null;
-      const mkt = bm && bm.markets && bm.markets.find(x => x.key === 'h2h');
-      if (!mkt || !Array.isArray(mkt.outcomes) || !mkt.outcomes.length) continue;
-      // Chagua chaguo lenye odd ya chini/salama zaidi kwa mkeka wa kila siku
-      const sorted = [...mkt.outcomes].filter(o => typeof o.price === 'number').sort((a, b) => a.price - b.price);
-      if (!sorted.length) continue;
-      const best = sorted[0];
-      picks.push({
-        match: `${m.home_team} vs ${m.away_team}`,
-        pick: best.name,
-        odd: best.price,
-        time: m.commence_time ? new Date(m.commence_time).toLocaleString() : ''
-      });
-    }
-    const topPicks = picks.slice(0, 6);
-    const totalOdd = topPicks.reduce((acc, p) => acc * p.odd, 1);
-    if (box) {
-      box.innerHTML = `
-        <div style="font-size:13px;font-weight:800;margin-bottom:6px">Mkeka wa Leo (${topPicks.length} mechi • Total Odd: ${totalOdd.toFixed(2)})</div>
-        ${topPicks.map(p => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px">
-            <div style="min-width:0;padding-right:8px">
-              <div style="font-weight:700">${p.match}</div>
-              <small style="color:var(--muted)">Pick: <b>${p.pick}</b> • ${p.time}</small>
-            </div>
-            <span style="font-weight:800;color:var(--green)">@${p.odd.toFixed(2)}</span>
-          </div>
-        `).join('')}
-      `;
-    }
-  } catch (err) {
-    if (box) box.innerHTML = `<div style="font-size:12.5px;color:#e11d48;font-weight:700">Imeshindwa kuvuta odds: ${err.message}</div>`;
-  }
-}
-
-/* RESTORED ORIGINAL APIs: NEWS, ODDS, LIVESCORE & FIREBASE */
-const RESTORED_APIS = {
-  oddsKey: "5dacfa9e32458a9bb918d11f811d88cc",
-  newsKey: "pub_c76f41a58e954c7cb2718fb6099bec72",
-  firebaseDbUrl: "https://moby-42aca-default-rtdb.firebaseio.com",
-  espnScoreboard: (slug, ymd) => `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ymd}`,
-  espnSummary: (slug, eventId) => `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/summary?event=${eventId}`,
-  espnStandings: (slug) => `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/standings`,
-  tsdbDay: (isoDate) => `https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=${encodeURIComponent(isoDate)}&s=Soccer`,
-  tsdbNext: (leagueId) => `https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=${leagueId}`,
-  tsdbPast: (leagueId) => `https://www.thesportsdb.com/api/v1/json/3/eventspastleague.php?id=${leagueId}`,
-  openLiga: (leagueId) => `https://api.openligadb.de/getmatchdata/${leagueId}`,
-  oddsSports: (sport) => `https://api.the-odds-api.com/v4/sports/${sport}/odds/?regions=eu,uk&markets=h2h,totals&oddsFormat=decimal&apiKey=${encodeURIComponent("5dacfa9e32458a9bb918d11f811d88cc")}`,
-  oddsScores: (sport) => `https://api.the-odds-api.com/v4/sports/${sport}/scores/?daysFrom=3&apiKey=${encodeURIComponent("5dacfa9e32458a9bb918d11f811d88cc")}`,
-  newsLatest: (q) => `https://newsdata.io/api/1/latest?apikey=${encodeURIComponent("pub_c76f41a58e954c7cb2718fb6099bec72")}&q=${encodeURIComponent(q)}`
-};
 </script>
 </body>
 </html>
