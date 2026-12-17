@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MICKSTER VAULT</title>
+<title>MICKY</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
 <style>
@@ -237,6 +237,46 @@ a{color:inherit;text-decoration:none}
 .micky-btn{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12.5px;font-weight:700}
 .micky-btn.on{background:var(--green);color:#fff;border-color:var(--green)}
 .micky-btn.danger{color:#e11d48;border-color:rgba(225,29,72,.35)}
+
+/* MICKY UI ENHANCEMENTS: BIGGER POPUP, COVER, SLIP COMING SOON & CONTROLS */
+.micky-player-modal{
+  position:fixed;inset:0;z-index:99999;
+  background:rgba(8,12,20,.78);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:14px;
+}
+.micky-player-modal.open{display:flex;}
+.micky-player-card{
+  width:100%;max-width:430px;max-height:92vh;overflow-y:auto;
+  background:var(--card,#141923);color:var(--text,#fff);
+  border:1px solid rgba(255,255,255,.12);border-radius:26px;
+  padding:20px 18px 24px;box-shadow:0 24px 60px rgba(0,0,0,.55);
+  text-align:center;
+}
+.micky-cover-hero{
+  width:210px;height:210px;max-width:68vw;max-height:68vw;
+  border-radius:24px;object-fit:cover;display:block;
+  margin:10px auto 14px;box-shadow:0 14px 34px rgba(0,0,0,.45);
+  border:2px solid rgba(255,255,255,.14);
+}
+.micky-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0;}
+.micky-chip{
+  background:rgba(255,255,255,.08);color:inherit;
+  border:1px solid rgba(255,255,255,.14);border-radius:14px;
+  padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;
+}
+.micky-chip.primary{background:#16a34a;color:#fff;border-color:#16a34a;}
+.micky-chip.active{background:#2563eb;color:#fff;border-color:#2563eb;}
+.micky-chip.danger{background:rgba(225,29,72,.16);color:#fb7185;border-color:rgba(225,29,72,.4);}
+.micky-slip-teaser{
+  margin:14px 10px;padding:22px 18px;border-radius:22px;
+  background:linear-gradient(135deg,rgba(37,99,235,.22),rgba(22,163,74,.20));
+  border:1px solid rgba(255,255,255,.16);text-align:center;
+}
+.micky-slip-badge{
+  display:inline-block;padding:5px 12px;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:.8px;
+  background:#16a34a;color:#fff;margin-bottom:10px;
+}
 </style>
 </head>
 <body>
@@ -2475,6 +2515,537 @@ setInterval(() => {
     syncMediaSession();
   }, 1500);
 })();
+</script>
+<script>
+
+/* MICKY FULL FEATURE LAYER: POPUP PLAYER, MODES, FAV/DELETE, LOCKSCREEN, EN/SW, BET NAV & SLIP */
+(function(){
+  if (window.__MICKY_LAYER_LOADED__) return;
+  window.__MICKY_LAYER_LOADED__ = true;
+
+  const K_LANG = 'micky_lang';
+  const K_MODE = 'micky_repeat_loop_mode'; // off | repeat_one | loop_all | loop_repeat
+  const K_FAVS = 'micky_fav_songs';
+  const K_FAV_ONLY = 'micky_fav_playlist_mode';
+
+  let lang = localStorage.getItem(K_LANG);
+  if (!lang) {
+    lang = 'en';
+    localStorage.setItem(K_LANG, 'en');
+  }
+
+  const MODES = ['off', 'repeat_one', 'loop_all', 'loop_repeat'];
+  let mode = localStorage.getItem(K_MODE) || 'off';
+  if (!MODES.includes(mode)) mode = 'off';
+
+  let favs = [];
+  try { favs = JSON.parse(localStorage.getItem(K_FAVS) || '[]'); } catch (_) { favs = []; }
+  let favPlaylistOnly = localStorage.getItem(K_FAV_ONLY) === '1';
+
+  const TXT = {
+    en: {
+      appName: 'MICKY',
+      home: 'Home', news: 'News', live: 'Live Score', betting: 'Betting', slip: 'Slip', tools: 'Tools', settings: 'Settings',
+      langTitle: 'App Language', langSub: 'English is default worldwide • Switch anytime',
+      enLabel: 'English', swLabel: 'Kiswahili',
+      play: 'Play', pause: 'Pause', next: 'Next', prev: 'Prev',
+      fav: 'Favorite', favList: 'Favorite Playlist', allList: 'All Songs', del: 'Delete',
+      modeOff: 'Mode: Normal',
+      modeRepeatOne: 'Mode: Repeat One',
+      modeLoopAll: 'Mode: Loop All',
+      modeLoopRepeat: 'Mode: Loop + Repeat',
+      slipBadge: 'COMING SOON',
+      slipTitle: 'MICKY Smart Slip Is Almost Here!',
+      slipDesc: 'Get ready for fast match picks, instant odds tracking, and one-tap slip builders crafted for MICKY users worldwide.',
+      slipSub: 'Stay tuned — big drop coming soon!'
+    },
+    sw: {
+      appName: 'MICKY',
+      home: 'Nyumbani', news: 'Habari', live: 'Matokeo Live', betting: 'Betting', slip: 'Slip', tools: 'Zana', settings: 'Mipangilio',
+      langTitle: 'Lugha ya App', langSub: 'Kiingereza ni chaguo-msingi • Badili muda wowote',
+      enLabel: 'English', swLabel: 'Kiswahili',
+      play: 'Cheza', pause: 'Simamisha', next: 'Inayofuata', prev: 'Iliyopita',
+      fav: 'Pendwa', favList: 'Playlist Pendwa', allList: 'Nyimbo Zote', del: 'Futa',
+      modeOff: 'Hali: Kawaida',
+      modeRepeatOne: 'Hali: Rudia Wimbo Mmoja',
+      modeLoopAll: 'Hali: Zungusha Zote',
+      modeLoopRepeat: 'Hali: Loop + Rudia',
+      slipBadge: 'INAKUJA HIVI KARIBUNI',
+      slipTitle: 'MICKY Smart Slip Inakaribia Kabisa!',
+      slipDesc: 'Jitayarishe kwa uchambuzi wa haraka, ufuatiliaji wa odds, na mfumo mpya wa slip uliotengenezwa mahsusi kwa watumiaji wa MICKY.',
+      slipSub: 'Kaa tayari — uzinduzi unakuja hivi karibuni!'
+    }
+  };
+
+  const t = (key) => (TXT[lang] && TXT[lang][key]) || TXT.en[key] || key;
+
+  function findTracksArray(){
+    for (const k of ['tracks', 'songs', 'musicList', 'playlist', 'audioList', 'A']) {
+      if (Array.isArray(window[k]) && window[k].length && typeof window[k][0] === 'object') {
+        return { key: k, arr: window[k] };
+      }
+    }
+    return { key: null, arr: [] };
+  }
+
+  function trackId(item, idx){
+    if (!item) return String(idx);
+    return String(item.id || item.url || item.src || item.title || item.name || idx);
+  }
+
+  function trackTitle(item, idx){
+    if (!item) return `Track ${idx + 1}`;
+    return item.title || item.name || item.label || `Track ${idx + 1}`;
+  }
+
+  function trackCover(item){
+    if (!item) return '';
+    return item.cover || item.artwork || item.img || item.image || item.thumb || item.thumbnail || '';
+  }
+
+  function getAudio(){
+    return document.querySelector('audio') || window.__mickyAudio || null;
+  }
+
+  function getCurrentIndex(){
+    for (const k of ['currentTrackIndex', 'curTrack', 'currentIdx', 'curIdx', 'curA', 'audioIndex']) {
+      if (typeof window[k] === 'number' && window[k] >= 0) return window[k];
+    }
+    return 0;
+  }
+
+  function setCurrentIndex(idx){
+    for (const k of ['currentTrackIndex', 'curTrack', 'currentIdx', 'curIdx', 'curA', 'audioIndex']) {
+      if (typeof window[k] === 'number') window[k] = idx;
+    }
+  }
+
+  function playTrackAt(idx){
+    const { arr } = findTracksArray();
+    if (!arr.length) return;
+    const safeIdx = ((idx % arr.length) + arr.length) % arr.length;
+    setCurrentIndex(safeIdx);
+    const item = arr[safeIdx];
+    const au = getAudio();
+
+    for (const fnName of ['playTrack', 'playAudio', 'playSong', 'selectTrack', 'playA', 'loadTrack']) {
+      if (typeof window[fnName] === 'function') {
+        try {
+          window[fnName](safeIdx);
+          setTimeout(() => { updatePopupUI(); syncLockScreen(); }, 80);
+          return;
+        } catch (_) {}
+      }
+    }
+
+    const src = item && (item.url || item.src || item.audio || item.file);
+    if (au && src) {
+      au.src = src;
+      au.play().catch(() => {});
+    }
+    updatePopupUI();
+    syncLockScreen();
+  }
+
+  function ensureModal(){
+    if (document.getElementById('micky-player-modal')) return;
+    const modal = document.createElement('div');
+    modal.id = 'micky-player-modal';
+    modal.className = 'micky-player-modal';
+    modal.innerHTML = `
+      <div class="micky-player-card" onclick="event.stopPropagation()">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span style="font-weight:800;font-size:15px">MICKY</span>
+          <button type="button" id="micky-fav-pl-btn" class="micky-chip">${t('allList')}</button>
+          <button type="button" id="micky-close-modal" class="micky-chip">✕</button>
+        </div>
+        <img id="micky-hero-img" class="micky-cover-hero" src="" alt="Cover">
+        <div id="micky-hero-title" style="font-size:18px;font-weight:800;margin-bottom:4px">MICKY Audio</div>
+        <div id="micky-hero-sub" style="font-size:12px;opacity:.75;margin-bottom:10px">MICKY</div>
+        <input id="micky-seek" type="range" min="0" max="100" value="0" style="width:100%;accent-color:#16a34a">
+        <div class="micky-row">
+          <button type="button" id="micky-prev-btn" class="micky-chip">⏮ ${t('prev')}</button>
+          <button type="button" id="micky-play-btn" class="micky-chip primary">▶ ${t('play')}</button>
+          <button type="button" id="micky-next-btn" class="micky-chip">⏭ ${t('next')}</button>
+        </div>
+        <div class="micky-row">
+          <button type="button" id="micky-mode-btn" class="micky-chip">${t('modeOff')}</button>
+          <button type="button" id="micky-fav-btn" class="micky-chip">♥ ${t('fav')}</button>
+          <button type="button" id="micky-del-btn" class="micky-chip danger">🗑 ${t('del')}</button>
+        </div>
+      </div>
+    `;
+    modal.addEventListener('click', () => modal.classList.remove('open'));
+    document.body.appendChild(modal);
+
+    document.getElementById('micky-close-modal').onclick = () => modal.classList.remove('open');
+    document.getElementById('micky-play-btn').onclick = () => {
+      const au = getAudio();
+      if (!au) return;
+      if (au.paused) au.play().catch(() => {});
+      else au.pause();
+      setTimeout(() => { updatePopupUI(); syncLockScreen(); }, 60);
+    };
+    document.getElementById('micky-next-btn').onclick = () => {
+      const { arr } = findTracksArray();
+      if (!arr.length) return;
+      let next = getCurrentIndex() + 1;
+      if (next >= arr.length) {
+        if (mode === 'loop_all' || mode === 'loop_repeat') next = 0;
+        else return;
+      }
+      playTrackAt(next);
+    };
+    document.getElementById('micky-prev-btn').onclick = () => {
+      const { arr } = findTracksArray();
+      if (!arr.length) return;
+      let prev = getCurrentIndex() - 1;
+      if (prev < 0) {
+        if (mode === 'loop_all' || mode === 'loop_repeat') prev = arr.length - 1;
+        else prev = 0;
+      }
+      playTrackAt(prev);
+    };
+    document.getElementById('micky-mode-btn').onclick = () => {
+      const i = MODES.indexOf(mode);
+      mode = MODES[(i + 1) % MODES.length];
+      localStorage.setItem(K_MODE, mode);
+      const au = getAudio();
+      if (au) au.loop = (mode === 'repeat_one' || mode === 'loop_repeat');
+      updatePopupUI();
+    };
+    document.getElementById('micky-fav-btn').onclick = () => {
+      const { arr } = findTracksArray();
+      const idx = getCurrentIndex();
+      if (!arr[idx]) return;
+      const id = trackId(arr[idx], idx);
+      if (favs.includes(id)) favs = favs.filter(x => x !== id);
+      else favs.push(id);
+      localStorage.setItem(K_FAVS, JSON.stringify(favs));
+      updatePopupUI();
+    };
+    document.getElementById('micky-fav-pl-btn').onclick = () => {
+      favPlaylistOnly = !favPlaylistOnly;
+      localStorage.setItem(K_FAV_ONLY, favPlaylistOnly ? '1' : '0');
+      updatePopupUI();
+    };
+    document.getElementById('micky-del-btn').onclick = () => {
+      const { arr } = findTracksArray();
+      const idx = getCurrentIndex();
+      if (!arr.length || !arr[idx]) return;
+      const id = trackId(arr[idx], idx);
+      favs = favs.filter(x => x !== id);
+      localStorage.setItem(K_FAVS, JSON.stringify(favs));
+      arr.splice(idx, 1);
+      for (const fn of ['saveTracks', 'saveAudio', 'saveA', 'renderTracks', 'renderAudio', 'renderPlaylist']) {
+        if (typeof window[fn] === 'function') {
+          try { window[fn](); } catch (_) {}
+        }
+      }
+      if (arr.length) playTrackAt(idx % arr.length);
+      else {
+        const au = getAudio();
+        if (au) { au.pause(); au.removeAttribute('src'); }
+        modal.classList.remove('open');
+      }
+      updatePopupUI();
+    };
+    document.getElementById('micky-seek').oninput = (e) => {
+      const au = getAudio();
+      if (au && au.duration > 0) {
+        au.currentTime = (Number(e.target.value) / 100) * au.duration;
+      }
+    };
+  }
+
+  function openPopupAt(idx){
+    ensureModal();
+    if (typeof idx === 'number' && idx >= 0) {
+      playTrackAt(idx);
+    }
+    updatePopupUI();
+    document.getElementById('micky-player-modal').classList.add('open');
+  }
+
+  function updatePopupUI(){
+    ensureModal();
+    const { arr } = findTracksArray();
+    const idx = getCurrentIndex();
+    const item = arr[idx] || {};
+    const au = getAudio();
+
+    const img = document.getElementById('micky-hero-img');
+    const title = document.getElementById('micky-hero-title');
+    const playBtn = document.getElementById('micky-play-btn');
+    const modeBtn = document.getElementById('micky-mode-btn');
+    const favBtn = document.getElementById('micky-fav-btn');
+    const favPlBtn = document.getElementById('micky-fav-pl-btn');
+    const prevBtn = document.getElementById('micky-prev-btn');
+    const nextBtn = document.getElementById('micky-next-btn');
+    const delBtn = document.getElementById('micky-del-btn');
+
+    if (img) {
+      const c = trackCover(item);
+      if (c) img.src = c;
+    }
+    if (title) title.textContent = trackTitle(item, idx);
+    if (playBtn) {
+      const paused = au ? au.paused : true;
+      playBtn.textContent = paused ? `▶ ${t('play')}` : `⏸ ${t('pause')}`;
+    }
+    if (prevBtn) prevBtn.textContent = `⏮ ${t('prev')}`;
+    if (nextBtn) nextBtn.textContent = `⏭ ${t('next')}`;
+    if (delBtn) delBtn.textContent = `🗑 ${t('del')}`;
+    if (favBtn) {
+      const isFav = favs.includes(trackId(item, idx));
+      favBtn.textContent = `${isFav ? '♥' : '♡'} ${t('fav')}`;
+      favBtn.classList.toggle('active', isFav);
+    }
+    if (favPlBtn) {
+      favPlBtn.textContent = favPlaylistOnly ? `★ ${t('favList')}` : t('allList');
+      favPlBtn.classList.toggle('active', favPlaylistOnly);
+    }
+    if (modeBtn) {
+      const map = {
+        off: t('modeOff'),
+        repeat_one: t('modeRepeatOne'),
+        loop_all: t('modeLoopAll'),
+        loop_repeat: t('modeLoopRepeat')
+      };
+      modeBtn.textContent = map[mode] || t('modeOff');
+      modeBtn.classList.toggle('active', mode !== 'off');
+    }
+  }
+
+  function syncLockScreen(){
+    const { arr } = findTracksArray();
+    const idx = getCurrentIndex();
+    const item = arr[idx] || {};
+    const au = getAudio();
+    const title = trackTitle(item, idx);
+    const art = trackCover(item);
+    const playing = au ? !au.paused : false;
+
+    try {
+      if (typeof window.callB === 'function') {
+        window.callB(['updateMediaNotification', 'syncMediaPlayer', 'setMediaState'], title, 'MICKY', playing, art);
+      }
+    } catch (_) {}
+
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title,
+          artist: 'MICKY',
+          artwork: art ? [{ src: art, sizes: '512x512', type: 'image/jpeg' }] : []
+        });
+        navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+        navigator.mediaSession.setActionHandler('play', () => {
+          const a = getAudio();
+          if (a) a.play().catch(() => {});
+          setTimeout(() => { updatePopupUI(); syncLockScreen(); }, 60);
+        });
+        navigator.mediaSession.setActionHandler('pause', () => {
+          const a = getAudio();
+          if (a) a.pause();
+          setTimeout(() => { updatePopupUI(); syncLockScreen(); }, 60);
+        });
+        navigator.mediaSession.setActionHandler('nexttrack', () => {
+          document.getElementById('micky-next-btn')?.click();
+        });
+        navigator.mediaSession.setActionHandler('previoustrack', () => {
+          document.getElementById('micky-prev-btn')?.click();
+        });
+      } catch (_) {}
+    }
+  }
+
+  function enlargeMusicCovers(){
+    document.querySelectorAll('img').forEach(img => {
+      if (img.id === 'micky-hero-img') {
+        img.style.width = '210px';
+        img.style.height = '210px';
+        return;
+      }
+      const box = img.closest('[class*="music"],[class*="audio"],[class*="track"],[class*="player"],[id*="music"],[id*="audio"]');
+      if (box) {
+        const w = img.getBoundingClientRect().width;
+        if (w > 0 && w < 96) {
+          img.style.width = '76px';
+          img.style.height = '76px';
+          img.style.objectFit = 'cover';
+          img.style.borderRadius = '12px';
+        }
+      }
+    });
+  }
+
+  function enhanceSlipComingSoon(){
+    document.querySelectorAll('[id*="slip"],[data-tab*="slip"],[class*="slip-view"],[class*="slip-page"]').forEach(el => {
+      if (el.tagName === 'BUTTON' || el.tagName === 'A') return;
+      if (el.querySelector('.micky-slip-teaser')) {
+        const b = el.querySelector('.micky-slip-badge');
+        const h = el.querySelector('.micky-slip-h');
+        const p = el.querySelector('.micky-slip-p');
+        const s = el.querySelector('.micky-slip-s');
+        if (b) b.textContent = t('slipBadge');
+        if (h) h.textContent = t('slipTitle');
+        if (p) p.textContent = t('slipDesc');
+        if (s) s.textContent = t('slipSub');
+        return;
+      }
+      if (el.children.length === 0 || el.textContent.trim().length < 80) {
+        el.innerHTML = `
+          <div class="micky-slip-teaser">
+            <div class="micky-slip-badge">${t('slipBadge')}</div>
+            <h3 class="micky-slip-h" style="margin:0 0 8px;font-size:19px;font-weight:800">${t('slipTitle')}</h3>
+            <p class="micky-slip-p" style="margin:0 0 10px;font-size:13.5px;line-height:1.5;opacity:.9">${t('slipDesc')}</p>
+            <div class="micky-slip-s" style="font-size:12.5px;font-weight:700;color:#4ade80">${t('slipSub')}</div>
+          </div>
+        `;
+      }
+    });
+  }
+
+  function ensureLanguageSwitcher(){
+    if (document.getElementById('micky-lang-switcher')) return;
+    const host =
+      document.querySelector('[id*="setting"],[data-tab*="setting"],[class*="setting"]') ||
+      document.body;
+    const wrap = document.createElement('div');
+    wrap.id = 'micky-lang-switcher';
+    wrap.style.cssText = 'margin:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between;gap:12px';
+    wrap.innerHTML = `
+      <div>
+        <div id="micky-lang-lbl" style="font-weight:800;font-size:14px">${t('langTitle')}</div>
+        <div id="micky-lang-sub" style="font-size:12px;opacity:.75">${t('langSub')}</div>
+      </div>
+      <select id="micky-lang-sel" style="padding:8px 12px;border-radius:10px;font-weight:700;background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,.2)">
+        <option value="en">${t('enLabel')}</option>
+        <option value="sw">${t('swLabel')}</option>
+      </select>
+    `;
+    host.prepend(wrap);
+    const sel = document.getElementById('micky-lang-sel');
+    sel.value = lang;
+    sel.onchange = (e) => {
+      lang = e.target.value === 'sw' ? 'sw' : 'en';
+      localStorage.setItem(K_LANG, lang);
+      applyTranslations();
+      enhanceSlipComingSoon();
+      updatePopupUI();
+    };
+  }
+
+  function applyTranslations(){
+    document.title = t('appName');
+    const lbl = document.getElementById('micky-lang-lbl');
+    const sub = document.getElementById('micky-lang-sub');
+    const sel = document.getElementById('micky-lang-sel');
+    if (lbl) lbl.textContent = t('langTitle');
+    if (sub) sub.textContent = t('langSub');
+    if (sel) {
+      sel.value = lang;
+      if (sel.options[0]) sel.options[0].textContent = t('enLabel');
+      if (sel.options[1]) sel.options[1].textContent = t('swLabel');
+    }
+
+    const pairs = [
+      ['Home', t('home')], ['Nyumbani', t('home')],
+      ['News', t('news')], ['Habari', t('news')],
+      ['Live Score', t('live')], ['Matokeo Live', t('live')],
+      ['Betting', t('betting')],
+      ['Slip', t('slip')],
+      ['Tools', t('tools')], ['Zana', t('tools')],
+      ['Settings', t('settings')], ['Mipangilio', t('settings')]
+    ];
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) {
+      const pTag = n.parentElement ? n.parentElement.tagName : '';
+      if (pTag === 'SCRIPT' || pTag === 'STYLE') continue;
+      if (n.parentElement && n.parentElement.closest('#micky-player-modal')) continue;
+      const clean = n.nodeValue.trim();
+      for (const [src, dst] of pairs) {
+        if (clean === src && n.nodeValue !== dst) {
+          n.nodeValue = n.nodeValue.replace(src, dst);
+          break;
+        }
+      }
+    }
+  }
+
+  // Zuia back/navigation ndani ya betting kutoa nje ya app ghafla
+  window.addEventListener('popstate', function(){
+    const modal = document.getElementById('micky-player-modal');
+    if (modal && modal.classList.contains('open')) {
+      modal.classList.remove('open');
+      return;
+    }
+    try { history.pushState({ mickyGuard: true }, '', location.href); } catch (_) {}
+  });
+  try { history.pushState({ mickyGuard: true }, '', location.href); } catch (_) {}
+
+  document.addEventListener('click', function(e){
+    if (e.target.closest('#micky-player-modal')) return;
+
+    // Kugusa wimbo -> fungua pop-up pekee (bila kuchanganya na vitufe vingine)
+    const row = e.target.closest('[data-index],[data-idx],[data-track],[class*="song"],[class*="track-item"],[class*="audio-item"],[class*="music-item"]');
+    if (row && !e.target.closest('button,input,select,a')) {
+      const rawIdx = row.getAttribute('data-index') || row.getAttribute('data-idx') || row.getAttribute('data-track');
+      const idx = rawIdx !== null ? Number(rawIdx) : Array.from(row.parentElement ? row.parentElement.children : []).indexOf(row);
+      setTimeout(() => openPopupAt(idx >= 0 ? idx : getCurrentIndex()), 40);
+      return;
+    }
+
+    // Kama mtumiaji abonyeze tab/kitufe cha Slip
+    const slipTrigger = e.target.closest('[id*="slip"],[data-tab*="slip"]');
+    if (slipTrigger) {
+      setTimeout(enhanceSlipComingSoon, 60);
+    }
+  }, true);
+
+  function bindAudioElement(){
+    const au = getAudio();
+    if (!au || au.__mickyBound) return;
+    au.__mickyBound = true;
+    au.loop = (mode === 'repeat_one' || mode === 'loop_repeat');
+    au.addEventListener('play', () => { updatePopupUI(); syncLockScreen(); });
+    au.addEventListener('pause', () => { updatePopupUI(); syncLockScreen(); });
+    au.addEventListener('timeupdate', () => {
+      const sk = document.getElementById('micky-seek');
+      if (sk && au.duration > 0) {
+        sk.value = String(Math.round((au.currentTime / au.duration) * 100));
+      }
+    });
+    au.addEventListener('ended', () => {
+      if (mode === 'repeat_one') {
+        au.currentTime = 0;
+        au.play().catch(() => {});
+      } else if (mode === 'loop_all' || mode === 'loop_repeat') {
+        document.getElementById('micky-next-btn')?.click();
+      }
+    });
+  }
+
+  function runAll(){
+    ensureLanguageSwitcher();
+    applyTranslations();
+    enlargeMusicCovers();
+    enhanceSlipComingSoon();
+    bindAudioElement();
+    syncLockScreen();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runAll);
+  } else {
+    runAll();
+  }
+  setInterval(runAll, 1500);
+})();
+
 </script>
 </body>
 </html>
