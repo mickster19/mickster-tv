@@ -1,4 +1,4 @@
-name: Build Mickster Vault APK
+name: Build Micky APK
 
 on:
   push:
