@@ -3087,5 +3087,297 @@ setInterval(() => {
   if (!document.hidden) loadLivescores(false);
 }, 6e4);
 </script>
+
+<!-- ============================================================
+ MICKY v5 UPGRADE
+ Bandika block hii nzima JUU ya </body> kwenye faili lako,
+ baada ya </script> ya mwisho. API na logic zako hazibadiliki.
+ ============================================================ -->
+<style id="micky-v5-css">
+:root{--acc:#ff5a3c;--acc2:#ffb020;--grad:linear-gradient(120deg,#ff5a3c 0%,#ff8a3c 55%,#ffb020 100%);--bg:#f7f4ef;--card:#fff;--soft:#f0ebe3;--line:#ebe4d9;--text:#1c1630;--ink:#1c1630;--muted:#8b8398;--shadow:0 10px 30px rgba(60,30,10,.08)}
+html[data-theme="dark"]{--bg:#0f0b1c;--card:#1a1530;--soft:#241d40;--line:#2c2548;--text:#f5f1ff;--ink:#f5f1ff;--muted:#9a92b5;--shadow:0 10px 30px rgba(0,0,0,.4)}
+.card{border:none;border-radius:30px;padding:20px 18px}
+.ch h2{display:flex;align-items:center;gap:8px;font-size:18px}
+.ch h2::before{content:"";width:5px;height:18px;border-radius:9px;background:var(--grad)}
+.more{color:var(--acc)}
+.pill{border-color:var(--acc);color:var(--acc)}
+.hero{border-radius:32px;background:radial-gradient(circle at 88% 8%,rgba(255,176,32,.9) 0,transparent 42%),linear-gradient(135deg,#2b1055,#7a1fa2 58%,#ff5a3c);box-shadow:0 18px 40px rgba(122,31,162,.35)}
+.hero-chips button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px)}
+.slider{border-radius:30px}
+.gi .sq{border-radius:22px}
+.tile{background:var(--grad);border-radius:22px}
+.hl-card{background:linear-gradient(160deg,#2b1055,#1a1530);color:#fff;border:none}
+.hl-top{color:rgba(255,255,255,.65)}
+.ls-chip.active,.md-tab.active,.ctr button.on,.seg button.on,.eq-presets button.on{background:var(--grad);color:#fff;border-color:transparent}
+.acts button{background:var(--grad);color:#fff}
+.acts button.alt{background:var(--card);color:var(--text)}
+.mini-prog i,.cbar i,.vth .rp i{background:var(--grad)}
+.nav{left:50%;right:auto;transform:translateX(-50%);width:min(92vw,460px);border:none;border-radius:34px;background:rgba(26,21,48,.95);box-shadow:0 16px 40px rgba(20,8,50,.45);backdrop-filter:blur(14px)}
+.nav button{color:#a79fc4}
+.nav button.on{color:#fff}
+.nav button.on i{background:var(--grad);color:#fff;width:54px}
+.mini{border-radius:24px;border:none}
+/* floating video overlay */
+#v-float{position:fixed;right:12px;bottom:calc(170px + env(safe-area-inset-bottom));width:min(62vw,280px);z-index:92;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 16px 40px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.22)}
+#v-float .vf-st{position:relative;aspect-ratio:16/9;background:#000;touch-action:none}
+#v-float video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#v-float .vf-ctl{display:flex;align-items:center;padding:3px 6px;background:#14102a;color:#fff}
+#v-float .vf-ctl b{flex:1;font-size:11px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-float .vf-ctl button{width:32px;height:30px;color:#fff;font-size:14px}
+#v-float .vf-rz{position:absolute;right:0;bottom:0;width:28px;height:28px;touch-action:none;background:linear-gradient(135deg,transparent 55%,rgba(255,255,255,.7) 56%,transparent 62%,transparent 72%,rgba(255,255,255,.7) 73%,transparent 79%)}
+</style>
+
+<script id="micky-v5-js">
+/* ---------- 1. VIDEO OVERLAY (dirisha linaloelea juu ya app) ---------- */
+(function () {
+  const fl = document.createElement('div');
+  fl.id = 'v-float'; fl.className = 'hidden';
+  fl.innerHTML = '<div class="vf-st"><div class="vf-rz"></div></div><div class="vf-ctl"><button id="vf-p" aria-label="Play/Pause"><i class="fa-solid fa-pause"></i></button><b id="vf-t"></b><button id="vf-x" aria-label="Expand"><i class="fa-solid fa-expand"></i></button><button id="vf-c" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>';
+  document.body.appendChild(fl);
+  const st = fl.querySelector('.vf-st'), rz = fl.querySelector('.vf-rz');
+  let on = false;
+  const sync = () => { const i = $('vf-p').firstChild; if (i) i.className = vid.paused ? 'fa-solid fa-play' : 'fa-solid fa-pause'; };
+  vid.addEventListener('play', sync); vid.addEventListener('pause', sync);
+
+  function dock() {
+    if (!on) return;
+    on = false; fl.classList.add('hidden');
+    const o = $('v-overlay'); o.insertBefore(vid, o.firstChild);
+  }
+  window.pip = function () {
+    if (!curV) return;
+    if (on) { dock(); $('v-overlay').classList.remove('hidden'); showVUi(); return; }
+    on = true;
+    $('vf-t').textContent = curV.name;
+    st.insertBefore(vid, st.firstChild);
+    fl.classList.remove('hidden');
+    $('v-overlay').classList.add('hidden');
+    vid.play().catch(() => {}); sync();
+    toast(lang === 'sw' ? 'Overlay imewashwa — buruta kuhamisha' : 'Overlay on — drag to move');
+  };
+  $('vf-x').onclick = () => window.pip();
+  $('vf-c').onclick = () => { dock(); closeVid(); };
+  $('vf-p').onclick = () => togV();
+
+  const _pv = playV;
+  playV = function (i, n) { if (on) dock(); return _pv(i, n); };
+  const _cv = closeVid;
+  closeVid = function () { dock(); return _cv(); };
+
+  let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+  st.addEventListener('pointerdown', e => {
+    drag = true; const r = fl.getBoundingClientRect();
+    sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+    try { st.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  st.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const w = fl.offsetWidth, h = fl.offsetHeight;
+    fl.style.left = Math.max(0, Math.min(innerWidth - w, ox + e.clientX - sx)) + 'px';
+    fl.style.top = Math.max(0, Math.min(innerHeight - h, oy + e.clientY - sy)) + 'px';
+    fl.style.right = fl.style.bottom = 'auto';
+  });
+  ['pointerup', 'pointercancel'].forEach(ev => st.addEventListener(ev, () => { drag = false; }));
+  let rs = false, rx = 0, rw = 0;
+  rz.addEventListener('pointerdown', e => { e.stopPropagation(); rs = true; rx = e.clientX; rw = fl.offsetWidth; try { rz.setPointerCapture(e.pointerId); } catch (_) {} });
+  rz.addEventListener('pointermove', e => { if (rs) fl.style.width = Math.max(160, Math.min(innerWidth - 16, rw + e.clientX - rx)) + 'px'; });
+  ['pointerup', 'pointercancel'].forEach(ev => rz.addEventListener(ev, () => { rs = false; }));
+})();
+
+/* ---------- 2. LOCK SCREEN / NOTIFICATION MEDIA CONTROLS ---------- */
+(function () {
+  const cache = {};
+  function mkArt(title) {
+    if (cache[title]) return cache[title];
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const x = c.getContext('2d'), h = hue(title);
+    const g = x.createLinearGradient(0, 0, 256, 256);
+    g.addColorStop(0, `hsl(${h},80%,62%)`); g.addColorStop(1, `hsl(${(h + 60) % 360},70%,40%)`);
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = 'rgba(255,255,255,.93)'; x.font = '700 130px sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('♪', 128, 138);
+    return (cache[title] = c.toDataURL('image/jpeg', .85));
+  }
+  window.syncNativeMedia = function (playing) {
+    const t = ai >= 0 ? A[ai] : null;
+    const pa = t ? splitName(t.name) : { title: 'MICKY Music', artist: '' };
+    const title = pa.title || (t && t.name) || 'MICKY Music';
+    const artist = pa.artist || 'MICKY Music';
+    const art = mkArt(title);
+    const logo = document.documentElement.dataset.theme === 'dark' ? LOGO_DARK : LOGO_LIGHT;
+    callB(['updateMediaState', 'updateMediaNotification', 'setMediaSessionState'], title, artist, !!playing, logo);
+    callB(['updateMediaArt'], art);
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: 'MICKY', artwork: [{ src: art, sizes: '256x256', type: 'image/jpeg' }] });
+        navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+        bindLockScreenHandlers(); syncLockScreenPositionState();
+      } catch (_) {}
+    }
+  };
+  aud.addEventListener('loadedmetadata', () => syncLockScreenPositionState());
+  aud.addEventListener('seeked', () => syncLockScreenPositionState());
+})();
+
+/* ---------- 3. BLUETOOTH IKIZIMWA -> PAUSE ---------- */
+window.mickyBluetoothOff = function () {
+  let p = false;
+  if (!aud.paused) { aud.pause(); p = true; }
+  if (!vid.paused) { vid.pause(); p = true; }
+  if (p) toast(lang === 'sw' ? 'Bluetooth imezimwa — imesimamishwa' : 'Bluetooth off — paused');
+};
+window.mickyAudioNoisy = window.mickyBluetoothOff;
+callB(['watchBluetooth', 'registerBluetoothReceiver']);
+try {
+  const md = navigator.mediaDevices;
+  if (md && md.addEventListener) {
+    let n = -1;
+    const cnt = async () => { try { return (await md.enumerateDevices()).filter(d => d.kind === 'audiooutput').length; } catch (_) { return -1; } };
+    cnt().then(v => { n = v; });
+    md.addEventListener('devicechange', async () => {
+      const v = await cnt();
+      if (n >= 0 && v >= 0 && v < n && (!aud.paused || !vid.paused)) window.mickyBluetoothOff();
+      if (v >= 0) n = v;
+    });
+  }
+} catch (_) {}
+</script>
+
+
+<!-- MICKY v6: OFFLINE + AUTO UPDATE + PULL TO REFRESH (unganisha kwa micky-merge2.html) -->
+<style id="micky-v6-css">
+#ptr{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));margin-left:-20px;width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--acc,#0fb866);z-index:118;opacity:0;pointer-events:none;transform:translateY(-60px)}
+#ptr i{transition:transform .15s}
+#ptr i.rdy{transform:rotate(180deg)}
+#ptr i.sp{animation:spin .8s linear infinite}
+#off-pill{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:110;background:#2b1055;color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;pointer-events:none;display:none;white-space:nowrap}
+#off-pill.show{display:block}
+</style>
+<script id="micky-v6-js">
+(function () {
+  const SW = () => lang === 'sw';
+
+  /* A. Hakuna kuning'inia: offline inashindwa papo hapo, mtandao mbovu unakatwa baada ya 9s */
+  const _f = window.fetch.bind(window);
+  window.fetch = function (u, o) {
+    if (navigator.onLine === false) return Promise.reject(new TypeError('offline'));
+    o = Object.assign({}, o || {});
+    if (!o.signal && window.AbortController) { const c = new AbortController(); o.signal = c.signal; setTimeout(() => c.abort(), 9000); }
+    return _f(u, o);
+  };
+
+  /* B. Cache ya zamani ionekane badala ya "Loading" */
+  let cref = null;
+  function sc() {
+    if (!scoresData.length) {
+      const c = load('mk_scores_v6', null);
+      if (c && c.items && c.items.length) { scoresData = c.items; cref = scoresData; scoresLoaded = true; }
+    } else if (scoresData !== cref) { cref = scoresData; keep('mk_scores_v6', { t: Date.now(), items: scoresData }); }
+  }
+  ['populateScoreLeagues', 'renderScores', 'renderHomeLive'].forEach(n => {
+    const o = window[n];
+    window[n] = function () { sc(); return o.apply(this, arguments); };
+  });
+
+  const cn = load('mk_news2', null);
+  if (cn && cn.items && cn.items.length && !pool.length) { pool = cn.items; newsT = cn.t; newsLoaded = true; renderNews(true); }
+
+  let uref = null;
+  const _ru = window.renderUpdates;
+  window.renderUpdates = function (s) {
+    if (!updItems.length) {
+      const c = load('mk_upd_v6', []);
+      if (c.length) { updItems = c; uref = c; updLoaded = true; }
+    } else if (updItems !== uref) { uref = updItems; keep('mk_upd_v6', updItems); }
+    return _ru(s);
+  };
+
+  const t0 = Date.now();
+  const _rsl = window.renderSlip;
+  window.renderSlip = function () {
+    _rsl();
+    const t = slips[today()] || {};
+    if (!(t[1] || t[2]) && (navigator.onLine === false || Date.now() - t0 > 8000)) {
+      const e = $('h-slip'); if (e) e.innerHTML = '<span style="color:var(--muted)">' + _t('noApi') + '</span>';
+    }
+  };
+
+  /* hakikisha "Loading…" haikwami milele */
+  setTimeout(() => {
+    scoresLoaded = true; newsLoaded = true; updLoaded = true;
+    renderHomeLive(); renderScores(); renderNews(true); renderUpdates(true); renderSlip();
+  }, navigator.onLine === false ? 600 : 8000);
+  renderScores(); renderHomeLive(); renderUpdates(true);
+
+  /* C. Kisasisho cha haraka */
+  let lastR = 0, lastN = 0;
+  window.mickyRefresh = async function (manual) {
+    if (navigator.onLine === false) { if (manual) toast(SW() ? 'Hakuna mtandao — data ya zamani' : 'Offline — showing saved data'); return false; }
+    if (Date.now() - lastR < (manual ? 5000 : 15000)) return true;
+    lastR = Date.now();
+    try { localStorage.removeItem('mk_slip_try'); } catch (_) {}
+    const jobs = [loadLivescores(false), loadSlip(false), loadUpdates()];
+    if (Date.now() - lastN > 3e5) {
+      lastN = Date.now();
+      const c = load('mk_news2', null); if (c) { c.t = 0; keep('mk_news2', c); }
+      jobs.push(loadNews());
+    }
+    await Promise.allSettled(jobs);
+    try { loadV(false); loadA(false); loadStatus(false); } catch (_) {}
+    return true;
+  };
+
+  const pill = document.createElement('div'); pill.id = 'off-pill'; document.body.appendChild(pill);
+  function setPill() { pill.textContent = SW() ? 'Offline • data ya zamani' : 'Offline • saved data'; pill.classList.toggle('show', navigator.onLine === false); }
+  setPill();
+  addEventListener('offline', () => { setPill(); toast(SW() ? 'Hakuna mtandao — data ya zamani' : 'You are offline'); });
+  addEventListener('online', () => { setPill(); toast(SW() ? 'Mtandao umerudi — inasasisha…' : 'Back online — updating…'); window.mickyRefresh(false); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { setPill(); window.mickyRefresh(false); } });
+  setInterval(() => {
+    if (document.hidden || navigator.onLine === false) return;
+    if (cur === 'scores' || $('match-detail-screen').classList.contains('open')) loadLivescores(false);
+  }, 30000);
+
+  /* D. Vuta chini kusasisha */
+  const ind = document.createElement('div'); ind.id = 'ptr'; ind.innerHTML = '<i class="fa-solid fa-arrow-down"></i>'; document.body.appendChild(ind);
+  const ic = ind.firstChild;
+  let ps = 0, pd = 0, pa = false, pel = null, busy = false;
+  const blocked = () => ['v-overlay', 'pop', 'eq-modal', 'opt-modal'].some(id => !$(id).classList.contains('hidden'));
+  const reset = () => { ind.style.transition = 'transform .2s,opacity .2s'; ind.style.transform = 'translateY(-60px)'; ind.style.opacity = 0; ic.className = 'fa-solid fa-arrow-down'; };
+  document.addEventListener('touchstart', e => {
+    if (busy || e.touches.length !== 1 || blocked()) return;
+    if (e.target.closest && e.target.closest('input,select,textarea,.ctr,.hl-strip,.eq-presets,.standings-wrap,.ls-chips,#v-float,.mini')) return;
+    pel = (e.target.closest && e.target.closest('.sheet,#match-detail-screen')) || document.scrollingElement || document.documentElement;
+    if (pel.scrollTop > 0) return;
+    ps = e.touches[0].clientY; pd = 0; pa = true; ind.style.transition = 'none';
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!pa) return;
+    if (pel.scrollTop > 0) { pa = false; reset(); return; }
+    const dy = e.touches[0].clientY - ps;
+    if (dy <= 0) { pd = 0; return; }
+    pd = Math.min(dy * 0.5, 90);
+    ind.style.opacity = Math.min(1, pd / 50);
+    ind.style.transform = 'translateY(' + (pd - 60) + 'px)';
+    ic.className = 'fa-solid fa-arrow-down' + (pd >= 64 ? ' rdy' : '');
+    if (dy > 10 && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  const end = async () => {
+    if (!pa) return;
+    pa = false;
+    if (pd < 64) { reset(); return; }
+    busy = true;
+    ind.style.transition = 'transform .2s'; ind.style.transform = 'translateY(0)'; ind.style.opacity = 1; ic.className = 'fa-solid fa-rotate sp';
+    const s = Date.now();
+    const ok = await window.mickyRefresh(true);
+    const w = 700 - (Date.now() - s); if (w > 0) await new Promise(r => setTimeout(r, w));
+    reset(); busy = false;
+    if (ok) toast(SW() ? 'Imesasishwa ✓' : 'Updated ✓');
+  };
+  document.addEventListener('touchend', end);
+  document.addEventListener('touchcancel', () => { pa = false; reset(); });
+})();
+</script>
+
 </body>
 </html>
