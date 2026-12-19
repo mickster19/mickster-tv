@@ -326,6 +326,66 @@ a{color:inherit;text-decoration:none}
 .pop-extra-icons{gap:10px}
 .pop-icon-btn{width:40px;height:40px;flex-shrink:0}
 .pop-icon-btn .sp{font-size:12px;font-weight:800}
+
+/* ===== V4 DESIGN REFRESH ===== */
+:root{--bg:#f2f5fa;--card:#ffffff;--soft:#edf1f8;--text:#0d1522;--muted:#778296;--line:#e3e8f1;--green:#0fb866;--blue:#2a8cf0;--violet:#7c5cff;--ink:#0d1522;--shadow:0 8px 26px rgba(26,42,80,.07);--grad:linear-gradient(135deg,#0fb866 0%,#2a8cf0 58%,#7c5cff 100%)}
+html[data-theme="dark"]{--bg:#070a10;--card:#111621;--soft:#1a2130;--text:#eef1f7;--muted:#8791a4;--line:#212a3a;--ink:#eef1f7;--shadow:0 8px 26px rgba(0,0,0,.38)}
+body{letter-spacing:.1px}
+button:active,.card:active{transition:transform .08s}
+.gi:active,.hl-card:active,.cont:active,.pill:active,.nrow:active{transform:scale(.97)}
+.top{padding-bottom:6px;border-bottom:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#micky-top-logo{height:50px;max-height:50px;max-width:200px}
+.top-actions{display:flex;align-items:center;gap:6px}
+.lang-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:12px;font-weight:800;box-shadow:var(--shadow)}
+.lang-chip i{color:var(--blue)}
+.ib{width:42px;height:42px}
+.card,.post,.list,.stats div,.slider{box-shadow:var(--shadow)}
+.card{border-radius:24px;border:1px solid var(--line);padding:18px 16px}
+.list,.post{border:1px solid var(--line)}
+.ch h2{font-size:18px;font-weight:800;letter-spacing:-.2px}
+.more{color:var(--blue);font-weight:700;font-size:13.5px}
+.box{background:var(--soft);border-radius:18px}
+.pill{border-color:var(--ink);font-weight:700}
+.hero{border-radius:26px;background:var(--grad);padding:20px 18px 18px;box-shadow:0 14px 34px rgba(42,140,240,.28)}
+.hero::before{content:"";position:absolute;left:-40px;bottom:-60px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.10)}
+.hero h1{font-size:25px}
+.slider{border-radius:26px;height:200px;border:1px solid var(--line)}
+.slide{font-size:17px}
+.sdots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;z-index:3;pointer-events:none}
+.sdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);transition:.25s}
+.sdots i.on{width:18px;border-radius:9px;background:#fff}
+.slide span{padding-bottom:14px}
+.gi .sq{width:54px;height:54px;border-radius:18px;font-size:23px}
+.gi{font-weight:600;font-size:14px}
+.seg button.on{background:var(--grad);color:#fff}
+.nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:7px 6px;border-radius:28px;border:1px solid var(--line);box-shadow:0 12px 34px rgba(10,20,50,.18);background:var(--card)}
+.nav button{gap:2px;font-weight:700;font-size:11px}
+.nav button i{width:48px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:16px;font-size:18px;transition:background .2s,color .2s}
+.nav button.on{color:var(--green)}
+.nav button.on i{background:rgba(15,184,102,.15)}
+.mini{bottom:calc(86px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 30px rgba(10,20,50,.2)}
+body{padding-bottom:170px}
+.sheet{padding-bottom:170px}
+.sh{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.sh h3{font-size:22px;letter-spacing:-.3px}
+.ls-search,.ls-select{border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.ls-card,.stat-row,.event-item,.lineup-col,.pitch-header-bar,.md-banner{box-shadow:var(--shadow)}
+.ls-chip.active,.md-tab.active{background:var(--grad);border-color:transparent;color:#fff}
+.li .ico,.cont .ico{border-radius:13px;width:44px;height:44px}
+.li{padding:11px 14px}
+.hl-card{border:1px solid var(--line);box-shadow:var(--shadow);background:var(--card)}
+.ctr button.on{background:var(--grad);color:#fff}
+.tile{background:linear-gradient(150deg,#7c5cff,#2a8cf0);border-radius:18px}
+.nrow img{border-radius:14px}
+.leg b{font-size:15px}
+.odd{background:rgba(15,184,102,.12)}
+#pop-art{border-radius:26px;box-shadow:0 22px 50px rgba(0,0,0,.4)}
+.eq-presets{flex-wrap:wrap;overflow:visible;gap:7px}
+.eq-presets button{padding:8px 13px}
+.eq-presets button.on{background:var(--grad)}
+.opt-item.on{background:rgba(15,184,102,.14)}
+.hl-strip,.ctr,.ls-chips,.eq-presets{scrollbar-width:none}
+.hl-strip::-webkit-scrollbar,.ctr::-webkit-scrollbar,.ls-chips::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
@@ -333,7 +393,8 @@ a{color:inherit;text-decoration:none}
  <div class="brand-wrap">
   <img id="micky-top-logo" src="https://files.catbox.moe/epge4b.png" alt="MICKY">
  </div>
- <div>
+ <div class="top-actions">
+  <button class="lang-chip" onclick="setLang(lang==='sw'?'en':'sw')" aria-label="Language"><i class="fa-solid fa-language"></i><span id="lang-chip-t">EN</span></button>
   <button class="ib" onclick="toggleTheme()" aria-label="Dark / White"><i id="th-i" class="fa-solid fa-moon"></i></button>
   <button class="ib" onclick="openSheet('settings')" aria-label="Settings"><i class="fa-solid fa-gear"></i></button>
  </div>
@@ -351,54 +412,54 @@ a{color:inherit;text-decoration:none}
    <button onclick="quickPlay()"><i class="fa-solid fa-play"></i><span id="hc-play">Play music</span></button>
   </div>
  </section>
- <div class="slider" id="slider"><div class="slide on" style="background-image:url(https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=70)"><span>Habari za soka za leo</span></div></div>
+ <div class="slider" id="slider"><div class="slide on" style="background-image:url(https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=70)"><span data-i="todayNews">Today's football news</span></div></div>
   <section class="card hidden" id="h-cont-card">
   <div class="ch"><h2 data-i="cont">Continue</h2></div>
   <div id="h-cont"></div>
  </section>
  <section class="card">
-  <div class="ch"><h2 data-i="livenow">Today's matches</h2><button class="more" onclick="openSheet('scores')">All ›</button></div>
-  <div id="h-live"><div class="empty">Loading…</div></div>
+  <div class="ch"><h2 data-i="livenow">Today's matches</h2><button class="more" onclick="openSheet('scores')"><span data-i="all">All</span> ›</button></div>
+  <div id="h-live"><div class="empty" data-i="loading">Loading…</div></div>
  </section>
  <section class="card">
   <div class="grid g4">
-   <button class="gi" onclick="openSheet('video')"><span class="sq grad" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)"><i class="fa-solid fa-play"></i></span>Videos<small id="hq-video">—</small></button>
-   <button class="gi" onclick="openSheet('music')"><span class="sq grad" style="background:linear-gradient(135deg,#fb7185,#e11d48)"><i class="fa-solid fa-music"></i></span>Music<small id="hq-music">—</small></button>
-   <button class="gi" onclick="openSheet('status')"><span class="sq grad" style="background:linear-gradient(135deg,#4ade80,#16a34a)"><i class="fa-brands fa-whatsapp"></i></span>Status<small id="hq-status">—</small></button>
-   <button class="gi" onclick="openSheet('scores')"><span class="sq grad" style="background:linear-gradient(135deg,#38bdf8,#0284c7)"><i class="fa-solid fa-futbol"></i></span>Scores<small id="hq-scores">—</small></button>
+   <button class="gi" onclick="openSheet('video')"><span class="sq grad" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)"><i class="fa-solid fa-play"></i></span><span data-i="videos">Videos</span><small id="hq-video">—</small></button>
+   <button class="gi" onclick="openSheet('music')"><span class="sq grad" style="background:linear-gradient(135deg,#fb7185,#e11d48)"><i class="fa-solid fa-music"></i></span><span data-i="music">Music</span><small id="hq-music">—</small></button>
+   <button class="gi" onclick="openSheet('status')"><span class="sq grad" style="background:linear-gradient(135deg,#4ade80,#16a34a)"><i class="fa-brands fa-whatsapp"></i></span><span data-i="status">Status</span><small id="hq-status">—</small></button>
+   <button class="gi" onclick="openSheet('scores')"><span class="sq grad" style="background:linear-gradient(135deg,#38bdf8,#0284c7)"><i class="fa-solid fa-futbol"></i></span><span data-i="scores">Scores</span><small id="hq-scores">—</small></button>
   </div>
  </section>
  <section class="card">
-  <div class="ch"><h2 data-i="slip">Today's slips</h2><button class="more" onclick="go('slip')">Open ›</button></div>
-  <div class="box"><div class="big" id="h-slip" style="font-size:15px;line-height:1.6">Loading…</div><button class="pill" onclick="openSlipComingSoon()">View</button></div>
+  <div class="ch"><h2 data-i="slip">Today's slips</h2><button class="more" onclick="go('slip')"><span data-i="open">Open</span> ›</button></div>
+  <div class="box"><div class="big" id="h-slip" style="font-size:15px;line-height:1.6">Loading…</div><button class="pill" onclick="openSlipComingSoon()" data-i="view">View</button></div>
  </section>
   <section class="card">
-  <div class="ch"><h2 data-i="news">News</h2><button class="more" onclick="go('news')">All ›</button></div>
-  <div id="h-news"><div class="empty">Loading news…</div></div>
+  <div class="ch"><h2 data-i="news">News</h2><button class="more" onclick="go('news')"><span data-i="all">All</span> ›</button></div>
+  <div id="h-news"><div class="empty" data-i="loadingNews">Loading news…</div></div>
  </section>
 </div>
 
 <!-- TOOLS -->
 <div id="p-tools" class="hidden">
  <section class="card">
-  <div class="ch"><h2>Status saver</h2><button class="more" onclick="openSheet('status')">Manage ›</button></div>
-  <div class="box"><div class="stack" id="st-stack"></div><div class="big" id="st-count"></div><button class="pill" onclick="openSheet('status')">View</button></div>
+  <div class="ch"><h2 data-i="statusSaver">Status saver</h2><button class="more" onclick="openSheet('status')"><span data-i="manage">Manage</span> ›</button></div>
+  <div class="box"><div class="stack" id="st-stack"></div><div class="big" id="st-count"></div><button class="pill" onclick="openSheet('status')" data-i="view">View</button></div>
  </section>
  <section class="card">
-  <div class="ch"><h2>Music</h2><button class="more" id="mu-all" onclick="openSheet('music')">All songs ›</button></div>
-  <div class="mrow"><button class="tile" onclick="quickPlay()">Tap to<br>play<i class="fa-solid fa-play"></i></button><div class="tl" id="mu-top"></div></div>
+  <div class="ch"><h2 data-i="music">Music</h2><button class="more" id="mu-all" onclick="openSheet('music')">All songs ›</button></div>
+  <div class="mrow"><button class="tile" onclick="quickPlay()"><span data-i="tapPlay">Tap to play</span><i class="fa-solid fa-play"></i></button><div class="tl" id="mu-top"></div></div>
  </section>
  <section class="card">
-  <div class="ch"><h2>Media</h2></div>
+  <div class="ch"><h2 data-i="media">Media</h2></div>
   <div class="grid">
-   <button class="gi" onclick="openSheet('video')"><span class="sq" style="background:#8b5cf6"><i class="fa-solid fa-play"></i></span>Videos<small id="c-video">—</small></button>
-   <button class="gi" onclick="openSheet('music')"><span class="sq" style="background:#f43f5e"><i class="fa-solid fa-music"></i></span>Music<small id="c-music">—</small></button>
-   <button class="gi" onclick="openSheet('status')"><span class="sq" style="background:#22c55e"><i class="fa-brands fa-whatsapp"></i></span>Status<small id="c-status">—</small></button>
+   <button class="gi" onclick="openSheet('video')"><span class="sq grad" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)"><i class="fa-solid fa-play"></i></span><span data-i="videos">Videos</span><small id="c-video">—</small></button>
+   <button class="gi" onclick="openSheet('music')"><span class="sq grad" style="background:linear-gradient(135deg,#fb7185,#e11d48)"><i class="fa-solid fa-music"></i></span><span data-i="music">Music</span><small id="c-music">—</small></button>
+   <button class="gi" onclick="openSheet('status')"><span class="sq grad" style="background:linear-gradient(135deg,#4ade80,#16a34a)"><i class="fa-brands fa-whatsapp"></i></span><span data-i="status">Status</span><small id="c-status">—</small></button>
   </div>
  </section>
  <section class="card">
-  <div class="ch"><h2>Updates</h2></div>
-  <div id="updates"><div class="empty">Loading…</div></div>
+  <div class="ch"><h2 data-i="updates">Updates</h2></div>
+  <div id="updates"><div class="empty" data-i="loading">Loading…</div></div>
  </section>
 </div>
 
@@ -406,11 +467,11 @@ a{color:inherit;text-decoration:none}
 <div id="p-slip" class="hidden">
  <div id="micky-slip-coming-soon-banner" class="hidden"></div>
  <div id="slip-normal-wrap">
-  <div class="seg" style="margin:0 12px 12px;grid-template-columns:repeat(3,1fr)"><button id="sb-1" class="on" onclick="slipTab(1)">Slip 1</button><button id="sb-2" onclick="slipTab(2)">Slip 2</button><button id="sb-h" onclick="slipTab('h')">History</button></div>
+  <div class="seg" style="margin:0 12px 12px;grid-template-columns:repeat(3,1fr)"><button id="sb-1" class="on" onclick="slipTab(1)" data-i="slip1">Slip 1</button><button id="sb-2" onclick="slipTab(2)" data-i="slip2">Slip 2</button><button id="sb-h" onclick="slipTab('h')" data-i="history">History</button></div>
   <div id="slip-view"></div>
-  <div id="slip-share" style="padding:0 12px"><button class="pill" style="width:100%;padding:12px" onclick="shareSlip()"><i class="fa-solid fa-share-nodes"></i> Share / Save image</button></div>
+  <div id="slip-share" style="padding:0 12px"><button class="pill" style="width:100%;padding:12px" onclick="shareSlip()"><i class="fa-solid fa-share-nodes"></i> <span data-i="shareSlip">Share / Save image</span></button></div>
  </div>
- <p class="note">No guaranteed wins. 18+ play responsibly.</p>
+ <p class="note" data-i="slipNote">No guaranteed wins. 18+ play responsibly.</p>
 </div>
 
 <!-- NEWS -->
@@ -421,8 +482,8 @@ a{color:inherit;text-decoration:none}
 
 <!-- VIDEO LIST SHEET -->
 <div id="sheet-video" class="sheet hidden">
- <div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3>Videos</h3><button class="ib" onclick="pick('video')" aria-label="Choose video"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadV(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
- <div class="ls-controls"><input id="v-search" type="text" class="ls-search" placeholder="Search videos..." oninput="renderV()"></div>
+ <div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3 data-i="videos">Videos</h3><button class="ib" onclick="pick('video')" aria-label="Choose video"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadV(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
+ <div class="ls-controls"><input id="v-search" type="text" class="ls-search" placeholder="Search videos..." data-ph="searchVideos" oninput="renderV()"></div>
  <div class="list" id="v-list"></div>
 </div>
 
@@ -438,7 +499,7 @@ a{color:inherit;text-decoration:none}
  <div class="v-spin hidden" id="v-spin"></div>
  <div class="sub" id="sub"></div>
  <div class="v-hud hidden" id="v-hud"></div>
- <button class="v-unlock hidden" id="v-unlock" onclick="vUnlock()"><i class="fa-solid fa-lock-open"></i> Tap to unlock</button>
+ <button class="v-unlock hidden" id="v-unlock" onclick="vUnlock()"><i class="fa-solid fa-lock-open"></i> <span data-i="tapUnlock">Tap to unlock</span></button>
  <div class="v-top" id="v-top">
   <button class="ib" onclick="closeVid()" aria-label="Close video"><i class="fa-solid fa-arrow-left"></i></button>
   <b id="v-title">Video</b>
@@ -459,21 +520,21 @@ a{color:inherit;text-decoration:none}
    <button class="ib" onclick="stepV(1)" aria-label="Next"><i class="fa-solid fa-forward-step"></i></button>
   </div>
   <div class="v-tools">
-   <button class="vb" onclick="vSpeedMenu()"><i id="vb-speed-i" style="font-size:13px;font-weight:800">1x</i>Speed</button>
-   <button class="vb" id="vb-loop" onclick="vToggleLoop()"><i class="fa-solid fa-repeat"></i>Loop</button>
+   <button class="vb" onclick="vSpeedMenu()"><i id="vb-speed-i" style="font-size:13px;font-weight:800">1x</i><span data-i="speedW">Speed</span></button>
+   <button class="vb" id="vb-loop" onclick="vToggleLoop()"><i class="fa-solid fa-repeat"></i><span data-i="loopW">Loop</span></button>
    <button class="vb" onclick="vCycleFit()"><i class="fa-solid fa-expand"></i><span id="vb-fit">Fit</span></button>
-   <button class="vb" id="vb-mute" onclick="vToggleMute()"><i id="vb-mute-i" class="fa-solid fa-volume-high"></i>Sound</button>
-   <button class="vb" onclick="vRotate()"><i class="fa-solid fa-rotate"></i>Rotate</button>
-   <button class="vb" onclick="vLock()"><i class="fa-solid fa-lock"></i>Lock</button>
+   <button class="vb" id="vb-mute" onclick="vToggleMute()"><i id="vb-mute-i" class="fa-solid fa-volume-high"></i><span data-i="soundW">Sound</span></button>
+   <button class="vb" onclick="vRotate()"><i class="fa-solid fa-rotate"></i><span data-i="rotateW">Rotate</span></button>
+   <button class="vb" onclick="vLock()"><i class="fa-solid fa-lock"></i><span data-i="lockW">Lock</span></button>
   </div>
  </div>
 </div>
 
 <div id="sheet-music" class="sheet hidden">
- <div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3>Music</h3><button class="ib" onclick="pick('music')" aria-label="Choose music"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadA(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
- <div class="ls-controls"><input id="m-search" type="text" class="ls-search" placeholder="Search songs..." oninput="renderA()"></div>
- <div class="acts"><button onclick="playAll(false)"><i class="fa-solid fa-play"></i> Play all</button><button class="alt" onclick="playAll(true)"><i class="fa-solid fa-shuffle"></i> Shuffle</button></div>
- <div class="ctr" id="sort"><button data-s="fav" onclick="sortA('fav')"><i class="fa-solid fa-heart" style="color:var(--red)"></i> Favorites</button><button data-s="size" onclick="sortA('size')">Largest → Smallest</button><button data-s="new" onclick="sortA('new')">Newest</button><button class="on" data-s="az" onclick="sortA('az')">A to Z</button><button data-s="za" onclick="sortA('za')">Z to A</button></div>
+ <div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3 data-i="music">Music</h3><button class="ib" onclick="pick('music')" aria-label="Choose music"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadA(true,true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
+ <div class="ls-controls"><input id="m-search" type="text" class="ls-search" placeholder="Search songs..." data-ph="searchSongs" oninput="renderA()"></div>
+ <div class="acts"><button onclick="playAll(false)"><i class="fa-solid fa-play"></i> <span data-i="playAll">Play all</span></button><button class="alt" onclick="playAll(true)"><i class="fa-solid fa-shuffle"></i> <span data-i="shuffleW">Shuffle</span></button></div>
+ <div class="ctr" id="sort"><button data-s="fav" onclick="sortA('fav')"><i class="fa-solid fa-heart" style="color:var(--red)"></i> <span data-i="favorites">Favorites</span></button><button data-s="size" onclick="sortA('size')" data-i="largest">Largest → Smallest</button><button data-s="new" onclick="sortA('new')" data-i="newest">Newest</button><button class="on" data-s="az" onclick="sortA('az')" data-i="az">A to Z</button><button data-s="za" onclick="sortA('za')" data-i="za">Z to A</button></div>
  <div class="list" id="m-list"></div>
 </div>
 
@@ -484,28 +545,28 @@ a{color:inherit;text-decoration:none}
 <div id="eq-modal" class="eq-modal hidden" onclick="if(event.target===this)closeEq()">
  <div class="eq-card">
   <div class="eq-head">
-   <b>Equalizer</b>
+   <b data-i="eq">Equalizer</b>
    <label class="eq-sw">
-    <span>ON / OFF</span>
+    <span data-i="onoff">ON / OFF</span>
     <input type="checkbox" id="eq-toggle" onchange="toggleEqEnabled(this.checked)">
    </label>
   </div>
   <div class="eq-presets" id="eq-presets">
-   <button class="on" data-p="normal" onclick="setEqPreset('normal')">Normal</button>
-   <button data-p="bass" onclick="setEqPreset('bass')">Bass+</button>
-   <button data-p="vocal" onclick="setEqPreset('vocal')">Vocal</button>
-   <button data-p="rock" onclick="setEqPreset('rock')">Rock</button>
-   <button data-p="pop" onclick="setEqPreset('pop')">Pop</button>
-   <button data-p="amapiano" onclick="setEqPreset('amapiano')">Amapiano</button>
-   <button data-p="bongo" onclick="setEqPreset('bongo')">Bongo Flava</button>
-   <button data-p="hiphop" onclick="setEqPreset('hiphop')">Hip-Hop</button>
-   <button data-p="jazz" onclick="setEqPreset('jazz')">Jazz</button>
-   <button data-p="classical" onclick="setEqPreset('classical')">Classical</button>
-   <button data-p="electronic" onclick="setEqPreset('electronic')">Electronic</button>
-   <button data-p="acoustic" onclick="setEqPreset('acoustic')">Acoustic</button>
-   <button data-p="gospel" onclick="setEqPreset('gospel')">Gospel</button>
-   <button data-p="treble" onclick="setEqPreset('treble')">Treble+</button>
-   <button data-p="soft" onclick="setEqPreset('soft')">Soft</button>
+   <button class="on" data-p="normal" onclick="setEqPreset('normal')" data-i="p_normal">Normal</button>
+   <button data-p="bass" onclick="setEqPreset('bass')" data-i="p_bass">Bass+</button>
+   <button data-p="vocal" onclick="setEqPreset('vocal')" data-i="p_vocal">Vocal</button>
+   <button data-p="rock" onclick="setEqPreset('rock')" data-i="p_rock">Rock</button>
+   <button data-p="pop" onclick="setEqPreset('pop')" data-i="p_pop">Pop</button>
+   <button data-p="amapiano" onclick="setEqPreset('amapiano')" data-i="p_amapiano">Amapiano</button>
+   <button data-p="bongo" onclick="setEqPreset('bongo')" data-i="p_bongo">Bongo Flava</button>
+   <button data-p="hiphop" onclick="setEqPreset('hiphop')" data-i="p_hiphop">Hip-Hop</button>
+   <button data-p="jazz" onclick="setEqPreset('jazz')" data-i="p_jazz">Jazz</button>
+   <button data-p="classical" onclick="setEqPreset('classical')" data-i="p_classical">Classical</button>
+   <button data-p="electronic" onclick="setEqPreset('electronic')" data-i="p_electronic">Electronic</button>
+   <button data-p="acoustic" onclick="setEqPreset('acoustic')" data-i="p_acoustic">Acoustic</button>
+   <button data-p="gospel" onclick="setEqPreset('gospel')" data-i="p_gospel">Gospel</button>
+   <button data-p="treble" onclick="setEqPreset('treble')" data-i="p_treble">Treble+</button>
+   <button data-p="soft" onclick="setEqPreset('soft')" data-i="p_soft">Soft</button>
   </div>
   <div class="eq-bars" id="eq-bars"></div>
  </div>
@@ -520,7 +581,7 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <div id="sheet-status" class="sheet hidden">
- <div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3>Status</h3><button class="ib" onclick="pick('status')" aria-label="Choose status"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadStatus(true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
+ <div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3 data-i="status">Status</h3><button class="ib" onclick="pick('status')" aria-label="Choose status"><i class="fa-solid fa-folder-open"></i></button><button class="ib" onclick="loadStatus(true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button></div>
  <div class="sgrid" id="s-grid"></div>
 </div>
 
@@ -528,24 +589,24 @@ a{color:inherit;text-decoration:none}
 <div id="sheet-scores" class="sheet hidden">
  <div class="sh">
   <button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button>
-  <h3>Live Score</h3>
+  <h3 data-i="liveScore">Live Score</h3>
   <span class="ls-pill" id="today-pill">Today</span>
   <button class="ib" onclick="loadLivescores(true)" aria-label="Refresh"><i class="fa-solid fa-rotate-right"></i></button>
  </div>
  <div class="ls-controls">
-  <input id="score-search-input" type="text" class="ls-search" placeholder="Search team, league or cup..." oninput="renderScores()">
+  <input id="score-search-input" type="text" class="ls-search" placeholder="Search team, league or cup..." data-ph="searchTeam" oninput="renderScores()">
   <select id="score-league-select" class="ls-select" onchange="renderScores()">
    <option value="ALL">All Leagues &amp; Cups</option>
   </select>
  </div>
  <div class="ls-chips" id="score-chips">
-  <button type="button" class="ls-chip active" onclick="filterScores('ALL', this)">All</button>
-  <button type="button" class="ls-chip" onclick="filterScores('LIVE', this)">Live</button>
-  <button type="button" class="ls-chip" onclick="filterScores('UPCOMING', this)">Upcoming</button>
-  <button type="button" class="ls-chip" onclick="filterScores('FINISHED', this)">FT</button>
+  <button type="button" class="ls-chip active" onclick="filterScores('ALL', this)" data-i="fAll">All</button>
+  <button type="button" class="ls-chip" onclick="filterScores('LIVE', this)" data-i="fLive">Live</button>
+  <button type="button" class="ls-chip" onclick="filterScores('UPCOMING', this)" data-i="fUp">Upcoming</button>
+  <button type="button" class="ls-chip" onclick="filterScores('FINISHED', this)" data-i="fFt">FT</button>
  </div>
  <div class="ls-list" id="scores-list">
-  <div class="ls-card" style="font-size:12.5px;color:var(--muted);text-align:center;">Loading matches (Live, Upcoming &amp; FT)...</div>
+  <div class="ls-card" style="font-size:12.5px;color:var(--muted);text-align:center;" data-i="loadingMatches">Loading matches (Live, Upcoming &amp; FT)...</div>
  </div>
 </div>
 
@@ -558,10 +619,10 @@ a{color:inherit;text-decoration:none}
  </div>
  <div class="md-banner" id="md-banner"></div>
  <div class="md-tabs">
-  <button type="button" class="md-tab active" id="md-tab-stats" onclick="selectDetailTab('stats')">Stats</button>
-  <button type="button" class="md-tab" id="md-tab-lineups" onclick="selectDetailTab('lineups')">Lineups</button>
-  <button type="button" class="md-tab" id="md-tab-events" onclick="selectDetailTab('events')">Events</button>
-  <button type="button" class="md-tab" id="md-tab-table" onclick="selectDetailTab('table')">Table</button>
+  <button type="button" class="md-tab active" id="md-tab-stats" onclick="selectDetailTab('stats')" data-i="tStats">Stats</button>
+  <button type="button" class="md-tab" id="md-tab-lineups" onclick="selectDetailTab('lineups')" data-i="tLineups">Lineups</button>
+  <button type="button" class="md-tab" id="md-tab-events" onclick="selectDetailTab('events')" data-i="tEvents">Events</button>
+  <button type="button" class="md-tab" id="md-tab-table" onclick="selectDetailTab('table')" data-i="tTable">Table</button>
  </div>
  <div id="md-panel-stats"></div>
  <div id="md-panel-lineups" style="display:none;"></div>
@@ -572,11 +633,11 @@ a{color:inherit;text-decoration:none}
 <!-- SETTINGS SHEET -->
 <div id="sheet-settings" class="sheet hidden">
  <div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3 data-i="settings">Settings</h3></div>
- <section class="card"><div class="ch"><h2>Dark / White</h2></div><div class="seg"><button id="t-light" onclick="applyTheme('light')"><i class="fa-solid fa-sun"></i> White</button><button id="t-dark" onclick="applyTheme('dark')"><i class="fa-solid fa-moon"></i> Dark</button></div></section>
- <section class="card"><div class="ch"><h2 data-i="language">Language</h2></div><div class="seg"><button id="l-en" class="on" onclick="setLang('en')">English</button><button id="l-sw" onclick="setLang('sw')">Kiswahili</button></div></section>
- <section class="card"><div class="ch"><h2>Permissions</h2></div><p style="font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5">Files, Media (video, music, images, status), Notifications and Storage.</p><button class="pill" style="width:100%;padding:11px" onclick="askPerms(true)" id="nt-btn">Allow all</button></section>
+ <section class="card"><div class="ch"><h2 data-i="darkWhite">Dark / White</h2></div><div class="seg"><button id="t-light" onclick="applyTheme('light')"><i class="fa-solid fa-sun"></i> <span data-i="white">White</span></button><button id="t-dark" onclick="applyTheme('dark')"><i class="fa-solid fa-moon"></i> <span data-i="dark">Dark</span></button></div></section>
+ <section class="card"><div class="ch"><h2 data-i="language">Language</h2></div><div class="seg"><button id="l-en" class="on" onclick="setLang('en')">🇬🇧 English</button><button id="l-sw" onclick="setLang('sw')">🇹🇿 Kiswahili</button></div></section>
+ <section class="card"><div class="ch"><h2 data-i="perms">Permissions</h2></div><p style="font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5" data-i="permDesc">Files, Media (video, music, images, status), Notifications and Storage.</p><button class="pill" style="width:100%;padding:11px" onclick="askPerms(true)" id="nt-btn" data-i="allowAll">Allow all</button></section>
  <div class="list">
-  <a class="li" href="https://whatsapp.com/channel/0029Vb6MUtB6hENv28MTkw35" target="_blank" rel="noopener"><span class="ico" style="background:#25d366"><i class="fa-brands fa-whatsapp"></i></span><span class="n">WhatsApp Channel</span></a>
+  <a class="li" href="https://whatsapp.com/channel/0029Vb6MUtB6hENv28MTkw35" target="_blank" rel="noopener"><span class="ico" style="background:#25d366"><i class="fa-brands fa-whatsapp"></i></span><span class="n" data-i="waCh">WhatsApp Channel</span></a>
   <a class="li" href="https://youtube.com/@mickstertz" target="_blank" rel="noopener"><span class="ico" style="background:#ff0000"><i class="fa-brands fa-youtube"></i></span><span class="n">YouTube</span></a>
   <a class="li" href="https://www.tiktok.com/@mickster_5" target="_blank" rel="noopener"><span class="ico" style="background:#111"><i class="fa-brands fa-tiktok"></i></span><span class="n">TikTok</span></a>
  </div>
@@ -671,6 +732,14 @@ function callB(fns, ...a) {
 }
 function pick(k) { $('in-' + k).value = ''; $('in-' + k).click(); }
 
+/* I18N (default English; Kiswahili is applied everywhere incl. news) */
+const I18N = {"en": {"home": "Home", "tools": "Tools", "scores": "Scores", "slipNav": "Slip", "news": "News", "all": "All", "open": "Open", "view": "View", "manage": "Manage", "loading": "Loading…", "settings": "Settings", "language": "Language", "gm": "Good morning", "ga": "Good afternoon", "ge": "Good evening", "gn": "Good night", "cont": "Continue", "livenow": "Today's matches", "slip": "Today's slips", "todayNews": "Today's football news", "videos": "Videos", "music": "Music", "status": "Status", "liveScores": "Live scores", "liveNowN": "{n} live now", "matchesTodayN": "{n} matches today", "liveN": "{n} live", "slipWord": "Slip", "slipsWord": "Slips", "nowPlaying": "Now playing", "playMusic": "Play music", "noMatchesYet": "No matches to show yet.", "statusSaver": "Status saver", "unsaved": "unsaved", "waStatus": "WhatsApp status", "allSongs": "All songs", "tapPlay": "Tap to play", "media": "Media", "updates": "Updates", "noSongsYet": "No songs yet", "noUpdates": "No new updates right now.", "updateWord": "Update", "toolWord": "Tool", "slip1": "Slip 1", "slip2": "Slip 2", "history": "History", "shareSlip": "Share / Save image", "slipNote": "No guaranteed wins. 18+ play responsibly.", "safe": "Safe", "highOdds": "High odds", "combined": "Combined odds", "noApi": "No API matches available right now. Check connection and try again.", "histEmpty": "History will appear once slips settle.", "sWon": "WON ✓", "sLost": "LOST ✗", "sPend": "Pending", "wonW": "WON", "lostW": "LOST", "pendW": "Pending", "matchesN": "{n} matches", "oddsW": "odds", "over25": "Over 2.5 Goals", "under25": "Under 2.5 Goals", "fetchOdds": "Fetching live odds…", "noSlipShare": "No slip to share", "slipSaved": "Slip saved as image", "imgSaved": "Image saved", "imgFail": "Unable to create image", "imgDl": "Image downloaded", "popSaved": "Pop-up image saved to Gallery", "imgNo": "Unable to save image", "comingSoon": "Coming Soon", "comingP": "MICKY Slip is coming soon. New odds and slip features are on the way!", "readMore": "Read more", "noMoreNews": "No more news right now", "fetchNews": "Fetching football news…", "noNews": "No news found. Check network and reopen.", "loadingNews": "Loading news…", "like": "Like", "liked": "Liked", "shareW": "Share", "translating": "Translating…", "searchVideos": "Search videos...", "searchSongs": "Search songs...", "noVideos": "No videos found. Enable Media/Files permission in Settings or tap the <b>folder</b> icon above.", "noVideoMatch": "No videos match your search.", "resumeW": "Resume", "resumedAt": "Resumed at {t}", "cannotPlay": "Cannot play this video", "speedW": "Speed", "loopW": "Loop", "fitW": "Fit", "zoomW": "Zoom", "stretchW": "Stretch", "soundW": "Sound", "rotateW": "Rotate", "lockW": "Lock", "tapUnlock": "Tap to unlock", "speedHud": "Speed: {s}x", "loopOn": "Loop: On", "loopOff": "Loop: Off", "screenHud": "Screen: {m}", "muted": "Muted", "soundOn": "Sound on", "locked": "Controls locked", "unlockFirst": "Unlock first", "bright": "Brightness: {n}%", "vol": "Volume: {n}%", "fast": "2x speed ▶▶", "rotateNo": "Rotate not supported here — use phone auto-rotate", "videosFound": "{n} videos found", "songsFound": "{n} songs found", "checkPerm": "Check Media/Files permission", "subsLoaded": "{n} subtitles loaded", "subsBad": "Subtitle file unreadable", "playbackSpeed": "Playback speed", "normalSpeed": "Normal (1x)", "openMusicFirst": "Open Music and load your songs first", "openVideoFirst": "Open Videos and load your files first", "playAll": "Play all", "shuffleW": "Shuffle", "favorites": "Favorites", "largest": "Largest → Smallest", "newest": "Newest", "az": "A to Z", "za": "Z to A", "noSongsFound": "No songs found. Enable Media/Files permission in Settings or tap the <b>folder</b> icon above.", "noFav": "No favorite songs yet. Tap ♥ on any track.", "noSongMatch": "No songs match your search.", "savedFav": "Saved ♥", "removedFav": "Removed ♥", "playFirst": "Play a track first", "shufOn": "Shuffle on", "shufOff": "Shuffle off", "mOff": "Repeat off", "mOne": "Repeat one", "mAll": "Loop all", "mBoth": "Loop all + repeat song", "speedToast": "Speed {s}x", "sleepTitle": "Sleep timer", "sleepOff": "Sleep timer off", "sleepSet": "Sleep timer: {n} min", "sleepEndT": "Will stop after this track", "sleepStopped": "Sleep timer: stopped", "turnOff": "Turn off timer", "turnOffLeft": "Turn off timer ({n} min left)", "offW": "Off", "minutesN": "{n} minutes", "endTrack": "End of this track", "playlistT": "Playlist • {n} songs", "noSongsToast": "No songs yet", "eq": "Equalizer", "onoff": "ON / OFF", "p_normal": "Normal", "p_bass": "Bass+", "p_vocal": "Vocal", "p_rock": "Rock", "p_pop": "Pop", "p_amapiano": "Amapiano", "p_bongo": "Bongo Flava", "p_hiphop": "Hip-Hop", "p_jazz": "Jazz", "p_classical": "Classical", "p_electronic": "Electronic", "p_acoustic": "Acoustic", "p_gospel": "Gospel", "p_treble": "Treble+", "p_soft": "Soft", "statusSaved": "Status saved", "noStatus": "No statuses found yet. Check Files/Media permission or tap the <b>folder</b> icon above.", "liveScore": "Live Score", "todayW": "Today", "searchTeam": "Search team, league or cup...", "allLeagues": "All Leagues & Cups", "allLeaguesN": "All Leagues & Cups ({n})", "fAll": "All", "fLive": "Live", "fUp": "Upcoming", "fFt": "FT", "stLIVE": "LIVE", "stUPCOMING": "UPCOMING", "stFINISHED": "FT", "loadingMatches": "Loading matches (Live, Upcoming & FT)...", "noMatchFilter": "No matches in this filter right now.", "pinned": "Match pinned", "unpinned": "Match unpinned", "moreW": "More", "matchesToast": "Matches ({d}): {n}", "matchCenter": "MATCH CENTER", "tStats": "Stats", "tLineups": "Lineups", "tEvents": "Events", "tTable": "Table", "sPoss": "Possession (%)", "sShots": "Shots", "sOnT": "Shots on Target", "sCorn": "Corners", "sFoul": "Fouls", "sYel": "Yellow Cards", "sRed": "Red Cards", "lineupNA": "Official lineups not available for this match yet.", "subsW": "Subs", "noBench": "No bench players ({t})", "lineupPend": "Lineup pending", "tableNA": "Full Table unavailable for this league right now.", "loadingTable": "Loading standings...", "noTable": "No standings data available.", "tableFail": "Unable to load table right now.", "thTeam": "Team", "thP": "P", "thW": "W", "thD": "D", "thL": "L", "thGD": "GD", "thPTS": "PTS", "evGoal": "Goal", "evPen": "Penalty", "evRed": "Red Card", "evYel": "Booking", "evSub": "Substitution", "evEvent": "Event", "aGoal": "⚽GOAL! {t}", "aGoalM": "⚽GOAL! {t} ({m})", "aHT": "⏸️Half Time ({s})", "aFT": "▶ Full Time {s}", "aPen": "🎯PENALTY! {t} ({m})", "aRed": "🟥Red Card • {w} ({m})", "aYel": "🟨Booking • {w} ({m})", "aSub": "🔄Substitution • {t} ({m})", "darkWhite": "Dark / White", "white": "White", "dark": "Dark", "perms": "Permissions", "permDesc": "Files, Media (video, music, images, status), Notifications and Storage.", "allowAll": "Allow all", "permReq": "Permissions requested", "permEnsure": "Ensure Files, Media & Notifications permissions are enabled", "waCh": "WhatsApp Channel", "ytW": "YouTube", "ttW": "TikTok"}, "sw": {"home": "Nyumbani", "tools": "Zana", "scores": "Matokeo", "slipNav": "Mkeka", "news": "Habari", "all": "Zote", "open": "Fungua", "view": "Tazama", "manage": "Simamia", "loading": "Inapakia…", "settings": "Mipangilio", "language": "Lugha", "gm": "Habari za asubuhi", "ga": "Habari za mchana", "ge": "Habari za jioni", "gn": "Usiku mwema", "cont": "Endelea", "livenow": "Mechi za leo", "slip": "Mkeka wa leo", "todayNews": "Habari za soka za leo", "videos": "Video", "music": "Muziki", "status": "Status", "liveScores": "Matokeo live", "liveNowN": "Mechi live: {n}", "matchesTodayN": "Mechi {n} leo", "liveN": "{n} live", "slipWord": "Mkeka", "slipsWord": "Mikeka", "nowPlaying": "Inacheza", "playMusic": "Cheza muziki", "noMatchesYet": "Hakuna mechi za kuonyesha sasa.", "statusSaver": "Hifadhi Status", "unsaved": "hazijahifadhiwa", "waStatus": "Status za WhatsApp", "allSongs": "Nyimbo zote", "tapPlay": "Gusa ucheze", "media": "Media", "updates": "Taarifa", "noSongsYet": "Hakuna nyimbo bado", "noUpdates": "Hakuna taarifa mpya sasa.", "updateWord": "Taarifa", "toolWord": "Zana", "slip1": "Mkeka 1", "slip2": "Mkeka 2", "history": "Historia", "shareSlip": "Shiriki / Hifadhi picha", "slipNote": "Hakuna uhakika wa ushindi. Miaka 18+, cheza kwa uwajibikaji.", "safe": "Salama", "highOdds": "Odds kubwa", "combined": "Odds zilizounganishwa", "noApi": "Hakuna mechi zinazopatikana sasa. Angalia mtandao kisha jaribu tena.", "histEmpty": "Historia itaonekana mikeka ikishakamilika.", "sWon": "IMESHINDA ✓", "sLost": "IMESHINDWA ✗", "sPend": "Inasubiri", "wonW": "ZILIZOSHINDA", "lostW": "ZILIZOSHINDWA", "pendW": "ZINASUBIRI", "matchesN": "mechi {n}", "oddsW": "odds", "over25": "Mabao zaidi ya 2.5", "under25": "Mabao chini ya 2.5", "fetchOdds": "Inatafuta odds za moja kwa moja…", "noSlipShare": "Hakuna mkeka wa kushiriki", "slipSaved": "Mkeka umehifadhiwa kama picha", "imgSaved": "Picha imehifadhiwa", "imgFail": "Imeshindikana kutengeneza picha", "imgDl": "Picha imepakuliwa", "popSaved": "Picha imehifadhiwa kwenye Gallery", "imgNo": "Imeshindikana kuhifadhi picha", "comingSoon": "Inakuja Hivi Karibuni", "comingP": "Mkeka wa MICKY unakuja hivi karibuni. Odds mpya na huduma za mkeka ziko njiani!", "readMore": "Soma zaidi", "noMoreNews": "Hakuna habari zaidi kwa sasa", "fetchNews": "Inatafuta habari za soka…", "noNews": "Hakuna habari zilizopatikana. Angalia mtandao kisha fungua tena.", "loadingNews": "Inapakia habari…", "like": "Penda", "liked": "Umependa", "shareW": "Shiriki", "translating": "Inatafsiri…", "searchVideos": "Tafuta video...", "searchSongs": "Tafuta nyimbo...", "noVideos": "Hakuna video zilizopatikana. Washa ruhusa ya Media/Files kwenye Mipangilio au gusa aikoni ya <b>folda</b> juu.", "noVideoMatch": "Hakuna video zinazolingana na utafutaji.", "resumeW": "Endelea", "resumedAt": "Inaendelea kutoka {t}", "cannotPlay": "Video hii haichezi", "speedW": "Kasi", "loopW": "Rudia", "fitW": "Kawaida", "zoomW": "Kuza", "stretchW": "Nyoosha", "soundW": "Sauti", "rotateW": "Zungusha", "lockW": "Funga", "tapUnlock": "Gusa kufungua", "speedHud": "Kasi: {s}x", "loopOn": "Kurudia: Imewashwa", "loopOff": "Kurudia: Imezimwa", "screenHud": "Skrini: {m}", "muted": "Imenyamazishwa", "soundOn": "Sauti imewashwa", "locked": "Vitufe vimefungwa", "unlockFirst": "Fungua kwanza", "bright": "Mwangaza: {n}%", "vol": "Sauti: {n}%", "fast": "Kasi 2x ▶▶", "rotateNo": "Kuzungusha hakuwezekani hapa — tumia auto-rotate ya simu", "videosFound": "Video {n} zimepatikana", "songsFound": "Nyimbo {n} zimepatikana", "checkPerm": "Angalia ruhusa ya Media/Files", "subsLoaded": "Manukuu {n} yamepakiwa", "subsBad": "Faili la manukuu haliwezi kusomwa", "playbackSpeed": "Kasi ya kucheza", "normalSpeed": "Kawaida (1x)", "openMusicFirst": "Fungua Muziki kwanza upakie nyimbo zako", "openVideoFirst": "Fungua Video kwanza upakie faili zako", "playAll": "Cheza zote", "shuffleW": "Changanya", "favorites": "Vipendwa", "largest": "Kubwa → Ndogo", "newest": "Mpya zaidi", "az": "A hadi Z", "za": "Z hadi A", "noSongsFound": "Hakuna nyimbo zilizopatikana. Washa ruhusa ya Media/Files kwenye Mipangilio au gusa aikoni ya <b>folda</b> juu.", "noFav": "Hakuna nyimbo uzipendazo bado. Gusa ♥ kwenye wimbo wowote.", "noSongMatch": "Hakuna nyimbo zinazolingana na utafutaji.", "savedFav": "Imehifadhiwa ♥", "removedFav": "Imeondolewa ♥", "playFirst": "Cheza wimbo kwanza", "shufOn": "Changanya imewashwa", "shufOff": "Changanya imezimwa", "mOff": "Kurudia imezimwa", "mOne": "Rudia wimbo mmoja", "mAll": "Rudia zote", "mBoth": "Rudia zote + wimbo", "speedToast": "Kasi {s}x", "sleepTitle": "Kipima usingizi", "sleepOff": "Kipima usingizi kimezimwa", "sleepSet": "Kipima usingizi: dakika {n}", "sleepEndT": "Itasimama baada ya wimbo huu", "sleepStopped": "Kipima usingizi: kimesimamisha", "turnOff": "Zima kipima muda", "turnOffLeft": "Zima kipima muda (zimebaki dakika {n})", "offW": "Zima", "minutesN": "Dakika {n}", "endTrack": "Mwisho wa wimbo huu", "playlistT": "Orodha • Nyimbo {n}", "noSongsToast": "Hakuna nyimbo bado", "eq": "Kusawazisha sauti", "onoff": "WASHA / ZIMA", "p_normal": "Kawaida", "p_bass": "Besi+", "p_vocal": "Sauti za waimbaji", "p_rock": "Rock", "p_pop": "Pop", "p_amapiano": "Amapiano", "p_bongo": "Bongo Flava", "p_hiphop": "Hip-Hop", "p_jazz": "Jazz", "p_classical": "Klasiki", "p_electronic": "Elektroniki", "p_acoustic": "Akustiki", "p_gospel": "Injili", "p_treble": "Treble+", "p_soft": "Laini", "statusSaved": "Status imehifadhiwa", "noStatus": "Hakuna status zilizopatikana bado. Angalia ruhusa ya Files/Media au gusa aikoni ya <b>folda</b> juu.", "liveScore": "Matokeo Live", "todayW": "Leo", "searchTeam": "Tafuta timu, ligi au kombe...", "allLeagues": "Ligi na Makombe Yote", "allLeaguesN": "Ligi na Makombe Yote ({n})", "fAll": "Zote", "fLive": "Live", "fUp": "Zijazo", "fFt": "Mwisho", "stLIVE": "LIVE", "stUPCOMING": "ZIJAZO", "stFINISHED": "MWISHO", "loadingMatches": "Inapakia mechi (Live, Zijazo na Zilizokwisha)...", "noMatchFilter": "Hakuna mechi kwenye kichujio hiki sasa.", "pinned": "Mechi imebandikwa", "unpinned": "Mechi imeondolewa kwenye bandiko", "moreW": "Zaidi", "matchesToast": "Mechi ({d}): {n}", "matchCenter": "KITUO CHA MECHI", "tStats": "Takwimu", "tLineups": "Vikosi", "tEvents": "Matukio", "tTable": "Msimamo", "sPoss": "Umiliki wa mpira (%)", "sShots": "Mashuti", "sOnT": "Mashuti yaliyolenga lango", "sCorn": "Kona", "sFoul": "Faulo", "sYel": "Kadi za Njano", "sRed": "Kadi Nyekundu", "lineupNA": "Vikosi rasmi bado havijapatikana kwa mechi hii.", "subsW": "Akiba", "noBench": "Hakuna wachezaji wa akiba ({t})", "lineupPend": "Kikosi kinasubiriwa", "tableNA": "Msimamo kamili haupatikani kwa ligi hii sasa.", "loadingTable": "Inapakia msimamo...", "noTable": "Hakuna taarifa za msimamo.", "tableFail": "Imeshindikana kupakia msimamo sasa.", "thTeam": "Timu", "thP": "M", "thW": "U", "thD": "S", "thL": "K", "thGD": "TM", "thPTS": "PT", "evGoal": "Bao", "evPen": "Penalti", "evRed": "Kadi Nyekundu", "evYel": "Kadi ya Njano", "evSub": "Mabadiliko", "evEvent": "Tukio", "aGoal": "⚽BAO! {t}", "aGoalM": "⚽BAO! {t} ({m})", "aHT": "⏸️Mapumziko ({s})", "aFT": "▶ Mwisho wa mchezo {s}", "aPen": "🎯PENALTI! {t} ({m})", "aRed": "🟥Kadi Nyekundu • {w} ({m})", "aYel": "🟨Kadi ya Njano • {w} ({m})", "aSub": "🔄Mabadiliko • {t} ({m})", "darkWhite": "Giza / Mwanga", "white": "Mwanga", "dark": "Giza", "perms": "Ruhusa", "permDesc": "Files, Media (video, muziki, picha, status), Arifa na Hifadhi.", "allowAll": "Ruhusu zote", "permReq": "Ruhusa zimeombwa", "permEnsure": "Hakikisha ruhusa za Files, Media na Arifa zimewashwa", "waCh": "Chaneli ya WhatsApp", "ytW": "YouTube", "ttW": "TikTok"}};
+let lang = localStorage.getItem('mv_lang') === 'sw' ? 'sw' : 'en';
+const _t = (k, v) => { let x = I18N[lang] && I18N[lang][k]; if (x == null) x = I18N.en[k]; if (x == null) return k; if (v) for (const p in v) x = x.split('{' + p + '}').join(v[p]); return x; };
+const LEAGUE_SW = {'English Premier League':'Ligi Kuu ya England','Premier League':'Ligi Kuu ya England','English Championship':'Championship ya England','FA Cup':'Kombe la FA','Spanish La Liga':'La Liga ya Hispania','Italian Serie A':'Serie A ya Italia','German Bundesliga':'Bundesliga ya Ujerumani','Bundesliga':'Bundesliga ya Ujerumani','2. Bundesliga':'Bundesliga 2 ya Ujerumani','DFB Pokal':'Kombe la DFB','French Ligue 1':'Ligue 1 ya Ufaransa','UEFA Champions League':'Ligi ya Mabingwa Ulaya','UEFA Europa League':'Ligi ya Europa','UEFA Conference League':'Ligi ya Conference','Eredivisie':'Eredivisie ya Uholanzi','Dutch Eredivisie':'Eredivisie ya Uholanzi','Primeira Liga':'Primeira Liga ya Ureno','Portuguese Primeira Liga':'Primeira Liga ya Ureno','Turkish Super Lig':'Super Lig ya Uturuki','Saudi Pro League':'Ligi Kuu ya Saudia','MLS':'MLS ya Marekani','Brazilian Serie A':'Serie A ya Brazil','Argentine Liga Profesional':'Ligi ya Argentina','CAF Champions League':'Ligi ya Mabingwa Afrika','CAF Confederation Cup':'Kombe la Shirikisho Afrika','Africa Cup of Nations':'Kombe la Mataifa ya Afrika','FIFA World Cup':'Kombe la Dunia','NBC Premier League':'Ligi Kuu ya NBC Tanzania'};
+const LG = n => lang === 'sw' ? (LEAGUE_SW[n] || n) : n;
+const stTxt = st => _t('st' + st);
+
 /* PERMISSIONS */
 function askPerms(manual) {
   const permFns = ['requestAllPermissions', 'requestPermissions', 'requestMediaPermissions', 'requestStoragePermissions', 'requestNotificationPermission'];
@@ -681,7 +750,7 @@ function askPerms(manual) {
     }
   }
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
-  if (manual) toast(called ? 'Permissions requested' : 'Ensure Files, Media & Notifications permissions are enabled');
+  if (manual) toast(called ? _t('permReq') : _t('permEnsure'));
 }
 addEventListener('click', () => { if (!load('mk_perm', 0)) { keep('mk_perm', 1); askPerms(); } }, { once: true });
 askPerms();
@@ -705,35 +774,21 @@ function applyTheme(m) {
 function toggleTheme() { applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); }
 applyTheme(localStorage.getItem('mk_theme') || localStorage.getItem('mv_tools_theme') || localStorage.getItem('mv_theme_mode') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
-const I18N = {
-  en: {
-    home: 'Home', tools: 'Tools', scores: 'Scores', news: 'News',
-    slip: "Today's slips", slipNav: 'Slip', betting: 'Betting',
-    settings: 'Settings', language: 'Language',
-    gm: 'Good morning', ga: 'Good afternoon', ge: 'Good evening', gn: 'Good night',
-    cont: 'Continue', livenow: "Today's matches"
-  },
-  sw: {
-    home: 'Nyumbani', tools: 'Zana', scores: 'Matokeo', news: 'Habari',
-    slip: 'Mkeka wa leo', slipNav: 'Mkeka', betting: 'Betting',
-    settings: 'Mipangilio', language: 'Lugha',
-    gm: 'Habari za asubuhi', ga: 'Habari za mchana', ge: 'Habari za jioni', gn: 'Usiku mwema',
-    cont: 'Endelea', livenow: 'Mechi za leo'
-  }
-};
-let lang = localStorage.getItem('mv_lang') === 'sw' ? 'sw' : 'en';
 function setLang(l) {
   lang = l === 'sw' ? 'sw' : 'en';
   localStorage.setItem('mv_lang', lang);
   document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i]').forEach(e => {
-    if (I18N[lang][e.dataset.i]) e.textContent = I18N[lang][e.dataset.i];
-  });
+  document.querySelectorAll('[data-i]').forEach(e => { const v = I18N[lang][e.dataset.i]; if (v != null) e.innerHTML = v; });
+  document.querySelectorAll('[data-ph]').forEach(e => { const v = I18N[lang][e.dataset.ph]; if (v != null) e.placeholder = v; });
   $('l-en').classList.toggle('on', lang === 'en');
   $('l-sw').classList.toggle('on', lang === 'sw');
+  const lc = $('lang-chip-t'); if (lc) lc.textContent = lang === 'sw' ? 'SW' : 'EN';
+  const vf = $('vb-fit'); if (vf) vf.textContent = _t(FITS[vFit][1]);
+  syncAudioExtras();
   updatePlayModeUi();
   renderSlipComingSoonView();
   updateHero(); updateHome(); renderContinue(); renderHomeLive();
+  renderV(); renderA(); renderS(); renderSlip(); renderScores(); populateScoreLeagues(); renderNews(); renderUpdates();
 }
 
 /* NAVIGATION (STAY INSIDE APP ON BACK) */
@@ -780,7 +835,7 @@ function closeMatchDetail() {
 function navBack() {
   if (!$('opt-modal').classList.contains('hidden')) { closeOpt(); return true; }
   if (!$('eq-modal').classList.contains('hidden')) { closeEq(); return true; }
-  if (!$('v-overlay').classList.contains('hidden')) { if (vLocked) { flashUnlock(); toast('Unlock first'); return true; } closeVid(); return true; }
+  if (!$('v-overlay').classList.contains('hidden')) { if (vLocked) { flashUnlock(); toast(_t('unlockFirst')); return true; } closeVid(); return true; }
   if (!$('pop').classList.contains('hidden')) { closePop(); return true; }
   if ($('match-detail-screen').classList.contains('open')) { closeMatchDetail(); return true; }
   if (cur) {
@@ -823,7 +878,7 @@ function normMedia(x, fallback) {
 let vpos = load('mk_vpos', {});
 let curV = null, vSpeed = 1, vFit = 0, vLoop = false, vLocked = false, vSeeking = false, vSaveT = 0, vUiT = 0, vResume = 0, unlockT = 0;
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
-const FITS = [['', 'Fit'], ['fit-cover', 'Zoom'], ['fit-fill', 'Stretch']];
+const FITS = [['', 'fitW'], ['fit-cover', 'zoomW'], ['fit-fill', 'stretchW']];
 const vkey = v => v ? `${v.name}|${v.size || 0}` : '';
 
 /* lazy thumbnails for the video list */
@@ -850,7 +905,7 @@ function loadV(ask, force) {
     V = raw.map((x, i) => normMedia(x, `Video ${i + 1}`)).filter(Boolean);
   }
   renderV();
-  if (force) { askPerms(); toast(V.length ? `${V.length} videos found` : 'Check Media/Files permission'); }
+  if (force) { askPerms(); toast(V.length ? _t('videosFound', { n: V.length }) : _t('checkPerm')); }
   else if (ask && !V.length) pick('video');
 }
 $('in-video').onchange = e => {
@@ -866,10 +921,10 @@ function renderV() {
     ? rows.map(([v, i]) => {
         const p = vpos[vkey(v)];
         const pct = p && p.d ? Math.min(100, Math.round(p.t / p.d * 100)) : 0;
-        const meta = [mb(v.size), pct ? 'Resume ' + mmss(p.t) : ''].filter(Boolean).join(' • ');
+        const meta = [mb(v.size), pct ? _t('resumeW') + ' ' + mmss(p.t) : ''].filter(Boolean).join(' • ');
         return `<button class="vi ${i === vi ? 'on' : ''}" onclick="playV(${i})"><span class="vth"><i class="fa-solid fa-play" style="font-size:16px;opacity:.7"></i><video muted playsinline preload="none" data-src="${esc(v.url)}#t=1"></video><span class="dur"></span>${pct ? `<span class="rp"><i style="width:${pct}%"></i></span>` : ''}</span><span class="vn"><b>${esc(v.name)}</b><small>${esc(meta)}</small></span></button>`;
       }).join('')
-    : (V.length ? `<div class="empty">No videos match your search.</div>` : `<div class="empty">No videos found. Enable Media/Files permission in Settings or tap the <b>folder</b> icon above.</div>`);
+    : (V.length ? `<div class="empty">${_t('noVideoMatch')}</div>` : `<div class="empty">${_t('noVideos')}</div>`);
   lazyThumbs($('v-list'));
   updateHome();
 }
@@ -946,7 +1001,7 @@ vid.onplay = vid.onpause = () => {
 vid.onloadedmetadata = () => {
   if (vResume > 0 && isFinite(vid.duration) && vResume < vid.duration - 3) {
     vid.currentTime = vResume;
-    toast('Resumed at ' + mmss(vResume));
+    toast(_t('resumedAt', { t: mmss(vResume) }));
   }
   vResume = 0;
   $('v-dur').textContent = mmss(vid.duration);
@@ -962,7 +1017,7 @@ vid.ontimeupdate = () => {
 };
 vid.onwaiting = () => $('v-spin').classList.remove('hidden');
 vid.onplaying = vid.oncanplay = vid.onseeked = () => $('v-spin').classList.add('hidden');
-vid.onerror = () => { if ($('v-overlay').classList.contains('hidden')) return; $('v-spin').classList.add('hidden'); toast('Cannot play this video'); };
+vid.onerror = () => { if ($('v-overlay').classList.contains('hidden')) return; $('v-spin').classList.add('hidden'); toast(_t('cannotPlay')); };
 vid.onended = () => {
   if (curV) { delete vpos[vkey(curV)]; keep('mk_vpos', vpos); }
   if (!vid.loop && vi < V.length - 1) playV(vi + 1, true);
@@ -986,37 +1041,37 @@ vid.onended = () => {
 function setVSpeed(s) {
   vSpeed = s; vid.playbackRate = s;
   $('vb-speed-i').textContent = s + 'x';
-  showHud(`Speed: ${s}x`);
+  showHud(_t('speedHud', { s }));
 }
 function vSpeedMenu() {
   showVUi(true);
-  openOpt('Playback speed', SPEEDS.map(s => ({ label: s === 1 ? 'Normal (1x)' : s + 'x', on: vSpeed === s, fn: () => { setVSpeed(s); showVUi(); } })));
+  openOpt(_t('playbackSpeed'), SPEEDS.map(s => ({ label: s === 1 ? _t('normalSpeed') : s + 'x', on: vSpeed === s, fn: () => { setVSpeed(s); showVUi(); } })));
 }
 function vToggleLoop() {
   vLoop = !vLoop; vid.loop = vLoop;
   $('vb-loop').classList.toggle('on', vLoop);
-  showHud(vLoop ? 'Loop: On' : 'Loop: Off');
+  showHud(_t(vLoop ? 'loopOn' : 'loopOff'));
 }
 function vCycleFit() {
   vFit = (vFit + 1) % FITS.length;
   const o = $('v-overlay');
   o.classList.remove('fit-cover', 'fit-fill');
   if (FITS[vFit][0]) o.classList.add(FITS[vFit][0]);
-  $('vb-fit').textContent = FITS[vFit][1];
-  showHud('Screen: ' + FITS[vFit][1]);
+  $('vb-fit').textContent = _t(FITS[vFit][1]);
+  showHud(_t('screenHud', { m: _t(FITS[vFit][1]) }));
 }
 function vToggleMute() {
   vid.muted = !vid.muted;
   $('vb-mute-i').className = vid.muted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
   $('vb-mute').classList.toggle('on', vid.muted);
-  showHud(vid.muted ? 'Muted' : 'Sound on');
+  showHud(_t(vid.muted ? 'muted' : 'soundOn'));
 }
 async function vRotate() {
   try {
     const o = screen.orientation;
     if (!o || !o.lock) throw 0;
     await o.lock(String(o.type).startsWith('landscape') ? 'portrait' : 'landscape');
-  } catch (_) { toast('Rotate not supported here — use phone auto-rotate'); }
+  } catch (_) { toast(_t('rotateNo')); }
 }
 function flashUnlock() {
   const b = $('v-unlock');
@@ -1028,7 +1083,7 @@ function vLock() {
   vLocked = true;
   clearTimeout(vUiT);
   $('v-overlay').classList.add('locked');
-  showHud('Controls locked');
+  showHud(_t('locked'));
   flashUnlock();
 }
 function vUnlock() {
@@ -1081,7 +1136,7 @@ function bindGestureZone(el, side) {
       holdT = setTimeout(() => {
         if (active && !moved && !vLocked && !vid.paused) {
           holdFast = true; holdPrev = vid.playbackRate; vid.playbackRate = 2;
-          showHud('2x speed ▶▶');
+          showHud(_t('fast'));
         }
       }, 550);
     }
@@ -1098,10 +1153,10 @@ function bindGestureZone(el, side) {
         brightVal = Math.max(0.08, Math.min(1, +(brightVal + delta).toFixed(2)));
         vid.style.filter = `brightness(${(0.35 + brightVal * 0.95).toFixed(2)})`;
         callB(['setScreenBrightness'], brightVal);
-        showHud(`Brightness: ${Math.round(brightVal * 100)}%`);
+        showHud(_t('bright', { n: Math.round(brightVal * 100) }));
       } else {
         vid.volume = Math.max(0, Math.min(1, +(vid.volume + delta).toFixed(2)));
-        showHud(`Volume: ${Math.round(vid.volume * 100)}%`);
+        showHud(_t('vol', { n: Math.round(vid.volume * 100) }));
       }
       startY = e.touches[0].clientY;
     }
@@ -1126,8 +1181,8 @@ addEventListener('keydown', e => {
   if (k === ' ' || k === 'k') { e.preventDefault(); togV(); }
   else if (k === 'ArrowRight') seekVid(10);
   else if (k === 'ArrowLeft') seekVid(-10);
-  else if (k === 'ArrowUp') { e.preventDefault(); vid.volume = Math.min(1, vid.volume + 0.1); showHud(`Volume: ${Math.round(vid.volume * 100)}%`); }
-  else if (k === 'ArrowDown') { e.preventDefault(); vid.volume = Math.max(0, vid.volume - 0.1); showHud(`Volume: ${Math.round(vid.volume * 100)}%`); }
+  else if (k === 'ArrowUp') { e.preventDefault(); vid.volume = Math.min(1, vid.volume + 0.1); showHud(_t('vol', { n: Math.round(vid.volume * 100) })); }
+  else if (k === 'ArrowDown') { e.preventDefault(); vid.volume = Math.max(0, vid.volume - 0.1); showHud(_t('vol', { n: Math.round(vid.volume * 100) })); }
   else if (k === 'm') vToggleMute();
   else if (k === 'f') vCycleFit();
   else if (k === 'Escape') closeVid();
@@ -1144,8 +1199,8 @@ function openOpt(title, items) {
 function closeOpt() { $('opt-modal').classList.add('hidden'); }
 function pickOpt(i) { closeOpt(); try { if (optFns[i]) optFns[i](); } catch (_) {} }
 
-/* TRANSLATION TO SWAHILI */
-let trCache = load('mk_tr', {});
+/* TRANSLATION ENGINE (auto-detect source language, cached, chunked for accuracy) */
+let trCache = load('mk_tr2', {});
 const SW_PHRASES = [
   [/\bbreaking news\b/gi, 'Habari mpya'],
   [/\btransfer news\b/gi, 'Habari za usajili'],
@@ -1154,8 +1209,8 @@ const SW_PHRASES = [
   [/\bmatchday\b/gi, 'Siku ya mechi'],
   [/\bmanager\b/gi, 'Kocha'],
   [/\bstriker\b/gi, 'Mshambuliaji'],
-  [/\bgoal\b/gi, 'Bao'],
   [/\bgoals\b/gi, 'Mabao'],
+  [/\bgoal\b/gi, 'Bao'],
   [/\bwin\b/gi, 'Ushindi'],
   [/\bloss\b/gi, 'Kipigo'],
   [/\bdraw\b/gi, 'Sare']
@@ -1165,44 +1220,71 @@ function quickGlossary(s) {
   for (const [re, rep] of SW_PHRASES) out = out.replace(re, rep);
   return out;
 }
-async function tr(t) {
-  t = String(t || '').trim();
-  if (!t) return '';
-  if (trCache[t]) return trCache[t];
-  let result = '';
+function splitChunks(text, max) {
+  const sentences = String(text).split(/(?<=[.!?])\s+/), out = [];
+  let cur = '';
+  for (let s of sentences) {
+    while (s.length > max) {
+      let cut = s.lastIndexOf(' ', max);
+      if (cut <= 0) cut = max;
+      if (cur) { out.push(cur); cur = ''; }
+      out.push(s.slice(0, cut).trim());
+      s = s.slice(cut).trim();
+    }
+    if (!s) continue;
+    if ((cur + ' ' + s).trim().length > max) { if (cur) out.push(cur); cur = s; }
+    else cur = (cur + ' ' + s).trim();
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+async function trChunk(p, target) {
   try {
-    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=sw&dt=t&q=' + encodeURIComponent(t.slice(0, 500)));
+    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + target + '&dt=t&q=' + encodeURIComponent(p));
     if (r.ok) {
       const d = await r.json();
       if (Array.isArray(d) && Array.isArray(d[0])) {
-        result = d[0].map(s => s && s[0] ? s[0] : '').join('').trim();
+        const x = d[0].map(s => s && s[0] ? s[0] : '').join('').trim();
+        if (x) return x;
       }
     }
   } catch (_) {}
-  if (!result) {
-    try {
-      const r2 = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(t.slice(0, 450)) + '&langpair=en|sw');
-      if (r2.ok) {
-        const d2 = await r2.json();
-        if (d2 && d2.responseData && d2.responseData.translatedText) {
-          result = String(d2.responseData.translatedText).trim();
-        }
-      }
-    } catch (_) {}
-  }
-  if (!result) result = quickGlossary(t);
-  trCache[t] = result;
+  try {
+    const r2 = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(p.slice(0, 450)) + '&langpair=en|' + target);
+    if (r2.ok) {
+      const d2 = await r2.json();
+      const x = d2 && d2.responseData && d2.responseData.translatedText ? String(d2.responseData.translatedText).trim() : '';
+      if (x && !/MYMEMORY WARNING/i.test(x)) return x;
+    }
+  } catch (_) {}
+  return null;
+}
+/* returns translated text, '' for empty input, or null when every service failed (never cached) */
+async function trx(text, target) {
+  text = String(text || '').trim();
+  if (!text) return '';
+  const key = target + '|' + text;
+  if (trCache[key]) return trCache[key];
+  const out = await Promise.all(splitChunks(text, 420).map(p => trChunk(p, target)));
+  if (out.some(x => x === null)) return null;
+  const res = out.join(' ').trim();
+  trCache[key] = res;
   const ks = Object.keys(trCache);
-  if (ks.length > 500) ks.slice(0, 150).forEach(x => delete trCache[x]);
-  keep('mk_tr', trCache);
-  return result;
+  if (ks.length > 700) ks.slice(0, 200).forEach(x => delete trCache[x]);
+  keep('mk_tr2', trCache);
+  return res;
+}
+/* subtitles are always shown with a Swahili line */
+async function tr(t) {
+  const r = await trx(t, 'sw');
+  return r !== null ? r : quickGlossary(String(t || ''));
 }
 
 /* SUBTITLES */
 $('in-sub').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   cues = parseSubs(await f.text()); lastCue = null;
-  toast(cues.length ? `${cues.length} subtitles loaded` : 'Subtitle file unreadable');
+  toast(cues.length ? _t('subsLoaded', { n: cues.length }) : _t('subsBad'));
 };
 function ts(t) { const p = t.replace(',', '.').split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; }
 function parseSubs(txt) { const out = []; txt.replace(/\r/g, '').split(/\n\n+/).forEach(b => { const m = b.match(/([\d:.,]+)\s*-->\s*([\d:.,]+)[^\n]*\n([\s\S]*)/); if (m) out.push({ a: ts(m[1]), b: ts(m[2]), t: m[3].replace(/<[^>]+>/g, '').trim() }); }); return out; }
@@ -1321,7 +1403,7 @@ const mmss = x => {
   return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0');
 };
 let shuffle = !!load('mk_shuffle', false), hist = [], speedA = 1, sleepT = 0, sleepEnd = false, sleepAt = 0, aSaveT = 0, resumeA = 0;
-const MODE_NAMES = { off: 'Repeat off', repeat_one: 'Repeat one', loop_all: 'Loop all', loop_repeat: 'Loop all + repeat song' };
+const MODE_KEYS = { off: 'mOff', repeat_one: 'mOne', loop_all: 'mAll', loop_repeat: 'mBoth' };
 
 function songKey(t) { return String(t?.name || t?.url || '').toLowerCase().trim(); }
 function isFav(t) { return !!(t && favs.includes(songKey(t))); }
@@ -1331,10 +1413,10 @@ function toggleFavBySong(t) {
   if (!k) return;
   if (favs.includes(k)) {
     favs = favs.filter(x => x !== k);
-    toast('Removed ♥');
+    toast(_t('removedFav'));
   } else {
     favs.push(k);
-    toast('Saved ♥');
+    toast(_t('savedFav'));
   }
   keep('mk_fav_songs', favs);
   syncFavUi();
@@ -1367,7 +1449,7 @@ function cyclePlayMode() {
   playMode = PLAY_MODES[(idx + 1) % PLAY_MODES.length];
   localStorage.setItem('mk_play_mode', playMode);
   updatePlayModeUi();
-  toast(MODE_NAMES[playMode] || '');
+  toast(_t(MODE_KEYS[playMode]));
 }
 function togglePopControlsVisibility() {
   popControlsHidden = !popControlsHidden;
@@ -1387,7 +1469,7 @@ function syncAudioExtras() {
 function toggleShuffle() {
   shuffle = !shuffle; keep('mk_shuffle', shuffle); hist = [];
   syncAudioExtras();
-  toast(shuffle ? 'Shuffle on' : 'Shuffle off');
+  toast(_t(shuffle ? 'shufOn' : 'shufOff'));
 }
 function pickNextIndex(d) {
   if (!A.length) return -1;
@@ -1416,7 +1498,7 @@ function stepA(d) {
   playA(n);
 }
 function playAll(shuf) {
-  if (!A.length) { toast('No songs yet'); return; }
+  if (!A.length) { toast(_t('noSongsYet')); return; }
   shuffle = !!shuf; keep('mk_shuffle', shuffle); hist = [];
   playA(shuf ? Math.floor(Math.random() * A.length) : 0);
   syncAudioExtras();
@@ -1427,16 +1509,16 @@ function setASpeed(s) {
   speedA = s; aud.defaultPlaybackRate = s; aud.playbackRate = s;
   try { aud.preservesPitch = true; } catch (_) {}
   syncAudioExtras();
-  toast(`Speed ${s}x`);
+  toast(_t('speedToast', { s }));
 }
 function aSpeedMenu() {
-  openOpt('Playback speed', SPEEDS.map(s => ({ label: s === 1 ? 'Normal (1x)' : s + 'x', on: speedA === s, fn: () => setASpeed(s) })));
+  openOpt(_t('playbackSpeed'), SPEEDS.map(s => ({ label: s === 1 ? _t('normalSpeed') : s + 'x', on: speedA === s, fn: () => setASpeed(s) })));
 }
 function setSleep(m) {
   clearTimeout(sleepT); sleepT = 0; sleepAt = 0; sleepEnd = false;
-  if (m === 'end') { sleepEnd = true; toast('Will stop after this track'); }
-  else if (m > 0) { sleepAt = Date.now() + m * 60000; sleepT = setTimeout(sleepFire, m * 60000); toast(`Sleep timer: ${m} min`); }
-  else toast('Sleep timer off');
+  if (m === 'end') { sleepEnd = true; toast(_t('sleepEndT')); }
+  else if (m > 0) { sleepAt = Date.now() + m * 60000; sleepT = setTimeout(sleepFire, m * 60000); toast(_t('sleepSet', { n: m })); }
+  else toast(_t('sleepOff'));
   syncAudioExtras();
 }
 function sleepFire() {
@@ -1449,26 +1531,26 @@ function sleepFire() {
       clearInterval(iv);
       aud.pause(); aud.volume = v0;
       if (!vid.paused) vid.pause();
-      toast('Sleep timer: stopped');
+      toast(_t('sleepStopped'));
     }
   }, 250);
 }
 function sleepMenu() {
   const active = !!(sleepAt || sleepEnd);
   const left = sleepAt ? Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000)) : 0;
-  const items = [{ label: active ? 'Turn off timer' + (left ? ` (${left} min left)` : '') : 'Off', on: !active, fn: () => setSleep(0) }];
-  [10, 15, 30, 45, 60].forEach(m => items.push({ label: m + ' minutes', fn: () => setSleep(m) }));
-  items.push({ label: 'End of this track', on: sleepEnd, fn: () => setSleep('end') });
-  openOpt('Sleep timer', items);
+  const items = [{ label: active ? (left ? _t('turnOffLeft', { n: left }) : _t('turnOff')) : _t('offW'), on: !active, fn: () => setSleep(0) }];
+  [10, 15, 30, 45, 60].forEach(m => items.push({ label: _t('minutesN', { n: m }), fn: () => setSleep(m) }));
+  items.push({ label: _t('endTrack'), on: sleepEnd, fn: () => setSleep('end') });
+  openOpt(_t('sleepTitle'), items);
 }
 function queueMenu() {
-  if (!A.length) { toast('No songs yet'); return; }
+  if (!A.length) { toast(_t('noSongsYet')); return; }
   const start = ai < 0 ? 0 : ai, items = [];
   for (let k = 0; k < Math.min(A.length, 80); k++) {
     const idx = (start + k) % A.length;
     items.push({ label: A[idx].name, icon: k === 0 ? 'fa-solid fa-volume-high' : 'fa-solid fa-music', on: k === 0 && ai >= 0, fn: () => playA(idx) });
   }
-  openOpt(`Playlist • ${A.length} songs`, items);
+  openOpt(_t('playlistT', { n: A.length }), items);
 }
 
 /* lock screen / notification controls */
@@ -1549,7 +1631,7 @@ function loadA(ask, force) {
   } else {
     renderA();
   }
-  if (force) { askPerms(); toast(A.length ? `${A.length} songs found` : 'Check Media/Files permission'); }
+  if (force) { askPerms(); toast(A.length ? _t('songsFound', { n: A.length }) : _t('checkPerm')); }
   else if (ask && !A.length) pick('music');
 }
 $('in-music').onchange = e => {
@@ -1572,8 +1654,8 @@ function sortA(m) {
 }
 function renderA() {
   $('c-music').textContent = A.length || '—';
-  $('mu-all').textContent = A.length ? `All songs ${A.length} ›` : 'All songs ›';
-  $('mu-top').innerHTML = A.length ? A.slice(0, 2).map((t, i) => `<button class="tr" onclick="playA(${i})"><span>${esc(t.name)}</span><i class="fa-regular fa-circle-play" style="font-size:22px"></i></button>`).join('') : `<div class="tr" style="color:var(--muted)"><span>No songs yet</span></div>`;
+  $('mu-all').textContent = A.length ? `${_t('allSongs')} ${A.length} ›` : `${_t('allSongs')} ›`;
+  $('mu-top').innerHTML = A.length ? A.slice(0, 2).map((t, i) => `<button class="tr" onclick="playA(${i})"><span>${esc(t.name)}</span><i class="fa-regular fa-circle-play" style="font-size:22px"></i></button>`).join('') : `<div class="tr" style="color:var(--muted)"><span>${_t('noSongsYet')}</span></div>`;
   const q = ($('m-search') ? $('m-search').value : '').trim().toLowerCase();
   let list = sortMode === 'fav' ? A.filter(isFav) : A;
   if (q) list = list.filter(t => t.name.toLowerCase().includes(q));
@@ -1581,9 +1663,9 @@ function renderA() {
     ? list.map(t => {
         const realIdx = A.indexOf(t);
         const favNow = isFav(t);
-        return `<div class="li ${realIdx === ai ? 'on' : ''}"><button style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left" onclick="playA(${realIdx})"><span class="ico" style="background:#f43f5e"><i class="fa-solid fa-${realIdx === ai && !aud.paused ? 'volume-high' : 'music'}"></i></span><span class="n">${esc(t.name)}</span><small>${mb(t.size)}</small></button><button class="ib ${favNow ? 'fav' : ''}" onclick="event.stopPropagation();toggleFavBySong(A[${realIdx}])" aria-label="Favorite"><i class="fa-${favNow ? 'solid' : 'regular'} fa-heart"></i></button></div>`;
+        return `<div class="li ${realIdx === ai ? 'on' : ''}"><button style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left" onclick="playA(${realIdx})"><span class="ico" style="background:${artBg(t.name)}"><i class="fa-solid fa-${realIdx === ai && !aud.paused ? 'volume-high' : 'music'}"></i></span><span class="n">${esc(t.name)}</span><small>${mb(t.size)}</small></button><button class="ib ${favNow ? 'fav' : ''}" onclick="event.stopPropagation();toggleFavBySong(A[${realIdx}])" aria-label="Favorite"><i class="fa-${favNow ? 'solid' : 'regular'} fa-heart"></i></button></div>`;
       }).join('')
-    : `<div class="empty">${q ? 'No songs match your search.' : sortMode === 'fav' ? 'No favorite songs yet. Tap ♥ on any track.' : 'No songs found. Enable Media/Files permission in Settings or tap the <b>folder</b> icon above.'}</div>`;
+    : `<div class="empty">${q ? _t('noSongMatch') : sortMode === 'fav' ? _t('noFav') : _t('noSongsFound')}</div>`;
   syncFavUi();
   updateHome();
 }
@@ -1606,6 +1688,7 @@ function playA(i, startAt, noHist) {
   if (eqEnabled) ensureAudioGraph();
   $('mini').classList.remove('hidden');
   $('mini-n').textContent = t.name;
+  $('mini').querySelector('.ico').style.background = artBg(t.name);
   $('mini-b').style.width = '0%';
   $('pop-t').textContent = pa.title;
   $('pop-a').textContent = art;
@@ -1642,7 +1725,7 @@ aud.ontimeupdate = () => {
 };
 aud.onended = () => {
   if (ai >= 0 && A[ai]) keep('mk_last_audio', { name: A[ai].name, t: 0, d: 0, at: Date.now() });
-  if (sleepEnd) { sleepEnd = false; syncAudioExtras(); toast('Sleep timer: stopped'); renderContinue(); return; }
+  if (sleepEnd) { sleepEnd = false; syncAudioExtras(); toast(_t('sleepStopped')); renderContinue(); return; }
   if (playMode === 'repeat_one') {
     aud.currentTime = 0;
     aud.play().catch(() => {});
@@ -1655,7 +1738,7 @@ aud.onended = () => {
 
 /* popup player */
 function hue(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
-function openPop() { if (!aud.src) { toast('Play a track first'); return; } $('pop').classList.remove('hidden', 'clean'); syncFavUi(); updatePlayModeUi(); syncAudioExtras(); popSync(); startViz(); }
+function openPop() { if (!aud.src) { toast(_t('playFirst')); return; } $('pop').classList.remove('hidden', 'clean'); syncFavUi(); updatePlayModeUi(); syncAudioExtras(); popSync(); startViz(); }
 function closePop() { $('pop').classList.add('hidden'); stopViz(); }
 function popSync() {
   if ($('pop').classList.contains('hidden')) return;
@@ -1737,13 +1820,13 @@ function drawViz() {
 }
 
 async function savePop() {
-  if (!window.html2canvas) return toast('Unable to save image');
+  if (!window.html2canvas) return toast(_t('imgNo'));
   try {
     const c = await html2canvas($('pop-card'), { scale: 2, backgroundColor: '#0b0d10' });
     const dataUrl = c.toDataURL('image/png');
     const fileName = `micky-popup-${Date.now()}.png`;
     if (callB(['saveImageBase64'], dataUrl, fileName)) {
-      toast('Pop-up image saved to Gallery');
+      toast(_t('popSaved'));
       return;
     }
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
@@ -1758,8 +1841,8 @@ async function savePop() {
     document.body.appendChild(a);
     a.click();
     a.remove();
-    toast('Image downloaded');
-  } catch (_) { toast('Unable to create image'); }
+    toast(_t('imgDl'));
+  } catch (_) { toast(_t('imgFail')); }
 }
 function splitName(name) {
   const p = String(name).replace(/_/g, ' ').replace(/\s+/g, ' ').split(/\s+-\s+/);
@@ -1790,7 +1873,7 @@ $('in-status').onchange = e => {
 function renderS() {
   const uns = S.filter(s => !saved.includes(s.name)).length;
   $('c-status').textContent = S.length || '—'; updateHome();
-  $('st-count').innerHTML = S.length ? `<b>${uns}</b> unsaved` : '<span style="color:var(--muted)">WhatsApp status</span>';
+  $('st-count').innerHTML = S.length ? `<b>${uns}</b> ${_t('unsaved')}` : `<span style="color:var(--muted)">${_t('waStatus')}</span>`;
   $('st-stack').innerHTML = (S.length ? S.slice(0, 3) : [{}, {}, {}]).map(s => s.url && !isVid(s) ? `<img src="${esc(s.url)}" alt="">` : '<div></div>').join('');
   $('s-grid').innerHTML = S.length
     ? S.map((s, i) => {
@@ -1800,13 +1883,13 @@ function renderS() {
           : `<img src="${esc(s.url)}" alt="" loading="lazy">`;
         return `<div class="st">${media}<a href="${esc(s.url)}" download="${esc(s.name)}" class="${ok ? 'ok' : ''}" onclick="markSaved(${i})" aria-label="Save"><i class="fa-solid fa-${ok ? 'check' : 'download'}"></i></a></div>`;
       }).join('')
-    : `<div class="empty" style="grid-column:1/-1">No statuses found yet. Check Files/Media permission or tap the <b>folder</b> icon above.</div>`;
+    : `<div class="empty" style="grid-column:1/-1">${_t('noStatus')}</div>`;
 }
 function markSaved(i) {
   const s = S[i]; if (!s) return;
   callB(['saveStatus', 'saveWhatsAppStatus'], s.path || s.url, s.name);
   if (!saved.includes(s.name)) { saved.push(s.name); keep('mt_saved', saved.slice(-500)); }
-  toast('Status saved');
+  toast(_t('statusSaved'));
   setTimeout(renderS, 60);
 }
 
@@ -1830,9 +1913,7 @@ function renderSlipComingSoonView() {
   }
   normalWrap.classList.add('hidden');
   banner.classList.remove('hidden');
-  const copy = lang === 'sw'
-    ? { tag: 'COMING SOON', h: 'Coming Soon', p: 'Sehemu ya mkeka wa MICKY inakuja hivi karibuni. Tunakamilisha mambo mapya kwa ajili yako!' }
-    : { tag: 'COMING SOON', h: 'Coming Soon', p: 'MICKY Slip is coming soon. New odds and slip features are on the way!' };
+  const copy = { tag: _t('comingSoon').toUpperCase(), h: _t('comingSoon'), p: _t('comingP') };
   banner.innerHTML = `<div class="micky-slip-box"><div class="micky-slip-tag">${copy.tag}</div><h2 style="margin:0 0 8px;font-size:24px;font-weight:900">${copy.h}</h2><p style="margin:0;font-size:14px;line-height:1.5;color:var(--muted)">${copy.p}</p></div>`;
 }
 
@@ -1855,7 +1936,7 @@ const ESPN_ODDS_LEAGUES = [
   ['fra.1', 'soccer_france_ligue_one'],
   ['uefa.champions', 'soccer_uefa_champs_league']
 ];
-const LBL = { won: 'WON ✓', lost: 'LOST ✗', pend: 'Pending' };
+const LBL = { get won() { return _t('sWon'); }, get lost() { return _t('sLost'); }, get pend() { return _t('sPend'); } };
 let slips = load('mk_slips', {}), slipT = 1, sd = today();
 const tot = L => (L || []).reduce((a, l) => a * l.odd, 1).toFixed(2);
 function status(L) { if (!L || !L.length) return 'pend'; if (L.some(l => l.res === 'lost')) return 'lost'; return L.every(l => l.res === 'won' || l.res === 'void') ? 'won' : 'pend'; }
@@ -2061,94 +2142,173 @@ async function loadSlip(force) { slips = load('mk_slips', {}); renderSlip(); awa
 function slipTab(t) { slipT = t; sd = t === 'h' ? sd : today(); renderSlip(); }
 function openDay(d, k) { sd = d; slipT = k; renderSlip(); scrollTo({ top: 0 }); }
 const fmtD = d => new Date(d + 'T12:00').toLocaleDateString(lang === 'en' ? 'en-GB' : 'sw-TZ', { weekday: 'short', day: 'numeric', month: 'short' });
+function pickLabel(x) { return x.kind === 'o' ? _t('over25') : x.kind === 'u' ? _t('under25') : x.pick; }
 function renderSlip() {
   try { updateHome(); } catch (_) {}
   ['1', '2', 'h'].forEach(k => $('sb-' + k).classList.toggle('on', String(slipT) === k));
   $('slip-share').classList.toggle('hidden', slipT === 'h');
   const t = slips[today()] || {};
-  $('h-slip').innerHTML = (t[1] || t[2]) ? `Slip 1 • odds <b style="color:var(--green)">${tot(t[1])}</b><br>Slip 2 • odds <b style="color:var(--green)">${tot(t[2])}</b>` : '<span style="color:var(--muted)">Fetching live odds…</span>';
+  $('h-slip').innerHTML = (t[1] || t[2]) ? `${_t('slipWord')} 1 • ${_t('oddsW')} <b style="color:var(--green)">${(t[1] || []).length ? tot(t[1]) : "—"}</b><br>${_t('slipWord')} 2 • ${_t('oddsW')} <b style="color:var(--green)">${(t[2] || []).length ? tot(t[2]) : "—"}</b>` : `<span style="color:var(--muted)">${_t('fetchOdds')}</span>`;
   if (slipT === 'h') {
     let w = 0, l = 0, p = 0;
     Object.values(slips).forEach(d => [1, 2].forEach(k => { if (!(d[k] || []).length) return; const s = status(d[k]); s === 'won' ? w++ : s === 'lost' ? l++ : p++; }));
     const days = Object.keys(slips).sort().reverse();
-    $('slip-view').innerHTML = `<div class="stats"><div><b style="color:var(--green)">${w}</b>WON</div><div><b style="color:var(--red)">${l}</b>LOST</div><div><b>${p}</b>Pending</div></div>` +
+    $('slip-view').innerHTML = `<div class="stats"><div><b style="color:var(--green)">${w}</b>${_t('wonW')}</div><div><b style="color:var(--red)">${l}</b>${_t('lostW')}</div><div><b>${p}</b>${_t('pendW')}</div></div>` +
       (days.map(d => `<section class="card"><div class="ch"><h2>${fmtD(d)}</h2></div>${[1, 2].map(k => { const L = slips[d][k] || []; if (!L.length) return ''; const s = status(L);
-        return `<button class="li" style="padding:12px 0" onclick="openDay('${d}',${k})"><span class="n"><b>Slip ${k}</b><br><small>${L.length} matches • odds ${tot(L)}</small></span><span class="bd ${s}">${LBL[s]}</span></button>`; }).join('')}</section>`).join('') || '<div class="empty">History will appear once slips settle.</div>');
+        return `<button class="li" style="padding:12px 0" onclick="openDay('${d}',${k})"><span class="n"><b>${_t('slipWord')} ${k}</b><br><small>${_t('matchesN', { n: L.length })} • ${_t('oddsW')} ${tot(L)}</small></span><span class="bd ${s}">${LBL[s]}</span></button>`; }).join('')}</section>`).join('') || `<div class="empty">${_t('histEmpty')}</div>`);
     renderSlipComingSoonView();
     return;
   }
   const L = (slips[sd] || {})[slipT] || [], s = status(L);
-  $('slip-view').innerHTML = `<section class="card" id="slip-cap"><div class="ph" style="padding:0 0 10px"><span class="lg"><i class="fa-solid fa-ticket"></i></span><div style="flex:1"><b>MICKY • Slip ${slipT}</b><small>${fmtD(sd)} • ${slipT === 1 ? 'Safe' : 'High odds'}</small></div>${L.length ? `<span class="bd ${s}">${LBL[s]}</span>` : ''}</div>` +
-    (L.length ? L.map(x => `<div class="leg"><div><small>${esc(x.time)}${x.score ? ' • FT ' + esc(x.score) : ''}</small><b>${esc(x.match)}</b><small>${esc(x.pick)}</small></div><span class="odd">${x.odd.toFixed(2)}</span>${x.res === 'won' ? '<i class="fa-solid fa-circle-check" style="color:var(--green)"></i>' : x.res === 'lost' ? '<i class="fa-solid fa-circle-xmark" style="color:var(--red)"></i>' : ''}</div>`).join('') : `<div class="empty">No API matches available right now. Check connection and try again.</div>`) +
-    `<div class="tot"><span>Combined odds</span><b>${L.length ? tot(L) : '0.00'}</b></div></section>`;
+  $('slip-view').innerHTML = `<section class="card" id="slip-cap"><div class="ph" style="padding:0 0 10px"><span class="lg"><i class="fa-solid fa-ticket"></i></span><div style="flex:1"><b>MICKY • ${_t('slipWord')} ${slipT}</b><small>${fmtD(sd)} • ${slipT === 1 ? _t('safe') : _t('highOdds')}</small></div>${L.length ? `<span class="bd ${s}">${LBL[s]}</span>` : ''}</div>` +
+    (L.length ? L.map(x => `<div class="leg"><div><small>${esc(x.time)}${x.score ? ' • ' + _t('stFINISHED') + ' ' + esc(x.score) : ''}</small><b>${esc(x.match)}</b><small>${esc(pickLabel(x))}</small></div><span class="odd">${x.odd.toFixed(2)}</span>${x.res === 'won' ? '<i class="fa-solid fa-circle-check" style="color:var(--green)"></i>' : x.res === 'lost' ? '<i class="fa-solid fa-circle-xmark" style="color:var(--red)"></i>' : ''}</div>`).join('') : `<div class="empty">${_t('noApi')}</div>`) +
+    `<div class="tot"><span>${_t('combined')}</span><b>${L.length ? tot(L) : '0.00'}</b></div></section>`;
   renderSlipComingSoonView();
 }
 async function shareSlip() {
   const L = (slips[sd] || {})[slipT] || [];
-  if (!L.length || !window.html2canvas) return toast('No slip to share');
+  if (!L.length || !window.html2canvas) return toast(_t('noSlipShare'));
   try {
     const c = await html2canvas($('slip-cap'), { scale: 2, useCORS: true, backgroundColor: getComputedStyle(document.body).backgroundColor });
     const dataUrl = c.toDataURL('image/png');
     const fileName = `micky-slip${slipT}-${sd}.png`;
-    if (callB(['saveImageBase64'], dataUrl, fileName)) { toast('Slip saved as image'); return; }
+    if (callB(['saveImageBase64'], dataUrl, fileName)) { toast(_t('slipSaved')); return; }
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
     const file = new File([blob], fileName, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: `Slip ${slipT}` }).catch(() => {});
-    const a = document.createElement('a'); a.href = dataUrl; a.download = fileName; a.click(); toast('Image saved');
-  } catch (_) { toast('Unable to create image'); }
+    const a = document.createElement('a'); a.href = dataUrl; a.download = fileName; a.click(); toast(_t('imgSaved'));
+  } catch (_) { toast(_t('imgFail')); }
 }
 
 /* SOCCER NEWS */
 const NEWS_KEY = 'pub_c76f41a58e954c7cb2718fb6099bec72';
 const NQ = ['("Premier League" OR Arsenal OR Liverpool OR Chelsea OR "Manchester City")', '(Bundesliga OR "La Liga" OR "Real Madrid" OR Barcelona OR Bayern)', '("Serie A" OR "Champions League" OR "Ligue 1")', '(Simba OR Yanga OR CAF OR AFCON)'];
 const NOT_FOOTBALL = /\b(nfl|nba|nhl|mlb|cricket|tennis|golf|f1|formula 1|ufc|mma|boxing|rugby|baseball|basketball|hockey)\b/i;
-let pool = [], shown = 5, liked = load('boxfy_liked_news', []), seenNews = load('boxfy_notified_news', []);
+let newsLoaded = false, updLoaded = false, pool = [], shown = 5, liked = load('boxfy_liked_news', []), seenNews = load('boxfy_notified_news', []), newsT = 0, trBusy = false;
+
+/* does this article need translating into the current UI language? */
+function needsTr(n, target) {
+  const l = String(n.lang || '').toLowerCase();
+  if (target === 'sw') return l !== 'swahili';
+  return !!l && l !== 'english';
+}
+function nText(n) {
+  if (!needsTr(n, lang)) return { title: n.title, desc: n.desc, pending: false };
+  const x = n.tr && n.tr[lang];
+  return x ? { title: x.title, desc: x.desc, pending: false } : { title: n.title, desc: n.desc, pending: true };
+}
+async function ensureNewsTr() {
+  if (trBusy) return;
+  trBusy = true;
+  const target = lang;
+  let changed = false;
+  try {
+    const want = pool.slice(0, Math.max(shown, 8)).filter(n => needsTr(n, target) && !(n.tr && n.tr[target]) && (!n.trFail || Date.now() - n.trFail > 60000));
+    for (let i = 0; i < want.length && target === lang; i += 3) {
+      await Promise.all(want.slice(i, i + 3).map(async n => {
+        const ti = await trx(n.title, target);
+        const de = ti === null ? null : await trx(n.desc, target);
+        if (ti !== null && de !== null) { (n.tr = n.tr || {})[target] = { title: ti, desc: de }; changed = true; }
+        else n.trFail = Date.now();
+      }));
+      if (changed && target === lang) renderNews(true);
+    }
+  } finally {
+    trBusy = false;
+    if (changed) keep('mk_news2', { t: newsT, items: pool });
+  }
+  if (target !== lang) ensureNewsTr();
+}
 async function loadNews() {
-  const c = load('mk_news', null);
-  if (c && Date.now() - c.t < 18e5 && c.items.length) pool = c.items;
+  const c = load('mk_news2', null);
+  if (c && Date.now() - c.t < 18e5 && c.items.length) { pool = c.items; newsT = c.t; }
   else {
     const res = await Promise.allSettled(NQ.map(q => fetch(`https://newsdata.io/api/1/latest?apikey=${NEWS_KEY}&q=${encodeURIComponent(q + ' AND (football OR soccer)')}`).then(r => r.ok ? r.json() : {})));
     const seen = new Set(), raw = [];
     res.forEach(r => (r.value?.results || []).forEach(a => { const k = String(a.title || '').toLowerCase().trim(); if (k && !seen.has(k) && !NOT_FOOTBALL.test(`${a.title} ${a.description}`)) { seen.add(k); raw.push(a); } }));
     raw.sort((a, b) => String(b.pubDate).localeCompare(String(a.pubDate)));
-    pool = await Promise.all(raw.slice(0, 20).map(async (a, i) => ({ id: a.article_id || 'n' + i, time: a.pubDate ? a.pubDate.slice(0, 16) : 'Football', link: a.link || '', img: a.image_url || IMG, title: lang === 'sw' ? await tr(a.title) : a.title, desc: lang === 'sw' ? await tr(a.description || '') : (a.description || '') })));
-    if (pool.length) keep('mk_news', { t: Date.now(), items: pool }); else if (c) pool = c.items;
+    pool = raw.slice(0, 20).map((a, i) => ({ id: a.article_id || 'n' + i, time: a.pubDate ? a.pubDate.slice(0, 16) : 'Football', link: a.link || '', img: a.image_url || IMG, title: a.title || '', desc: a.description || '', lang: a.language || '' }));
+    newsT = Date.now();
+    if (pool.length) keep('mk_news2', { t: newsT, items: pool }); else if (c) { pool = c.items; newsT = c.t; }
   }
-  pool.filter(n => !seenNews.includes(n.id)).slice(0, 2).forEach(n => { seenNews.push(n.id); notify(n.title, n.desc, n.img); });
+  pool.filter(n => !seenNews.includes(n.id)).slice(0, 2).forEach(n => { seenNews.push(n.id); const x = nText(n); notify(x.title, x.desc, n.img); });
   keep('boxfy_notified_news', seenNews.slice(-60));
+  newsLoaded = true;
   renderNews();
 }
-function renderNews() {
+function renderNews(skipTr) {
   const top = pool.slice(0, 5);
   if (top.length) {
-    $('slider').innerHTML = top.map((n, i) => `<div class="slide ${i ? '' : 'on'}" style="background-image:url('${esc(n.img)}')" onclick="go('news')"><span>${esc(n.title)}</span></div>`).join('');
-    $('h-news').innerHTML = pool.slice(0, 4).map(n => `<button class="nrow" onclick="openNews('${esc(n.id)}')"><img src="${esc(n.img)}" alt="" loading="lazy"><div><b>${esc(n.title)}</b><small>${esc(n.time)}</small></div></button>`).join('');
-  } else $('h-news').innerHTML = '<div class="empty">No news found. Check network and reopen.</div>';
-  $('news').innerHTML = pool.slice(0, shown).map(n => { const on = liked.includes(n.id);
-    return `<article class="post" id="n-${esc(n.id)}"><div class="ph"><img src="${DP}" alt=""><div><b>MICKY <i class="fa-solid fa-circle-check"></i></b><small>${esc(n.time)}</small></div></div>
-    <div class="pb"><b>${esc(n.title)}</b><p>${esc(n.desc)}</p></div><img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.src='${IMG}'">
-    <div class="pa"><button class="${on ? 'on' : ''}" onclick="like('${esc(n.id)}')"><i class="fa-${on ? 'solid' : 'regular'} fa-thumbs-up"></i>${on ? 'Liked' : 'Like'}</button><button onclick="shareNews('${esc(n.id)}')"><i class="fa-solid fa-share"></i>Share</button></div></article>`; }).join('') || '<div class="empty">Fetching football news…</div>';
-  const b = $('more-btn'); b.disabled = shown >= pool.length; b.textContent = b.disabled ? 'No more news right now' : 'Read more'; b.style.opacity = b.disabled ? .5 : 1;
+    $('slider').innerHTML = top.map((n, i) => `<div class="slide ${i ? '' : 'on'}" style="background-image:url('${esc(n.img)}')" onclick="go('news')"><span>${esc(nText(n).title)}</span></div>`).join('') + `<div class="sdots">${top.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`;
+    sIdx = 0;
+    $('h-news').innerHTML = pool.slice(0, 4).map(n => `<button class="nrow" onclick="openNews('${esc(n.id)}')"><img src="${esc(n.img)}" alt="" loading="lazy"><div><b>${esc(nText(n).title)}</b><small>${esc(n.time)}</small></div></button>`).join('');
+  } else $('h-news').innerHTML = `<div class="empty">${_t(newsLoaded ? 'noNews' : 'loadingNews')}</div>`;
+  $('news').innerHTML = pool.slice(0, shown).map(n => {
+    const on = liked.includes(n.id), x = nText(n);
+    return `<article class="post" id="n-${esc(n.id)}"><div class="ph"><img src="${DP}" alt=""><div><b>MICKY <i class="fa-solid fa-circle-check"></i></b><small>${esc(n.time)}${x.pending ? ' • ' + _t('translating') : ''}</small></div></div>
+    <div class="pb"><b>${esc(x.title)}</b><p>${esc(x.desc)}</p></div><img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMG}'">
+    <div class="pa"><button class="${on ? 'on' : ''}" onclick="like('${esc(n.id)}')"><i class="fa-${on ? 'solid' : 'regular'} fa-thumbs-up"></i>${on ? _t('liked') : _t('like')}</button><button onclick="shareNews('${esc(n.id)}')"><i class="fa-solid fa-share"></i>${_t('shareW')}</button></div></article>`;
+  }).join('') || `<div class="empty">${_t('fetchNews')}</div>`;
+  const b = $('more-btn'); b.disabled = shown >= pool.length; b.textContent = b.disabled ? _t('noMoreNews') : _t('readMore'); b.style.opacity = b.disabled ? .5 : 1;
+  if (!skipTr) ensureNewsTr();
 }
-let sIdx = 0; setInterval(() => { const s = $('slider').children; if (s.length > 1 && page === 'home' && !document.hidden) { s[sIdx % s.length].classList.remove('on'); sIdx++; s[sIdx % s.length].classList.add('on'); } }, 4000);
+let sIdx = 0;
+setInterval(() => {
+  const sl = $('slider'), s = sl.querySelectorAll('.slide'), d = sl.querySelectorAll('.sdots i');
+  if (s.length > 1 && page === 'home' && !document.hidden) {
+    s[sIdx % s.length].classList.remove('on'); if (d[sIdx % s.length]) d[sIdx % s.length].classList.remove('on');
+    sIdx++;
+    s[sIdx % s.length].classList.add('on'); if (d[sIdx % s.length]) d[sIdx % s.length].classList.add('on');
+  }
+}, 4000);
 function moreNews() { shown = Math.min(shown + 5, pool.length); renderNews(); }
-function like(id) { liked = liked.includes(id) ? liked.filter(x => x !== id) : [...liked, id]; keep('boxfy_liked_news', liked); renderNews(); }
+function like(id) { liked = liked.includes(id) ? liked.filter(x => x !== id) : [...liked, id]; keep('boxfy_liked_news', liked); renderNews(true); }
 function openNews(id) { const i = pool.findIndex(n => n.id === id); if (i >= shown) shown = i + 1; go('news'); renderNews(); setTimeout(() => $('n-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
-function shareNews(id) { const n = pool.find(x => x.id === id); if (!n) return; const t = `${n.title}\n\n${n.desc}${n.link ? '\n' + n.link : ''}\n\n— MICKY`;
-  if (navigator.share) navigator.share({ title: n.title, text: t }).catch(() => {}); else open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); }
+function shareNews(id) {
+  const n = pool.find(x => x.id === id); if (!n) return;
+  const x = nText(n), t = `${x.title}\n\n${x.desc}${n.link ? '\n' + n.link : ''}\n\n— MICKY`;
+  if (navigator.share) navigator.share({ title: x.title, text: t }).catch(() => {}); else open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+}
 
 /* TOOL UPDATES FROM FIREBASE */
+let updItems = [];
 async function loadUpdates() {
   let items = [];
   try {
     const [{ initializeApp }, { getDatabase, ref, get }] = await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'), import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js')]);
     const db = getDatabase(initializeApp({ apiKey: 'AIzaSyBXLW5Vq7dbpxh750DGCIia-camkIiJ1S8', authDomain: 'moby-42aca.firebaseapp.com', databaseURL: 'https://moby-42aca-default-rtdb.firebaseio.com', projectId: 'moby-42aca', appId: '1:170893692184:web:1ea7276b746260789da26d' }));
     const [u, a, g] = await Promise.all(['app_update', 'mv_admin_notifications', 'mv_notifications/all'].map(p => get(ref(db, p)).catch(() => null)));
-    const uv = u?.val(); if (uv && uv.active !== false && (uv.title || uv.message)) items.push({ title: uv.title || 'Update', desc: uv.message || '', ts: +uv.createdAt || Date.now() });
-    [a, g].forEach(s => Object.values(s?.val() || {}).forEach(n => { if (n && (n.title || n.body || n.message)) items.push({ title: n.title || 'Tool', desc: n.body || n.message || '', ts: +(n.createdAt || n.ts || 0) }); }));
+    const uv = u?.val(); if (uv && uv.active !== false && (uv.title || uv.message)) items.push({ title: uv.title || '', desc: uv.message || '', ts: +uv.createdAt || Date.now(), kind: 'update' });
+    [a, g].forEach(s => Object.values(s?.val() || {}).forEach(n => { if (n && (n.title || n.body || n.message)) items.push({ title: n.title || '', desc: n.body || n.message || '', ts: +(n.createdAt || n.ts || 0), kind: 'tool' }); }));
   } catch (_) {}
   items.sort((x, y) => y.ts - x.ts);
-  $('updates').innerHTML = items.length ? items.slice(0, 10).map(n => `<div class="li" style="padding:12px 0;align-items:flex-start"><span class="ico" style="background:var(--green)"><i class="fa-solid fa-bell"></i></span><div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(n.title)}</b><div style="color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px">${esc(n.desc)}</div></div></div>`).join('') : '<div class="empty">No new updates right now.</div>';
+  updItems = items.slice(0, 10);
+  updLoaded = true;
+  renderUpdates();
+}
+let updBusy = false;
+async function ensureUpdTr() {
+  if (updBusy) return;
+  updBusy = true;
+  const target = lang;
+  try {
+    for (const n of updItems) {
+      if (target !== lang) break;
+      if (n.tr && n.tr[target]) continue;
+      const ti = await trx(n.title, target), de = ti === null ? null : await trx(n.desc, target);
+      if (ti !== null && de !== null) { (n.tr = n.tr || {})[target] = { title: ti, desc: de }; renderUpdates(true); }
+    }
+  } finally { updBusy = false; }
+  if (target !== lang) ensureUpdTr();
+}
+function renderUpdates(skipTr) {
+  const el = $('updates'); if (!el) return;
+  el.innerHTML = updItems.length ? updItems.map(n => {
+    const x = (n.tr && n.tr[lang]) || n;
+    const title = x.title || (n.kind === 'update' ? _t('updateWord') : _t('toolWord'));
+    return `<div class="li" style="padding:12px 0;align-items:flex-start"><span class="ico" style="background:var(--green)"><i class="fa-solid fa-bell"></i></span><div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(title)}</b><div style="color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px">${esc(x.desc)}</div></div></div>`;
+  }).join('') : `<div class="empty">${_t(updLoaded ? 'noUpdates' : 'loading')}</div>`;
+  if (!skipTr && updItems.length) ensureUpdTr();
 }
 
 /* INTEGRATED SPA LIVESCORE */
@@ -2208,7 +2368,7 @@ const DEFAULT_PLAYER_PIC = "data:image/svg+xml;utf8," + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="#1e293b"/><circle cx="40" cy="30" r="14" fill="#94a3b8"/><path d="M16 70c2-14 12-22 24-22s22 8 24 22" fill="#94a3b8"/></svg>`
 );
 
-let scoresData = [];
+let scoresData = [], scoresLoaded = false;
 let activeScoreStatusMode = 'ALL';
 let pinnedMatchIds = load('mickster_pinned_matches', []);
 let notifiedMatchKeys = load('mk_match_notifs', []);
@@ -2258,22 +2418,22 @@ function processMatchStateNotifications(match) {
   if (prev) {
     if (hasNums && !isNaN(prev.hs) && !isNaN(prev.as)) {
       if (hsNum > prev.hs) {
-        pushMatchAlert(`goal_${match.id}_${hsNum}_${asNum}`, `⚽GOAL! ${match.home}`, board, match.homeLogo || IMG);
+        pushMatchAlert(`goal_${match.id}_${hsNum}_${asNum}`, _t('aGoal', { t: match.home }), board, match.homeLogo || IMG);
       } else if (asNum > prev.as) {
-        pushMatchAlert(`goal_${match.id}_${hsNum}_${asNum}`, `⚽GOAL! ${match.away}`, board, match.awayLogo || IMG);
+        pushMatchAlert(`goal_${match.id}_${hsNum}_${asNum}`, _t('aGoal', { t: match.away }), board, match.awayLogo || IMG);
       }
     }
     if (timeStr === 'HT' && prev.time !== 'HT') {
-      pushMatchAlert(`ht_${match.id}`, `⏸️Half Time (${hsNum || 0}-${asNum || 0})`, board, match.homeLogo || IMG);
+      pushMatchAlert(`ht_${match.id}`, _t('aHT', { s: `${hsNum || 0}-${asNum || 0}` }), board, match.homeLogo || IMG);
     }
     if (match.status === 'FINISHED' && prev.status !== 'FINISHED') {
-      pushMatchAlert(`ft_${match.id}`, `▶ Full Time ${hsNum || 0}:${asNum || 0}`, board, match.homeLogo || IMG);
+      pushMatchAlert(`ft_${match.id}`, _t('aFT', { s: `${hsNum || 0}:${asNum || 0}` }), board, match.homeLogo || IMG);
     }
   } else {
     if (timeStr === 'HT') {
-      pushMatchAlert(`ht_${match.id}`, `⏸️Half Time (${hsNum || 0}-${asNum || 0})`, board, match.homeLogo || IMG);
+      pushMatchAlert(`ht_${match.id}`, _t('aHT', { s: `${hsNum || 0}-${asNum || 0}` }), board, match.homeLogo || IMG);
     } else if (match.status === 'FINISHED' && hasNums) {
-      pushMatchAlert(`ft_${match.id}`, `▶ Full Time ${hsNum}:${asNum}`, board, match.homeLogo || IMG);
+      pushMatchAlert(`ft_${match.id}`, _t('aFT', { s: `${hsNum}:${asNum}` }), board, match.homeLogo || IMG);
     }
   }
 
@@ -2310,19 +2470,19 @@ async function pollLiveEventsForAlerts(matches) {
         const evSig = `ev_${m.id}_${min}_${lower}_${who}`.replace(/\s+/g, '_').slice(0, 120);
 
         if (lower.includes('penalty')) {
-          pushMatchAlert(evSig, `🎯PENALTY! ${teamName} (${min})`, `${who ? who + ' • ' : ''}${board}`, m.homeLogo || IMG);
+          pushMatchAlert(evSig, _t('aPen', { t: teamName, m: min }), `${who ? who + ' • ' : ''}${board}`, m.homeLogo || IMG);
         } else if (lower.includes('goal') || lower.includes('own goal')) {
-          pushMatchAlert(evSig, `⚽GOAL! ${teamName} (${min})`, `${who ? who + ' • ' : ''}${board}`, m.homeLogo || IMG);
+          pushMatchAlert(evSig, _t('aGoalM', { t: teamName, m: min }), `${who ? who + ' • ' : ''}${board}`, m.homeLogo || IMG);
         } else if (lower.includes('red card') || lower.includes('red')) {
-          pushMatchAlert(evSig, `🟥Red Card • ${who || teamName} (${min})`, board, m.homeLogo || IMG);
+          pushMatchAlert(evSig, _t('aRed', { w: who || teamName, m: min }), board, m.homeLogo || IMG);
         } else if (lower.includes('yellow card') || lower.includes('yellow') || lower.includes('booking')) {
-          pushMatchAlert(evSig, `🟨Booking • ${who || teamName} (${min})`, board, m.homeLogo || IMG);
+          pushMatchAlert(evSig, _t('aYel', { w: who || teamName, m: min }), board, m.homeLogo || IMG);
         } else if (lower.includes('sub')) {
-          pushMatchAlert(evSig, `🔄Substitution • ${teamName} (${min})`, `${who || typeTxt} • ${board}`, m.homeLogo || IMG);
+          pushMatchAlert(evSig, _t('aSub', { t: teamName, m: min }), `${who || typeTxt} • ${board}`, m.homeLogo || IMG);
         } else if (lower.includes('half time') || lower.includes('halftime')) {
-          pushMatchAlert(evSig, `⏸️Half Time (${m.hs}-${m.as})`, board, m.homeLogo || IMG);
+          pushMatchAlert(evSig, _t('aHT', { s: `${m.hs}-${m.as}` }), board, m.homeLogo || IMG);
         } else if (lower.includes('full time')) {
-          pushMatchAlert(evSig, `▶ Full Time ${m.hs}:${m.as}`, board, m.homeLogo || IMG);
+          pushMatchAlert(evSig, _t('aFT', { s: `${m.hs}:${m.as}` }), board, m.homeLogo || IMG);
         }
       }
     } catch (_) {}
@@ -2466,30 +2626,31 @@ async function loadLivescores(notifyUser = false) {
   } catch (_) {
     scoresData = [];
   }
+  scoresLoaded = true;
   scoresData.forEach(processMatchStateNotifications);
   populateScoreLeagues();
   renderScores();
   renderHomeLive(); updateHome();
   pollLiveEventsForAlerts(scoresData).catch(() => {});
-  if (notifyUser) toast(`Matches (${iso}): ${scoresData.length}`);
+  if (notifyUser) toast(_t('matchesToast', { d: iso, n: scoresData.length }));
 }
 function populateScoreLeagues() {
   const select = $('score-league-select');
   if (!select) return;
   const currentVal = select.value || 'ALL';
   const leagues = [...new Set(scoresData.map(m => m.league).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  select.innerHTML = `<option value="ALL">All Leagues &amp; Cups (${scoresData.length})</option>` +
-    leagues.map(lg => `<option value="${esc(lg)}">${esc(lg)}</option>`).join('');
+  select.innerHTML = `<option value="ALL">${esc(_t('allLeaguesN', { n: scoresData.length }))}</option>` +
+    leagues.map(lg => `<option value="${esc(lg)}">${esc(LG(lg))}</option>`).join('');
   if ([...select.options].some(o => o.value === currentVal)) select.value = currentVal;
 }
 function togglePinMatch(e, matchId) {
   e.stopPropagation();
   if (pinnedMatchIds.includes(matchId)) {
     pinnedMatchIds = pinnedMatchIds.filter(id => id !== matchId);
-    toast('Match unpinned');
+    toast(_t('unpinned'));
   } else {
     pinnedMatchIds.push(matchId);
-    toast('Match pinned');
+    toast(_t('pinned'));
   }
   keep('mickster_pinned_matches', pinnedMatchIds);
   renderScores();
@@ -2508,7 +2669,7 @@ function renderScores() {
     .sort((a, b) => (pinnedMatchIds.includes(a.id) ? 0 : 1) - (pinnedMatchIds.includes(b.id) ? 0 : 1));
   const container = $('scores-list');
   if (!rows.length) {
-    container.innerHTML = `<div class="ls-card" style="font-size:12.5px;color:var(--muted);text-align:center;">No matches in this filter right now.</div>`;
+    container.innerHTML = `<div class="ls-card" style="font-size:12.5px;color:var(--muted);text-align:center;">${_t('noMatchFilter')}</div>`;
     return;
   }
   container.innerHTML = rows.map(m => {
@@ -2516,17 +2677,17 @@ function renderScores() {
     const isUpcoming = m.status === 'UPCOMING';
     const displayHomeScore = isUpcoming ? '-' : m.hs;
     const displayAwayScore = isUpcoming ? '-' : m.as;
-    const statusBadgeText = m.status === 'FINISHED' ? 'FT' : m.status;
+    const statusBadgeText = stTxt(m.status);
     return `
       <div class="ls-card ${isPinned ? 'pinned-card' : ''}" onclick="openMatchDetail('${esc(m.id)}')">
         <div class="ls-card-top">
-          <span>${esc(m.league)}</span>
+          <span>${esc(LG(m.league))}</span>
           <div class="ls-card-actions">
             <span style="color:${m.status === 'LIVE' ? 'var(--red)' : 'var(--muted)'}">${statusBadgeText} • ${esc(m.time)}</span>
             <button type="button" class="ls-mini-btn ${isPinned ? 'active' : ''}" onclick="togglePinMatch(event, '${esc(m.id)}')" aria-label="Pin match">
               <i class="fa-solid fa-thumbtack"></i>
             </button>
-            <span class="ls-more-pill">More &gt;</span>
+            <span class="ls-more-pill">${_t('moreW')} &gt;</span>
           </div>
         </div>
         <div class="ls-team-line">
@@ -2664,7 +2825,7 @@ function renderPitchAndLineups(match, homeRoster, awayRoster, homeFormation, awa
   };
   const renderCols = cols => cols.map(col => `<div class="pitch-vertical-col">${col.map(renderPitchNode).join('')}</div>`).join('');
   const renderSubList = (subs, labelTeam) => {
-    if (!subs.length) return `<div class="player-row"><span style="color:var(--muted);">No bench players (${esc(labelTeam)})</span></div>`;
+    if (!subs.length) return `<div class="player-row"><span style="color:var(--muted);">${esc(_t('noBench', { t: labelTeam }))}</span></div>`;
     return subs.map(p => {
       const num = p.jersey || '-', name = p.athlete?.displayName || p.athlete?.shortName || '-';
       const { primary, fallbacks } = resolvePlayerPhoto(p);
@@ -2672,7 +2833,7 @@ function renderPitchAndLineups(match, homeRoster, awayRoster, homeFormation, awa
     }).join('');
   };
   if (!hStarters.length && !aStarters.length && !hPlayers.length && !aPlayers.length) {
-    return `<div class="stat-row"><span>Official lineups not available for this match yet.</span><strong>-</strong></div>`;
+    return `<div class="stat-row"><span>${_t('lineupNA')}</span><strong>-</strong></div>`;
   }
   return `
     <div class="pitch-header-bar">
@@ -2683,28 +2844,29 @@ function renderPitchAndLineups(match, homeRoster, awayRoster, homeFormation, awa
       <div class="pitch-penalty-left"></div><div class="pitch-goal-left"></div>
       <div class="pitch-penalty-right"></div><div class="pitch-goal-right"></div>
       <div class="pitch-center-circle"></div>
-      <div class="pitch-half-side"><div class="pitch-side-label"><span>${esc(match.home)}</span><span>${esc(homeFormation)}</span></div><div class="pitch-lines-row">${renderCols(hCols) || `<div style="font-size:11px;color:#fff;">Lineup pending</div>`}</div></div>
+      <div class="pitch-half-side"><div class="pitch-side-label"><span>${esc(match.home)}</span><span>${esc(homeFormation)}</span></div><div class="pitch-lines-row">${renderCols(hCols) || `<div style="font-size:11px;color:#fff;">${_t('lineupPend')}</div>`}</div></div>
       <div class="pitch-midline"></div>
-      <div class="pitch-half-side"><div class="pitch-side-label"><span>${esc(awayFormation)}</span><span>${esc(match.away)}</span></div><div class="pitch-lines-row">${renderCols(aCols) || `<div style="font-size:11px;color:#fff;">Lineup pending</div>`}</div></div>
+      <div class="pitch-half-side"><div class="pitch-side-label"><span>${esc(awayFormation)}</span><span>${esc(match.away)}</span></div><div class="pitch-lines-row">${renderCols(aCols) || `<div style="font-size:11px;color:#fff;">${_t('lineupPend')}</div>`}</div></div>
     </div>
     <div class="lineup-grid">
-      <div class="lineup-col"><div style="font-size:12px;font-weight:800;color:var(--green);margin-bottom:6px;">Subs • ${esc(match.home)}</div>${renderSubList(hSubs, match.home)}</div>
-      <div class="lineup-col"><div style="font-size:12px;font-weight:800;color:var(--blue);margin-bottom:6px;">Subs • ${esc(match.away)}</div>${renderSubList(aSubs, match.away)}</div>
+      <div class="lineup-col"><div style="font-size:12px;font-weight:800;color:var(--green);margin-bottom:6px;">${_t('subsW')} • ${esc(match.home)}</div>${renderSubList(hSubs, match.home)}</div>
+      <div class="lineup-col"><div style="font-size:12px;font-weight:800;color:var(--blue);margin-bottom:6px;">${_t('subsW')} • ${esc(match.away)}</div>${renderSubList(aSubs, match.away)}</div>
     </div>`;
 }
 function getEventBadgeInfo(typeText = '') {
   const t = String(typeText).toLowerCase();
-  if (t.includes('penalty')) return { icon: 'fa-bullseye', color: '#00E676', label: typeText || 'Penalty' };
-  if (t.includes('goal')) return { icon: 'fa-futbol', color: '#00E676', label: typeText || 'Goal' };
-  if (t.includes('red')) return { icon: 'fa-square', color: '#ef4444', label: typeText || 'Red Card' };
-  if (t.includes('yellow') || t.includes('booking')) return { icon: 'fa-square', color: '#facc15', label: typeText || 'Booking' };
-  if (t.includes('sub')) return { icon: 'fa-right-left', color: '#38bdf8', label: typeText || 'Substitution' };
-  return { icon: 'fa-bolt', color: '#94a3b8', label: typeText || 'Event' };
+  const L = (k, fb) => lang === 'sw' ? _t(k) : (typeText || fb);
+  if (t.includes('penalty')) return { icon: 'fa-bullseye', color: '#00E676', label: L('evPen', 'Penalty') };
+  if (t.includes('goal')) return { icon: 'fa-futbol', color: '#00E676', label: L('evGoal', 'Goal') };
+  if (t.includes('red')) return { icon: 'fa-square', color: '#ef4444', label: L('evRed', 'Red Card') };
+  if (t.includes('yellow') || t.includes('booking')) return { icon: 'fa-square', color: '#facc15', label: L('evYel', 'Booking') };
+  if (t.includes('sub')) return { icon: 'fa-right-left', color: '#38bdf8', label: L('evSub', 'Substitution') };
+  return { icon: 'fa-bolt', color: '#94a3b8', label: L('evEvent', 'Event') };
 }
 function renderFormattedEvents(keyEvents, match) {
   const panel = $('md-panel-events');
   if (!Array.isArray(keyEvents) || !keyEvents.length || match.status === 'UPCOMING') {
-    panel.innerHTML = `<div class="stat-row"><span>Match Events</span><strong>-</strong></div>`;
+    panel.innerHTML = `<div class="stat-row"><span>${_t('tEvents')}</span><strong>-</strong></div>`;
     return;
   }
   panel.innerHTML = keyEvents.map(ev => {
@@ -2751,9 +2913,9 @@ function extractStandingsRows(json) {
 }
 async function loadAndRenderStandings(match) {
   const panel = $('md-panel-table');
-  if (!match.leagueSlug) { panel.innerHTML = `<div class="stat-row"><span>Full Table unavailable for this league right now.</span><strong>-</strong></div>`; return; }
+  if (!match.leagueSlug) { panel.innerHTML = `<div class="stat-row"><span>${_t('tableNA')}</span><strong>-</strong></div>`; return; }
   if (standingsCache.has(match.leagueSlug)) { renderStandingsTable(panel, standingsCache.get(match.leagueSlug), match); return; }
-  panel.innerHTML = `<div class="stat-row"><span>Loading standings...</span><strong>...</strong></div>`;
+  panel.innerHTML = `<div class="stat-row"><span>${_t('loadingTable')}</span><strong>...</strong></div>`;
   try {
     const res = await fetch(LS_APIS.espnStandings(match.leagueSlug));
     if (!res.ok) throw new Error('HTTP');
@@ -2761,13 +2923,13 @@ async function loadAndRenderStandings(match) {
     standingsCache.set(match.leagueSlug, rows);
     if (currentDetailMatch?.id === match.id) renderStandingsTable(panel, rows, match);
   } catch (_) {
-    if (currentDetailMatch?.id === match.id) panel.innerHTML = `<div class="stat-row"><span>Unable to load table right now.</span><strong>-</strong></div>`;
+    if (currentDetailMatch?.id === match.id) panel.innerHTML = `<div class="stat-row"><span>${_t('tableFail')}</span><strong>-</strong></div>`;
   }
 }
 function renderStandingsTable(panel, rows, match) {
-  if (!Array.isArray(rows) || !rows.length) { panel.innerHTML = `<div class="stat-row"><span>No standings data available.</span><strong>-</strong></div>`; return; }
+  if (!Array.isArray(rows) || !rows.length) { panel.innerHTML = `<div class="stat-row"><span>${_t('noTable')}</span><strong>-</strong></div>`; return; }
   const hNorm = String(match.home || '').toLowerCase(), aNorm = String(match.away || '').toLowerCase();
-  panel.innerHTML = `<div class="standings-wrap"><table class="standings-table"><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead><tbody>${
+  panel.innerHTML = `<div class="standings-wrap"><table class="standings-table"><thead><tr><th>#</th><th>${_t('thTeam')}</th><th>${_t('thP')}</th><th>${_t('thW')}</th><th>${_t('thD')}</th><th>${_t('thL')}</th><th>${_t('thGD')}</th><th>${_t('thPTS')}</th></tr></thead><tbody>${
     rows.map(r => {
       const tNorm = String(r.team || '').toLowerCase();
       const isMatchTeam = (hNorm && tNorm.includes(hNorm)) || (aNorm && tNorm.includes(aNorm));
@@ -2780,15 +2942,15 @@ async function openMatchDetail(matchId) {
   if (!match) return;
   currentDetailMatch = match;
   const screen = $('match-detail-screen'), isUpcoming = match.status === 'UPCOMING';
-  $('md-league').textContent = match.league;
+  $('md-league').textContent = LG(match.league);
   $('md-banner').innerHTML = `
     <div class="md-team">${match.homeLogo ? `<img src="${esc(match.homeLogo)}" alt="">` : ''}<span>${esc(match.home)}</span></div>
-    <div><div class="md-score">${isUpcoming ? '- - -' : `${match.hs} - ${match.as}`}</div><div class="md-status">${esc(match.status === 'FINISHED' ? 'FT' : match.status)} • ${esc(match.time)}</div></div>
+    <div><div class="md-score">${isUpcoming ? '- - -' : `${match.hs} - ${match.as}`}</div><div class="md-status">${esc(stTxt(match.status))} • ${esc(match.time)}</div></div>
     <div class="md-team">${match.awayLogo ? `<img src="${esc(match.awayLogo)}" alt="">` : ''}<span>${esc(match.away)}</span></div>`;
   renderStatsRows(isUpcoming, []);
-  $('md-panel-lineups').innerHTML = `<div class="stat-row"><span>Lineups</span><strong>-</strong></div>`;
-  $('md-panel-events').innerHTML = `<div class="stat-row"><span>Events</span><strong>-</strong></div>`;
-  $('md-panel-table').innerHTML = `<div class="stat-row"><span>Table</span><strong>-</strong></div>`;
+  $('md-panel-lineups').innerHTML = `<div class="stat-row"><span>${_t('tLineups')}</span><strong>-</strong></div>`;
+  $('md-panel-events').innerHTML = `<div class="stat-row"><span>${_t('tEvents')}</span><strong>-</strong></div>`;
+  $('md-panel-table').innerHTML = `<div class="stat-row"><span>${_t('tTable')}</span><strong>-</strong></div>`;
   selectDetailTab('stats');
   screen.classList.add('open');
   loadAndRenderStandings(match);
@@ -2817,8 +2979,8 @@ async function openMatchDetail(matchId) {
 }
 function renderStatsRows(isUpcoming, boxTeams, homeId, awayId) {
   const metrics = [
-    ['Possession (%)', ['possessionpct']], ['Shots', ['totalshots']], ['Shots on Target', ['shotsontarget']],
-    ['Corners', ['woncorners']], ['Fouls', ['foulscommitted']], ['Yellow Cards', ['yellowcards']], ['Red Cards', ['redcards']]
+    [_t('sPoss'), ['possessionpct']], [_t('sShots'), ['totalshots']], [_t('sOnT'), ['shotsontarget']],
+    [_t('sCorn'), ['woncorners']], [_t('sFoul'), ['foulscommitted']], [_t('sYel'), ['yellowcards']], [_t('sRed'), ['redcards']]
   ];
   $('md-panel-stats').innerHTML = metrics.map(([label, keys]) => {
     const [hv, av] = (!isUpcoming && boxTeams.length) ? parseStatValue(boxTeams, homeId, awayId, keys) : ['-', '-'];
@@ -2834,10 +2996,14 @@ function selectDetailTab(tab) {
 }
 
 /* HOME V2 */
+function artBg(name) {
+  const h = hue(String(name || ''));
+  return `linear-gradient(135deg,hsl(${h},78%,60%),hsl(${(h + 50) % 360},70%,42%))`;
+}
 function updateHero() {
   const h = new Date().getHours();
   const g = h < 5 ? 'gn' : h < 12 ? 'gm' : h < 17 ? 'ga' : 'ge';
-  const hi = $('hero-hi'); if (hi) hi.textContent = I18N[lang][g] + ' 👋';
+  const hi = $('hero-hi'); if (hi) hi.textContent = _t(g) + ' 👋';
   const d = $('hero-date');
   if (d) d.textContent = new Date().toLocaleDateString(lang === 'sw' ? 'sw-TZ' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 }
@@ -2847,44 +3013,42 @@ function updateHome() {
   set('hq-music', A.length || '—');
   set('hq-status', S.length || '—');
   const live = scoresData.filter(m => m.status === 'LIVE').length;
-  set('hq-scores', scoresData.length ? (live ? live + ' live' : scoresData.length) : '—');
-  const sw = lang === 'sw';
-  set('hc-live', live ? (sw ? `Mechi ${live} zinachezwa` : `${live} live now`) : scoresData.length ? (sw ? `Mechi ${scoresData.length} leo` : `${scoresData.length} matches today`) : (sw ? 'Matokeo' : 'Live scores'));
+  set('hq-scores', scoresData.length ? (live ? _t('liveN', { n: live }) : scoresData.length) : '—');
+  set('hc-live', live ? _t('liveNowN', { n: live }) : scoresData.length ? _t('matchesTodayN', { n: scoresData.length }) : _t('liveScores'));
   const dot = $('hc-dot'), ball = $('hc-ball');
   if (dot) dot.classList.toggle('hidden', !live);
   if (ball) ball.classList.toggle('hidden', !!live);
   const t = slips[today()] || {};
-  set('hc-slip', (t[1] || []).length ? (sw ? 'Mkeka ' : 'Slip ') + tot(t[1]) : (sw ? 'Mkeka' : 'Slips'));
-  set('hc-play', ai >= 0 && !aud.paused ? (sw ? 'Inacheza' : 'Now playing') : (sw ? 'Cheza muziki' : 'Play music'));
+  set('hc-slip', (t[1] || []).length ? _t('slipWord') + ' ' + tot(t[1]) : _t('slipsWord'));
+  set('hc-play', ai >= 0 && !aud.paused ? _t('nowPlaying') : _t('playMusic'));
 }
 function renderHomeLive() {
   const el = $('h-live'); if (!el) return;
   const open = scoresData.filter(m => m.status !== 'FINISHED');
   const list = (open.length ? open : scoresData).slice(0, 12);
   if (!list.length) {
-    el.innerHTML = `<div class="empty">${lang === 'sw' ? 'Hakuna mechi za kuonyesha sasa.' : 'No matches to show yet.'}</div>`;
+    el.innerHTML = `<div class="empty">${_t(scoresLoaded ? 'noMatchesYet' : 'loading')}</div>`;
     return;
   }
   el.innerHTML = `<div class="hl-strip">${list.map(m => {
     const up = m.status === 'UPCOMING', fin = m.status === 'FINISHED';
-    const badge = fin ? 'FT' : (m.status === 'LIVE' ? '● ' + m.time : m.time);
+    const badge = fin ? _t('stFINISHED') : (m.status === 'LIVE' ? '● ' + m.time : m.time);
     const row = (logo, name, sc) => `<div class="hl-t"><span>${logo ? `<img src="${esc(logo)}" alt="">` : ''}<em>${esc(name)}</em></span><b>${up ? '-' : esc(sc)}</b></div>`;
-    return `<button class="hl-card" onclick="openMatchDetail('${esc(m.id)}')"><div class="hl-top"><span>${esc(m.league)}</span><span class="${m.status === 'LIVE' ? 'lv' : ''}">${esc(badge)}</span></div>${row(m.homeLogo, m.home, m.hs)}${row(m.awayLogo, m.away, m.as)}</button>`;
+    return `<button class="hl-card" onclick="openMatchDetail('${esc(m.id)}')"><div class="hl-top"><span>${esc(LG(m.league))}</span><span class="${m.status === 'LIVE' ? 'lv' : ''}">${esc(badge)}</span></div>${row(m.homeLogo, m.home, m.hs)}${row(m.awayLogo, m.away, m.as)}</button>`;
   }).join('')}</div>`;
 }
 function renderContinue() {
   const card = $('h-cont-card'), el = $('h-cont');
   if (!card || !el) return;
   const la = load('mk_last_audio', null), lv = load('mk_last_video', null);
-  const sw = lang === 'sw';
   const row = (k, ico, bg, name, t, d, label) => {
     const pct = d > 0 ? Math.min(100, Math.round(t / d * 100)) : 0;
     const info = t > 0 ? ` • ${mmss(t)}${d > 0 ? ' / ' + mmss(d) : ''}` : '';
     return `<button class="cont" onclick="resumeLast('${k}')"><span class="ico" style="background:${bg}"><i class="fa-solid fa-${ico}"></i></span><div class="cl"><b>${esc(name)}</b><small>${label}${info}</small><div class="cbar"><i style="width:${pct}%"></i></div></div><i class="fa-regular fa-circle-play cplay"></i></button>`;
   };
   const rows = [];
-  if (la && la.name) rows.push({ at: la.at || 0, h: row('a', 'music', '#f43f5e', la.name, la.t || 0, la.d || 0, sw ? 'Muziki' : 'Music') });
-  if (lv && lv.name) rows.push({ at: lv.at || 0, h: row('v', 'play', '#8b5cf6', lv.name, lv.t || 0, lv.d || 0, 'Video') });
+  if (la && la.name) rows.push({ at: la.at || 0, h: row('a', 'music', artBg(la.name), la.name, la.t || 0, la.d || 0, _t('music')) });
+  if (lv && lv.name) rows.push({ at: lv.at || 0, h: row('v', 'play', 'linear-gradient(135deg,#8b5cf6,#6d28d9)', lv.name, lv.t || 0, lv.d || 0, 'Video') });
   rows.sort((a, b) => b.at - a.at);
   card.classList.toggle('hidden', !rows.length);
   el.innerHTML = rows.map(r => r.h).join('');
@@ -2894,14 +3058,14 @@ function resumeLast(kind) {
     const l = load('mk_last_audio', null);
     if (!l || !l.name) return;
     const idx = A.findIndex(t => t.name === l.name);
-    if (idx < 0) { toast('Open Music and load your songs first'); openSheet('music'); return; }
+    if (idx < 0) { toast(_t('openMusicFirst')); openSheet('music'); return; }
     if (ai === idx && aud.src) { openPop(); if (aud.paused) togA(); return; }
     playA(idx, l.t || 0);
   } else {
     const l = load('mk_last_video', null);
     if (!l || !l.name) return;
     const idx = V.findIndex(v => v.name === l.name && (v.size || 0) === (l.size || 0));
-    if (idx < 0) { toast('Open Videos and load your files first'); openSheet('video'); return; }
+    if (idx < 0) { toast(_t('openVideoFirst')); openSheet('video'); return; }
     playV(idx);
   }
 }
