@@ -3244,138 +3244,956 @@ try {
 </script>
 
 
-<!-- MICKY v6: OFFLINE + AUTO UPDATE + PULL TO REFRESH (unganisha kwa micky-merge2.html) -->
-<style id="micky-v6-css">
-#ptr{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));margin-left:-20px;width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--acc,#0fb866);z-index:118;opacity:0;pointer-events:none;transform:translateY(-60px)}
-#ptr i{transition:transform .15s}
-#ptr i.rdy{transform:rotate(180deg)}
-#ptr i.sp{animation:spin .8s linear infinite}
-#off-pill{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:110;background:#2b1055;color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;pointer-events:none;display:none;white-space:nowrap}
-#off-pill.show{display:block}
-</style>
-<script id="micky-v6-js">
+<!-- MICKY v6b FIX: live score haikatwi tena (unganisha kwa micky-merge2.html JUU ya micky-full.html yako) -->
+<script id="micky-v6b-fix">
 (function () {
-  const SW = () => lang === 'sw';
-
-  /* A. Hakuna kuning'inia: offline inashindwa papo hapo, mtandao mbovu unakatwa baada ya 9s */
-  const _f = window.fetch.bind(window);
+  const _f = window.fetch;
+  /* wrapper ya nje inaweka kikomo cha sekunde 30, kwa hiyo ile ya sekunde 9 haifanyi kazi tena */
   window.fetch = function (u, o) {
-    if (navigator.onLine === false) return Promise.reject(new TypeError('offline'));
     o = Object.assign({}, o || {});
-    if (!o.signal && window.AbortController) { const c = new AbortController(); o.signal = c.signal; setTimeout(() => c.abort(), 9000); }
-    return _f(u, o);
+    if (!o.signal && window.AbortController) {
+      const c = new AbortController();
+      o.signal = c.signal;
+      setTimeout(() => c.abort(), 30000);
+    }
+    return _f.call(window, u, o);
   };
+  try { loadLivescores(false); } catch (_) {}
+})();
+</script>
 
-  /* B. Cache ya zamani ionekane badala ya "Loading" */
-  let cref = null;
-  function sc() {
-    if (!scoresData.length) {
-      const c = load('mk_scores_v6', null);
-      if (c && c.items && c.items.length) { scoresData = c.items; cref = scoresData; scoresLoaded = true; }
-    } else if (scoresData !== cref) { cref = scoresData; keep('mk_scores_v6', { t: Date.now(), items: scoresData }); }
+
+<!-- MICKY v7: HOME ISIYO NA SCROLL + STUDIO + SWIPE KWENYE VIDEO (unganisha kwa micky-merge2.html) -->
+<style id="micky-v7-css">
+body.home-fit{padding-bottom:0;overflow:hidden}
+#slider,#h-cont-card,#hero-date{display:none!important}
+#p-home{display:flex;flex-direction:column;gap:8px;overflow:hidden;padding-top:4px}
+#p-home .card,#p-home .hero{margin:0 12px;flex-shrink:0}
+#p-home .hero{padding:12px 14px;border-radius:24px}
+#p-home .hero h1{font-size:19px;margin:0 0 9px}
+#p-home .hero-chips button{padding:6px 11px;font-size:12px}
+#p-home .card{padding:10px 12px;border-radius:22px}
+#p-home .ch{margin-bottom:6px}
+#p-home .ch h2{font-size:15px}
+#p-home .gi{gap:3px;padding:2px 0;font-size:12.5px}
+#p-home .gi .sq{width:42px;height:42px;border-radius:15px;font-size:18px}
+#p-home .gi small{font-size:10.5px}
+#p-home .box{padding:9px 12px}
+#p-home .pill{padding:5px 14px;font-size:14px}
+#p-home .hl-card{flex-basis:158px;padding:9px}
+#h-live-card{flex:1 1 auto!important;min-height:0;overflow:hidden}
+.stu-cv{width:100%;max-height:44vh;object-fit:contain;border-radius:16px;background:#000;display:block}
+.stu-row{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 8px;scrollbar-width:none}
+.sl{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}
+.sl span{width:78px;flex-shrink:0;color:var(--muted)}
+.sl input[type=range]{flex:1;min-width:0;accent-color:var(--acc,#0fb866)}
+.vs-w{position:relative;margin:0 12px 8px;border-radius:16px;overflow:hidden;background:#000;min-height:80px}
+.vs-w video{width:100%;max-height:42vh;display:block}
+.vs-t{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:800;font-size:20px;text-shadow:0 2px 6px #000;pointer-events:none}
+.pg{height:6px;border-radius:9px;background:var(--line);margin:0 12px 10px;overflow:hidden}
+.pg i{display:block;height:100%;width:0;background:var(--grad,#0fb866)}
+.stu-info{padding:0 14px 8px;font-size:12.5px;color:var(--muted)}
+</style>
+<script id="micky-v7-js">
+(function () {
+  const T = (s, e) => lang === 'sw' ? s : e;
+
+  /* ========== 1. HOME ISIYO NA SCROLL ========== */
+  const ns = $('h-news').closest('section'); if (ns) ns.style.display = 'none';
+  const hl = $('h-live').closest('section'); if (hl) hl.id = 'h-live-card';
+  document.body.classList.add('home-fit');
+  function fit() {
+    const t = document.querySelector('.top'), n = document.querySelector('.nav');
+    const mini = !$('mini').classList.contains('hidden') ? 66 : 0;
+    $('p-home').style.height = Math.max(300, innerHeight - t.offsetHeight - n.offsetHeight - 26 - mini) + 'px';
   }
-  ['populateScoreLeagues', 'renderScores', 'renderHomeLive'].forEach(n => {
-    const o = window[n];
-    window[n] = function () { sc(); return o.apply(this, arguments); };
+  const _sp = showPage;
+  showPage = function (p) { _sp(p); document.body.classList.toggle('home-fit', p === 'home'); fit(); };
+  addEventListener('resize', fit);
+  new MutationObserver(fit).observe($('mini'), { attributes: true });
+  fit(); setTimeout(fit, 400);
+
+  /* ========== 2. VIDEO PLAYER: SWIPE JUU/CHINI KUBADILI VIDEO ========== */
+  let vSw = load('mk_vswipe', 'off');
+  const swTxt = () => ({ off: T('Mwangaza/Sauti', 'Brightness/Volume'), up: T('Juu = Inayofuata', 'Up = Next'), down: T('Chini = Inayofuata', 'Down = Next') }[vSw]);
+  $('v-bot').querySelector('.v-tools').insertAdjacentHTML('beforeend', '<button class="vb" onclick="vSwipeMenu()"><i class="fa-solid fa-up-down"></i><span>Swipe</span></button>');
+  window.vSwipeMenu = function () {
+    showVUi(true);
+    openOpt(T('Swipe kwenye video', 'Video swipe'), [
+      ['off', T('Mwangaza (kushoto) na Sauti (kulia)', 'Brightness (left) & Volume (right)')],
+      ['up', T('Swipe juu = video inayofuata, chini = iliyopita', 'Swipe up = next, down = previous')],
+      ['down', T('Swipe chini = video inayofuata, juu = iliyopita', 'Swipe down = next, up = previous')]
+    ].map(([k, l]) => ({ label: l, on: vSw === k, fn: () => { vSw = k; keep('mk_vswipe', k); showHud(swTxt()); showVUi(); } })));
+  };
+  ['z-left', 'z-right'].forEach(id => {
+    const el = $(id); let sx = 0, sy = 0, t0 = 0;
+    el.addEventListener('touchstart', e => { if (e.touches.length) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now(); } }, { capture: true, passive: true });
+    el.addEventListener('touchmove', e => { if (vSw !== 'off') e.stopImmediatePropagation(); }, { capture: true, passive: true });
+    el.addEventListener('touchend', e => {
+      if (vSw === 'off' || vLocked) return;
+      const t = e.changedTouches[0], dy = t.clientY - sy, dx = t.clientX - sx;
+      if (Math.abs(dy) > 80 && Math.abs(dy) > Math.abs(dx) * 1.5 && Date.now() - t0 < 900) {
+        e.stopImmediatePropagation();
+        const next = vSw === 'up' ? dy < 0 : dy > 0;
+        showHud(next ? T('Inayofuata ⏭', 'Next ⏭') : T('Iliyopita ⏮', 'Previous ⏮'));
+        stepV(next ? 1 : -1);
+      }
+    }, { capture: true });
   });
 
-  const cn = load('mk_news2', null);
-  if (cn && cn.items && cn.items.length && !pool.length) { pool = cn.items; newsT = cn.t; newsLoaded = true; renderNews(true); }
+  /* ========== 3. STUDIO ========== */
+  const DEF = { b: 100, c: 100, s: 100, h: 0, se: 0, bl: 0, v: 0 };
+  const PP = { Original: {}, Vivid: { c: 115, s: 140 }, Warm: { se: 30, s: 120, h: -10, b: 105 }, Cool: { h: 20, s: 110, c: 105 }, Mono: { s: 0, c: 115 }, Vintage: { se: 60, c: 90, b: 105, v: 35 }, Fade: { c: 80, b: 115, s: 85 }, Drama: { c: 140, b: 90, s: 120, v: 40 }, Neon: { h: 290, s: 180, c: 120 }, Noir: { s: 0, c: 150, b: 85, v: 45 }, Sunset: { se: 40, h: -20, s: 150, b: 105 }, Pop: { s: 200, c: 120 }, Ice: { h: 170, s: 90, b: 110 }, Gold: { se: 80, s: 160, b: 105, c: 110 } };
+  const FS = [['b', 'Mwangaza', 'Brightness', 0, 200], ['c', 'Contrast', 'Contrast', 0, 200], ['s', 'Rangi', 'Saturation', 0, 300], ['h', 'Hue', 'Hue', 0, 360], ['se', 'Sepia', 'Sepia', 0, 100], ['bl', 'Ukungu', 'Blur', 0, 10]];
+  const fcss = f => `brightness(${f.b}%) contrast(${f.c}%) saturate(${f.s}%) hue-rotate(${f.h}deg) sepia(${f.se}%) blur(${f.bl}px)`;
+  const sl = a => a.map(([k, s, e, mn, mx]) => `<label class="sl"><span>${T(s, e)}</span><input type="range" data-k="${k}" min="${mn}" max="${mx}" value="${DEF[k]}"></label>`).join('');
+  const chips = a => a.map(p => `<button class="ls-chip" data-p="${p}">${p}</button>`).join('');
+  const rng = (attr, k, s, e, mn, mx, v, st) => `<label class="sl"><span>${T(s, e)}</span><input type="range" ${attr}="${k}" min="${mn}" max="${mx}" value="${v}"${st ? ` step="${st}"` : ''}></label>`;
+  function mk(id, title, body) {
+    const d = document.createElement('div'); d.id = 'sheet-' + id; d.className = 'sheet hidden';
+    d.innerHTML = `<div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3>${title}</h3></div>${body}`;
+    document.body.appendChild(d); return d;
+  }
+  async function out(blob, name) {
+    const du = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+    const fns = blob.type.startsWith('image') ? ['saveImageBase64'] : ['saveFileBase64', 'saveMediaBase64'];
+    let ok = false; for (const B of bridges()) for (const fn of fns) { try { if (typeof B[fn] === 'function') { B[fn](du, name); ok = true; } } catch (_) {} }
+    if (ok) { toast(T('Imehifadhiwa', 'Saved')); return; }
+    const f = new File([blob], name, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (_) {} }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    toast(T('Imepakuliwa', 'Downloaded'));
+  }
+  const setAct = (root, sel, el) => { root.querySelectorAll(sel).forEach(x => x.classList.remove('active')); el.classList.add('active'); };
 
-  let uref = null;
-  const _ru = window.renderUpdates;
-  window.renderUpdates = function (s) {
-    if (!updItems.length) {
-      const c = load('mk_upd_v6', []);
-      if (c.length) { updItems = c; uref = c; updLoaded = true; }
-    } else if (updItems !== uref) { uref = updItems; keep('mk_upd_v6', updItems); }
-    return _ru(s);
-  };
+  /* ---- Studio card kwenye Tools ---- */
+  const sc = document.createElement('section'); sc.className = 'card';
+  sc.innerHTML = `<div class="ch"><h2>Studio</h2></div><div class="grid">
+   <button class="gi" onclick="openSheet('vstudio')"><span class="sq grad" style="background:linear-gradient(135deg,#f97316,#db2777)"><i class="fa-solid fa-film"></i></span><span>${T('Video', 'Video')}</span><small>Edit</small></button>
+   <button class="gi" onclick="openSheet('pstudio')"><span class="sq grad" style="background:linear-gradient(135deg,#06b6d4,#6366f1)"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span>${T('Picha', 'Photo')}</span><small>Edit</small></button>
+   <button class="gi" onclick="openSheet('astudio')"><span class="sq grad" style="background:linear-gradient(135deg,#22c55e,#0d9488)"><i class="fa-solid fa-sliders"></i></span><span>${T('Sauti', 'Audio')}</span><small>Lab</small></button></div>`;
+  $('p-tools').insertBefore(sc, $('p-tools').firstChild);
 
-  const t0 = Date.now();
-  const _rsl = window.renderSlip;
-  window.renderSlip = function () {
-    _rsl();
-    const t = slips[today()] || {};
-    if (!(t[1] || t[2]) && (navigator.onLine === false || Date.now() - t0 > 8000)) {
-      const e = $('h-slip'); if (e) e.innerHTML = '<span style="color:var(--muted)">' + _t('noApi') + '</span>';
+  /* ---- PHOTO STUDIO ---- */
+  const P = { img: null, base: null, rot: 0, fx: 1, fy: 1, asp: 0, f: { ...DEF }, txt: '', tx: .5, ty: .5, ts: 8, tc: '#ffffff' };
+  const ASP = [[0, 'Free'], [1, '1:1'], [4 / 5, '4:5'], [16 / 9, '16:9'], [9 / 16, '9:16']];
+  let aspI = 0;
+  function pBase() {
+    const i = P.img, o = P.rot % 2, W = o ? i.height : i.width, H = o ? i.width : i.height;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.translate(W / 2, H / 2); x.scale(P.fx, P.fy); x.rotate(P.rot * Math.PI / 2); x.drawImage(i, -i.width / 2, -i.height / 2); P.base = c;
+  }
+  function pDraw() {
+    const b = P.base; if (!b) return;
+    let cw = b.width, ch = b.height, sx = 0, sy = 0;
+    if (P.asp) { if (cw / ch > P.asp) { const n = ch * P.asp; sx = (cw - n) / 2; cw = n; } else { const n = cw / P.asp; sy = (ch - n) / 2; ch = n; } }
+    cw = Math.round(cw); ch = Math.round(ch);
+    const cv = $('ps-cv'); cv.width = cw; cv.height = ch; const x = cv.getContext('2d');
+    x.filter = fcss(P.f); x.drawImage(b, sx, sy, cw, ch, 0, 0, cw, ch); x.filter = 'none';
+    if (P.f.v > 0) { const g = x.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * .3, cw / 2, ch / 2, Math.max(cw, ch) * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${P.f.v / 100})`); x.fillStyle = g; x.fillRect(0, 0, cw, ch); }
+    if (P.txt) { const fs = cw * P.ts / 100; x.font = `800 ${fs}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = fs / 8; x.strokeStyle = 'rgba(0,0,0,.6)'; x.fillStyle = P.tc; x.strokeText(P.txt, cw * P.tx, ch * P.ty); x.fillText(P.txt, cw * P.tx, ch * P.ty); }
+  }
+  function initP() {
+    if ($('sheet-pstudio')) return;
+    const s = mk('pstudio', T('Studio ya Picha', 'Photo Studio'), `
+     <div style="padding:0 12px 10px"><button class="pill" data-a="pick" style="width:100%;padding:12px">${T('Chagua picha', 'Choose photo')}</button><input id="ps-in" type="file" accept="image/*" hidden></div>
+     <div style="padding:0 12px 8px"><canvas id="ps-cv" class="stu-cv" width="300" height="180"></canvas></div>
+     <div class="stu-row">${chips(Object.keys(PP))}</div>
+     <div class="card">${sl(FS)}${rng('data-k', 'v', 'Vignette', 'Vignette', 0, 90, 0)}</div>
+     <div class="stu-row"><button class="ls-chip" data-a="rl">⟲</button><button class="ls-chip" data-a="rr">⟳</button><button class="ls-chip" data-a="fh">⇋</button><button class="ls-chip" data-a="fv">⇵</button><button class="ls-chip" data-a="crop" id="ps-crop">Crop: Free</button></div>
+     <div class="card"><input id="ps-txt" class="ls-search" placeholder="${T('Andika maandishi…', 'Add text…')}" style="margin-bottom:6px">${rng('data-t', 'ts', 'Ukubwa', 'Size', 2, 20, 8)}${rng('data-t', 'tx', 'X', 'X', 0, 100, 50)}${rng('data-t', 'ty', 'Y', 'Y', 0, 100, 50)}<label class="sl"><span>${T('Rangi', 'Color')}</span><input type="color" id="ps-col" value="#ffffff"></label></div>
+     <div class="acts"><button data-a="save"><i class="fa-solid fa-download"></i> ${T('Hifadhi', 'Save')}</button><button class="alt" data-a="reset">${T('Rudisha', 'Reset')}</button></div>`);
+    const sync = () => s.querySelectorAll('[data-k]').forEach(i => { i.value = P.f[i.dataset.k]; });
+    $('ps-in').onchange = e => {
+      const f = e.target.files[0]; if (!f) return; const im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 2048 / Math.max(im.width, im.height));
+        if (k < 1) { const c = document.createElement('canvas'); c.width = im.width * k | 0; c.height = im.height * k | 0; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); P.img = c; } else P.img = im;
+        P.rot = 0; P.fx = P.fy = 1; P.asp = 0; aspI = 0; P.f = { ...DEF }; sync(); $('ps-crop').textContent = 'Crop: Free'; pBase(); pDraw();
+      };
+      im.src = URL.createObjectURL(f);
+    };
+    $('ps-txt').oninput = e => { P.txt = e.target.value; pDraw(); };
+    $('ps-col').oninput = e => { P.tc = e.target.value; pDraw(); };
+    s.addEventListener('input', e => {
+      const i = e.target;
+      if (i.dataset.k) P.f[i.dataset.k] = +i.value;
+      else if (i.dataset.t) P[i.dataset.t] = i.dataset.t === 'ts' ? +i.value : +i.value / 100;
+      else return; pDraw();
+    });
+    s.addEventListener('click', e => {
+      const b = e.target.closest('[data-a],[data-p]'); if (!b) return;
+      if (b.dataset.p) { P.f = { ...DEF, ...PP[b.dataset.p] }; sync(); pDraw(); return; }
+      const a = b.dataset.a;
+      if (a === 'pick') { $('ps-in').click(); return; }
+      if (!P.img) { toast(T('Chagua picha kwanza', 'Choose a photo first')); return; }
+      if (a === 'rl') P.rot = (P.rot + 3) % 4; else if (a === 'rr') P.rot = (P.rot + 1) % 4;
+      else if (a === 'fh') P.fx *= -1; else if (a === 'fv') P.fy *= -1;
+      else if (a === 'crop') { aspI = (aspI + 1) % ASP.length; P.asp = ASP[aspI][0]; b.textContent = 'Crop: ' + ASP[aspI][1]; pDraw(); return; }
+      else if (a === 'reset') { P.rot = 0; P.fx = P.fy = 1; P.asp = 0; aspI = 0; P.f = { ...DEF }; P.txt = ''; $('ps-txt').value = ''; sync(); $('ps-crop').textContent = 'Crop: Free'; }
+      else if (a === 'save') { $('ps-cv').toBlob(bl => out(bl, 'micky-photo-' + Date.now() + '.jpg'), 'image/jpeg', .92); return; }
+      pBase(); pDraw();
+    });
+  }
+
+  /* ---- VIDEO STUDIO ---- */
+  const V = { v: null, f: { ...DEF }, rot: 0, fx: 1, fy: 1, z: 100, sp: 1, s: 0, e: 0, mute: false, vol: 100, txt: '', ty: 80, fade: false, ac: null, busy: false, outBlob: null };
+  function vPrev() {
+    const v = V.v; if (!v) return;
+    v.style.filter = fcss(V.f); v.style.transform = `scale(${V.fx},${V.fy}) rotate(${V.rot * 90}deg) scale(${V.z / 100})`;
+    v.volume = Math.min(1, V.vol / 100); const t = $('vs-t'); t.textContent = V.txt; t.style.top = V.ty + '%';
+  }
+  function initV() {
+    if ($('sheet-vstudio')) return;
+    const s = mk('vstudio', T('Studio ya Video', 'Video Studio'), `
+     <div style="padding:0 12px 10px"><button class="pill" data-a="pick" style="width:100%;padding:12px">${T('Chagua video', 'Choose video')}</button><input id="vs-in" type="file" accept="video/*" hidden></div>
+     <div class="vs-w" id="vs-w"><div class="vs-t" id="vs-t"></div></div>
+     <div class="stu-row">${chips(Object.keys(PP))}</div>
+     <div class="card">${sl(FS)}${rng('data-v', 'z', 'Zoom', 'Zoom', 100, 200, 100)}${rng('data-v', 'vol', 'Sauti', 'Volume', 0, 200, 100)}
+      <label class="sl"><span>${T('Anza', 'Start')}</span><input type="range" id="vs-s" data-v="s" min="0" max="1" step="0.1" value="0"></label>
+      <label class="sl"><span>${T('Mwisho', 'End')}</span><input type="range" id="vs-e" data-v="e" min="0" max="1" step="0.1" value="1"></label></div>
+     <div class="stu-row"><button class="ls-chip" data-a="rl">⟲</button><button class="ls-chip" data-a="rr">⟳</button><button class="ls-chip" data-a="fh">⇋</button><button class="ls-chip" data-a="fv">⇵</button>
+      <button class="ls-chip" data-a="mute"><i class="fa-solid fa-volume-xmark"></i> ${T('Ondoa sauti', 'Remove sound')}</button><button class="ls-chip" data-a="fade">Fade</button></div>
+     <div class="stu-row">${[0.5, 0.75, 1, 1.5, 2].map(x => `<button class="ls-chip${x === 1 ? ' active' : ''}" data-sp="${x}">${x}x</button>`).join('')}</div>
+     <div class="card"><input id="vs-txt" class="ls-search" placeholder="${T('Maandishi kwenye video…', 'Text on video…')}" style="margin-bottom:6px">${rng('data-v', 'ty', 'Y', 'Y', 5, 95, 80)}</div>
+     <div class="acts"><button id="vs-go" data-a="go"><i class="fa-solid fa-bolt"></i> ${T('Tengeneza video', 'Export video')}</button></div>
+     <div class="pg"><i id="vs-bar"></i></div><div id="vs-out" style="padding:0 12px"></div>`);
+    const sync = () => s.querySelectorAll('[data-k]').forEach(i => { i.value = V.f[i.dataset.k]; });
+    $('vs-in').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const w = $('vs-w'), old = $('vs-v'); if (old) old.remove();
+      const v = document.createElement('video'); v.id = 'vs-v'; v.playsInline = true; v.controls = true; v.src = URL.createObjectURL(f);
+      v.onloadedmetadata = () => { V.s = 0; V.e = v.duration; ['vs-s', 'vs-e'].forEach(id => { $(id).max = v.duration; }); $('vs-s').value = 0; $('vs-e').value = v.duration; };
+      w.insertBefore(v, w.firstChild); V.v = v; V.ac = null; V.outBlob = null; $('vs-out').innerHTML = ''; vPrev();
+    };
+    $('vs-txt').oninput = e => { V.txt = e.target.value; vPrev(); };
+    s.addEventListener('input', e => {
+      const i = e.target;
+      if (i.dataset.k) V.f[i.dataset.k] = +i.value;
+      else if (i.dataset.v) { V[i.dataset.v] = +i.value; if (V.e - V.s < .5) { if (i.dataset.v === 's') V.s = Math.max(0, V.e - .5); else V.e = V.s + .5; } }
+      else return; vPrev();
+    });
+    s.addEventListener('click', e => {
+      const b = e.target.closest('[data-a],[data-p],[data-sp]'); if (!b) return;
+      if (b.dataset.p) { V.f = { ...DEF, ...PP[b.dataset.p] }; sync(); vPrev(); return; }
+      if (b.dataset.sp) { V.sp = +b.dataset.sp; setAct(s, '[data-sp]', b); if (V.v) V.v.playbackRate = V.sp; return; }
+      const a = b.dataset.a;
+      if (a === 'pick') { $('vs-in').click(); return; }
+      if (!V.v) { toast(T('Chagua video kwanza', 'Choose a video first')); return; }
+      if (a === 'rl') V.rot = (V.rot + 3) % 4; else if (a === 'rr') V.rot = (V.rot + 1) % 4;
+      else if (a === 'fh') V.fx *= -1; else if (a === 'fv') V.fy *= -1;
+      else if (a === 'mute') { V.mute = !V.mute; b.classList.toggle('active', V.mute); }
+      else if (a === 'fade') { V.fade = !V.fade; b.classList.toggle('active', V.fade); }
+      else if (a === 'go') { vExport(); return; }
+      vPrev();
+    });
+  }
+  async function vExport() {
+    const v = V.v; if (!v || !v.videoWidth || V.busy) return;
+    if (!window.MediaRecorder) { toast(T('Simu haiungi mkono kuhariri video', 'Recording not supported')); return; }
+    V.busy = true; $('vs-go').disabled = true; $('vs-out').innerHTML = '';
+    try {
+      const odd = V.rot % 2, w = v.videoWidth, h = v.videoHeight, k = Math.min(1, 1280 / Math.max(w, h));
+      const cw = Math.max(2, Math.round((odd ? h : w) * k / 2) * 2), ch = Math.max(2, Math.round((odd ? w : h) * k / 2) * 2);
+      const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const x = cv.getContext('2d');
+      const stream = cv.captureStream(30);
+      if (!V.mute) {
+        try {
+          if (!V.ac) {
+            const AC = window.AudioContext || window.webkitAudioContext; V.ac = new AC();
+            const src = V.ac.createMediaElementSource(v); V.vg = V.ac.createGain(); V.spk = V.ac.createGain(); V.md = V.ac.createMediaStreamDestination();
+            src.connect(V.vg); V.vg.connect(V.spk); V.spk.connect(V.ac.destination); V.vg.connect(V.md);
+          }
+          await V.ac.resume(); V.vg.gain.value = V.vol / 100; V.spk.gain.value = 0;
+          V.md.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+        } catch (_) {}
+      }
+      const mt = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+      const rec = new MediaRecorder(stream, mt ? { mimeType: mt, videoBitsPerSecond: 5e6 } : undefined);
+      const parts = []; rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+      const done = new Promise(r => { rec.onstop = r; });
+      v.pause(); v.controls = false; v.currentTime = V.s; await new Promise(r => { v.onseeked = r; setTimeout(r, 1500); });
+      v.muted = false; v.playbackRate = V.sp; const dur = V.e - V.s; let run = true;
+      const draw = () => {
+        if (!run) return; const t = v.currentTime;
+        if (t >= V.e || v.ended) { run = false; rec.stop(); v.pause(); return; }
+        x.save(); x.fillStyle = '#000'; x.fillRect(0, 0, cw, ch); x.filter = fcss(V.f);
+        x.translate(cw / 2, ch / 2); x.scale(V.fx, V.fy); x.rotate(V.rot * Math.PI / 2); x.scale(k * V.z / 100, k * V.z / 100);
+        x.drawImage(v, -w / 2, -h / 2, w, h); x.restore();
+        if (V.txt) { x.font = `800 ${cw * .06}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = cw * .008; x.strokeStyle = 'rgba(0,0,0,.65)'; x.fillStyle = '#fff'; x.strokeText(V.txt, cw / 2, ch * V.ty / 100); x.fillText(V.txt, cw / 2, ch * V.ty / 100); }
+        if (V.fade) { const a = Math.max(1 - (t - V.s) / .6, 1 - (V.e - t) / .6, 0); if (a > 0) { x.fillStyle = `rgba(0,0,0,${a})`; x.fillRect(0, 0, cw, ch); } }
+        $('vs-bar').style.width = Math.min(100, (t - V.s) / dur * 100) + '%'; requestAnimationFrame(draw);
+      };
+      rec.start(); await v.play(); draw(); await done;
+      const type = rec.mimeType || 'video/webm', blob = new Blob(parts, { type }); V.outBlob = blob;
+      const ext = type.includes('mp4') ? 'mp4' : 'webm', name = 'micky-video-' + Date.now() + '.' + ext;
+      $('vs-out').innerHTML = `<video controls playsinline src="${URL.createObjectURL(blob)}" style="width:100%;border-radius:14px;max-height:40vh;background:#000"></video><div class="acts" style="padding:8px 0"><button id="vs-save"><i class="fa-solid fa-download"></i> ${T('Hifadhi', 'Save')} (${ext})</button></div>`;
+      $('vs-save').onclick = () => out(blob, name);
+      if (V.spk) V.spk.gain.value = 1;
+      v.controls = true; v.playbackRate = 1; v.currentTime = V.s; $('vs-bar').style.width = '100%';
+      toast(T('Video iko tayari ✓', 'Video ready ✓'));
+    } catch (err) { toast(T('Imeshindikana kutengeneza video', 'Export failed')); }
+    V.busy = false; $('vs-go').disabled = false;
+  }
+
+  /* ---- AUDIO LAB ---- */
+  const A2 = { buf: null, name: '', mode: 'orig', x: { bass: 0, norm: 0, fade: 0, rev: 0 }, sp: 1, g: 100, s: 0, e: 0 };
+  function wav(L, R, sr) {
+    const n = L.length, b = new ArrayBuffer(44 + n * 4), d = new DataView(b), ws = (o, s) => { for (let i = 0; i < s.length; i++) d.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, 'RIFF'); d.setUint32(4, 36 + n * 4, true); ws(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 2, true);
+    d.setUint32(24, sr, true); d.setUint32(28, sr * 4, true); d.setUint16(32, 4, true); d.setUint16(34, 16, true); ws(36, 'data'); d.setUint32(40, n * 4, true);
+    let o = 44; for (let i = 0; i < n; i++) { d.setInt16(o, Math.max(-1, Math.min(1, L[i])) * 32767, true); d.setInt16(o + 2, Math.max(-1, Math.min(1, R[i])) * 32767, true); o += 4; }
+    return new Blob([b], { type: 'audio/wav' });
+  }
+  function aRun() {
+    const b = A2.buf; if (!b) { toast(T('Chagua faili kwanza', 'Choose a file first')); return; }
+    const sr = b.sampleRate, L0 = b.getChannelData(0), R0 = b.numberOfChannels > 1 ? b.getChannelData(1) : L0;
+    const i0 = Math.floor(A2.s * sr), n = Math.min(L0.length, Math.floor(A2.e * sr)) - i0;
+    if (n < sr / 5) { toast(T('Muda ni mfupi mno', 'Selection too short')); return; }
+    let L = new Float32Array(n), R = new Float32Array(n);
+    const ac = 1 - Math.exp(-2 * Math.PI * 150 / sr), a4 = 1 - Math.exp(-2 * Math.PI * 4000 / sr), a2 = 1 - Math.exp(-2 * Math.PI * 200 / sr); let lp = 0, p1 = 0, p2 = 0;
+    for (let i = 0; i < n; i++) {
+      const l = L0[i0 + i], r = R0[i0 + i], m = (l + r) / 2, sd = (l - r) / 2; let o;
+      if (A2.mode === 'vocal') o = sd * 1.5;
+      else if (A2.mode === 'karaoke') { lp += ac * (m - lp); o = sd * 1.5 + lp; }
+      else if (A2.mode === 'voice') { p1 += a4 * (m - p1); p2 += a2 * (m - p2); o = (p1 - p2) * 1.3; }
+      else if (A2.mode === 'mono') o = m;
+      if (o === undefined) { L[i] = l; R[i] = r; } else L[i] = R[i] = o;
     }
-  };
+    if (A2.x.bass) { const ab = 1 - Math.exp(-2 * Math.PI * 120 / sr); let b1 = 0, b2 = 0; for (let i = 0; i < n; i++) { b1 += ab * (L[i] - b1); b2 += ab * (R[i] - b2); L[i] += b1 * .9; R[i] += b2 * .9; } }
+    const g = A2.g / 100; let pk = 0; for (let i = 0; i < n; i++) { L[i] *= g; R[i] *= g; pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); }
+    if (A2.x.norm && pk > 0) { const k = .95 / pk; for (let i = 0; i < n; i++) { L[i] *= k; R[i] *= k; } }
+    if (A2.x.fade) { const f = Math.min(sr * 2, n / 2 | 0); for (let i = 0; i < f; i++) { const k = i / f; L[i] *= k; R[i] *= k; L[n - 1 - i] *= k; R[n - 1 - i] *= k; } }
+    if (A2.x.rev) { L.reverse(); R.reverse(); }
+    let oL = L, oR = R;
+    if (A2.sp !== 1) { const m = Math.floor(n / A2.sp); oL = new Float32Array(m); oR = new Float32Array(m); for (let i = 0; i < m; i++) { const p = i * A2.sp, j = p | 0, fr = p - j; oL[i] = L[j] * (1 - fr) + (L[j + 1] || 0) * fr; oR[i] = R[j] * (1 - fr) + (R[j + 1] || 0) * fr; } }
+    const blob = wav(oL, oR, sr), name = `${A2.name}-${A2.mode}.wav`;
+    $('as-out').innerHTML = `<audio id="as-au" controls src="${URL.createObjectURL(blob)}" style="width:100%"></audio><div class="acts" style="padding:8px 0"><button id="as-save"><i class="fa-solid fa-download"></i> ${T('Hifadhi', 'Save')} (wav)</button></div>`;
+    $('as-save').onclick = () => out(blob, name); toast(T('Tayari ✓', 'Done ✓'));
+  }
+  function initA() {
+    if ($('sheet-astudio')) return;
+    const s = mk('astudio', T('Maabara ya Sauti', 'Audio Lab'), `
+     <div style="padding:0 12px 6px"><button class="pill" data-a="pick" style="width:100%;padding:12px">${T('Chagua wimbo / video', 'Choose song / video')}</button><input id="as-in" type="file" accept="audio/*,video/*" hidden></div>
+     <div class="stu-info" id="as-info">${T('Faili la video pia linafaa (kutoa sauti).', 'A video file works too (extract audio).')}</div>
+     <div class="stu-row">${[['orig', T('Asili / Toa sauti', 'Original / Extract')], ['vocal', T('Ondoa sauti ya mwimbaji', 'Vocal remover')], ['karaoke', T('Karaoke (besi inabaki)', 'Karaoke (keep bass)')], ['voice', T('Sauti ya mwimbaji tu', 'Voice only')], ['mono', 'Mono']].map(([k, l]) => `<button class="ls-chip${k === 'orig' ? ' active' : ''}" data-m="${k}">${l}</button>`).join('')}</div>
+     <div class="stu-row"><button class="ls-chip" data-x="bass">Bass+</button><button class="ls-chip" data-x="norm">Normalize</button><button class="ls-chip" data-x="fade">Fade</button><button class="ls-chip" data-x="rev">Reverse</button></div>
+     <div class="stu-row">${[0.75, 1, 1.25, 1.5].map(x => `<button class="ls-chip${x === 1 ? ' active' : ''}" data-sp="${x}">${x}x</button>`).join('')}</div>
+     <div class="card">${rng('data-g', 'g', 'Sauti', 'Gain', 0, 200, 100)}
+      <label class="sl"><span>${T('Anza', 'Start')}</span><input type="range" id="as-s" data-g="s" min="0" max="1" step="0.1" value="0"></label>
+      <label class="sl"><span>${T('Mwisho', 'End')}</span><input type="range" id="as-e" data-g="e" min="0" max="1" step="0.1" value="1"></label></div>
+     <div class="acts"><button data-a="go"><i class="fa-solid fa-wand-magic-sparkles"></i> ${T('Anza kuchakata', 'Process')}</button></div>
+     <div id="as-out" style="padding:0 12px"></div>`);
+    $('as-in').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return; $('as-info').textContent = T('Inasoma…', 'Reading…');
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext, c = new AC();
+        A2.buf = await c.decodeAudioData(await f.arrayBuffer()); if (c.close) c.close();
+        A2.name = f.name.replace(/\.[^.]+$/, ''); A2.s = 0; A2.e = A2.buf.duration;
+        ['as-s', 'as-e'].forEach(id => { $(id).max = A2.e; }); $('as-s').value = 0; $('as-e').value = A2.e;
+        $('as-info').textContent = `${f.name} • ${mmss(A2.e)}`;
+      } catch (_) { A2.buf = null; $('as-info').textContent = T('Faili halisomeki', 'Cannot read this file'); }
+    };
+    s.addEventListener('input', e => { const i = e.target; if (!i.dataset.g) return; A2[i.dataset.g] = +i.value; if (A2.e - A2.s < .3) { if (i.dataset.g === 's') A2.s = Math.max(0, A2.e - .3); else A2.e = A2.s + .3; } });
+    s.addEventListener('click', e => {
+      const b = e.target.closest('[data-a],[data-m],[data-x],[data-sp]'); if (!b) return;
+      if (b.dataset.m) { A2.mode = b.dataset.m; setAct(s, '[data-m]', b); return; }
+      if (b.dataset.sp) { A2.sp = +b.dataset.sp; setAct(s, '[data-sp]', b); return; }
+      if (b.dataset.x) { A2.x[b.dataset.x] = A2.x[b.dataset.x] ? 0 : 1; b.classList.toggle('active', !!A2.x[b.dataset.x]); return; }
+      if (b.dataset.a === 'pick') $('as-in').click(); else aRun();
+    });
+  }
 
-  /* hakikisha "Loading…" haikwami milele */
-  setTimeout(() => {
-    scoresLoaded = true; newsLoaded = true; updLoaded = true;
-    renderHomeLive(); renderScores(); renderNews(true); renderUpdates(true); renderSlip();
-  }, navigator.onLine === false ? 600 : 8000);
-  renderScores(); renderHomeLive(); renderUpdates(true);
-
-  /* C. Kisasisho cha haraka */
-  let lastR = 0, lastN = 0;
-  window.mickyRefresh = async function (manual) {
-    if (navigator.onLine === false) { if (manual) toast(SW() ? 'Hakuna mtandao — data ya zamani' : 'Offline — showing saved data'); return false; }
-    if (Date.now() - lastR < (manual ? 5000 : 15000)) return true;
-    lastR = Date.now();
-    try { localStorage.removeItem('mk_slip_try'); } catch (_) {}
-    const jobs = [loadLivescores(false), loadSlip(false), loadUpdates()];
-    if (Date.now() - lastN > 3e5) {
-      lastN = Date.now();
-      const c = load('mk_news2', null); if (c) { c.t = 0; keep('mk_news2', c); }
-      jobs.push(loadNews());
-    }
-    await Promise.allSettled(jobs);
-    try { loadV(false); loadA(false); loadStatus(false); } catch (_) {}
-    return true;
-  };
-
-  const pill = document.createElement('div'); pill.id = 'off-pill'; document.body.appendChild(pill);
-  function setPill() { pill.textContent = SW() ? 'Offline • data ya zamani' : 'Offline • saved data'; pill.classList.toggle('show', navigator.onLine === false); }
-  setPill();
-  addEventListener('offline', () => { setPill(); toast(SW() ? 'Hakuna mtandao — data ya zamani' : 'You are offline'); });
-  addEventListener('online', () => { setPill(); toast(SW() ? 'Mtandao umerudi — inasasisha…' : 'Back online — updating…'); window.mickyRefresh(false); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { setPill(); window.mickyRefresh(false); } });
+  const _os = openSheet;
+  openSheet = function (k) { if (k === 'pstudio') initP(); else if (k === 'vstudio') initV(); else if (k === 'astudio') initA(); return _os(k); };
   setInterval(() => {
-    if (document.hidden || navigator.onLine === false) return;
-    if (cur === 'scores' || $('match-detail-screen').classList.contains('open')) loadLivescores(false);
-  }, 30000);
+    const v = $('vs-v'), vs = $('sheet-vstudio'); if (v && vs && vs.classList.contains('hidden') && !V.busy && !v.paused) v.pause();
+    const a = $('as-au'), as = $('sheet-astudio'); if (a && as && as.classList.contains('hidden') && !a.paused) a.pause();
+  }, 1500);
+})();
+</script>
 
-  /* D. Vuta chini kusasisha */
-  const ind = document.createElement('div'); ind.id = 'ptr'; ind.innerHTML = '<i class="fa-solid fa-arrow-down"></i>'; document.body.appendChild(ind);
-  const ic = ind.firstChild;
-  let ps = 0, pd = 0, pa = false, pel = null, busy = false;
-  const blocked = () => ['v-overlay', 'pop', 'eq-modal', 'opt-modal'].some(id => !$(id).classList.contains('hidden'));
-  const reset = () => { ind.style.transition = 'transform .2s,opacity .2s'; ind.style.transform = 'translateY(-60px)'; ind.style.opacity = 0; ic.className = 'fa-solid fa-arrow-down'; };
-  document.addEventListener('touchstart', e => {
-    if (busy || e.touches.length !== 1 || blocked()) return;
-    if (e.target.closest && e.target.closest('input,select,textarea,.ctr,.hl-strip,.eq-presets,.standings-wrap,.ls-chips,#v-float,.mini')) return;
-    pel = (e.target.closest && e.target.closest('.sheet,#match-detail-screen')) || document.scrollingElement || document.documentElement;
-    if (pel.scrollTop > 0) return;
-    ps = e.touches[0].clientY; pd = 0; pa = true; ind.style.transition = 'none';
-  }, { passive: true });
-  document.addEventListener('touchmove', e => {
-    if (!pa) return;
-    if (pel.scrollTop > 0) { pa = false; reset(); return; }
-    const dy = e.touches[0].clientY - ps;
-    if (dy <= 0) { pd = 0; return; }
-    pd = Math.min(dy * 0.5, 90);
-    ind.style.opacity = Math.min(1, pd / 50);
-    ind.style.transform = 'translateY(' + (pd - 60) + 'px)';
-    ic.className = 'fa-solid fa-arrow-down' + (pd >= 64 ? ' rdy' : '');
-    if (dy > 10 && e.cancelable) e.preventDefault();
-  }, { passive: false });
-  const end = async () => {
-    if (!pa) return;
-    pa = false;
-    if (pd < 64) { reset(); return; }
-    busy = true;
-    ind.style.transition = 'transform .2s'; ind.style.transform = 'translateY(0)'; ind.style.opacity = 1; ic.className = 'fa-solid fa-rotate sp';
-    const s = Date.now();
-    const ok = await window.mickyRefresh(true);
-    const w = 700 - (Date.now() - s); if (w > 0) await new Promise(r => setTimeout(r, w));
-    reset(); busy = false;
-    if (ok) toast(SW() ? 'Imesasishwa ✓' : 'Updated ✓');
+
+<!-- MICKY v8: STUDIO KAMA INSHOT/CAPCUT + HOME + BACK NAVIGATION (unganisha kwa micky-merge2.html) -->
+<style id="micky-v8-css">
+#sheet-studio{background:linear-gradient(180deg,#ffd08a 0%,#ff9a8a 55%,#ff7a85 100%)!important}
+#sheet-studio .sh{background:transparent;backdrop-filter:none}
+#sheet-studio .sh h3,#sheet-studio .ib{color:#5a3328}
+.hub-lbl{margin:0 24px 10px;font-weight:800;font-size:14px;color:#7a4a3a;letter-spacing:.5px}
+.hub-card{margin:0 12px 18px;background:#fff;border-radius:22px;padding:22px 10px;display:flex;justify-content:space-around;box-shadow:0 8px 26px rgba(120,40,40,.18)}
+.hub-card button{display:flex;flex-direction:column;align-items:center;gap:10px;color:#777;font-size:15px}
+.hub-card i{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px}
+.hub-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 12px}
+.hub-tiles button{border-radius:16px;padding:16px 8px;color:#fff;font-weight:800;font-size:13px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+#ed{position:fixed;inset:0;z-index:96;background:#1c1c1e;color:#fff;display:flex;flex-direction:column}
+#ed button{color:inherit}
+.ed-top{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 10px 6px}
+.ed-top button{font-size:20px;width:42px;height:40px}
+.ed-top b{font-size:15px;opacity:.85}
+#ed-exp{width:auto!important;font-size:16px!important;font-weight:800;padding:0 8px;color:#ffb020}
+.ed-pv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:4px 10px}
+#ed-cv{max-width:100%;max-height:100%;background:#000;touch-action:none;border-radius:4px}
+#ed-empty{position:absolute;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#aaa}
+#ed-empty i{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#ff4d6d,#ff2d55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px}
+.ed-tr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:4px 14px}
+.ed-tr button{font-size:18px;width:42px;height:38px}
+.ed-tr button:disabled{opacity:.28}
+#ed-play{font-size:22px;width:56px}
+#ed-time{font-size:12px;opacity:.75;text-align:right}
+.ed-tools{display:flex;overflow-x:auto;padding:6px 4px;border-top:1px solid #2c2c2e;scrollbar-width:none}
+.ed-tools button{flex:0 0 auto;min-width:66px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#bdbdc2;font-size:11.5px;padding:6px 4px}
+.ed-tools button i{font-size:21px;color:#fff}
+.ed-bot{height:136px;display:flex;border-top:1px solid #2c2c2e}
+.ed-l{width:84px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.ed-fab{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#ff4d6d,#ff2d55);font-size:22px}
+#ed-mute{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:#8e8e93}
+#ed-mute i{font-size:18px}
+.tlw{position:relative;flex:1;min-width:0}
+#ed-tl{height:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#ed-ti{position:relative;height:100%}
+.ed-head{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;box-shadow:0 0 6px rgba(0,0,0,.6)}
+.rl{height:24px;position:relative;color:#8e8e93;font-size:10px}
+.rl i{position:absolute;top:8px;width:1px;height:6px;background:#555;font-style:normal}
+.rl i.lg{height:9px;top:5px;padding-left:3px;background:#555}
+.cr{display:flex;height:58px}
+.tc{position:relative;height:58px;box-sizing:border-box;border-right:2px solid #1c1c1e;background:#333 repeat-x left center;background-size:auto 100%;border-radius:6px;overflow:hidden}
+.tc.sel{outline:2px solid #fff;outline-offset:-2px;overflow:visible}
+.tc small{position:absolute;left:6px;bottom:3px;font-size:9.5px;background:rgba(0,0,0,.55);padding:1px 4px;border-radius:4px}
+.hd{position:absolute;top:0;bottom:0;width:16px;background:#fff;touch-action:none;z-index:2}
+.hd.l{left:-2px;border-radius:6px 0 0 6px}.hd.r{right:-2px;border-radius:0 6px 6px 0}
+.orow{position:relative;height:20px;margin-top:3px}
+.ob{position:absolute;height:18px;border-radius:5px;background:#5b3cc4;font-size:10px;line-height:18px;padding:0 5px;overflow:hidden;white-space:nowrap}
+.ob.on{outline:2px solid #fff}.ob.mu{background:#0d9488}
+#ed-panel{position:absolute;left:0;right:0;bottom:0;background:#26262a;border-radius:18px 18px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));max-height:48vh;overflow-y:auto;z-index:5;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+.ed-ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ed-ph b{font-size:15px}
+#ed-ok{width:40px;height:34px;border-radius:12px;background:linear-gradient(120deg,#ff5a3c,#ff9a3c)}
+.ec{display:inline-block;padding:8px 14px;border-radius:999px;background:#3a3a3f;font-size:13px;margin:0 6px 8px 0}
+.ec.on{background:linear-gradient(120deg,#ff5a3c,#ff9a3c)}
+.swc{width:30px;height:30px;border-radius:50%;border:2px solid #666;margin:0 8px 8px 0;display:inline-block;vertical-align:middle}
+.swc.on{border-color:#fff;transform:scale(1.15)}
+.emo button{font-size:28px;width:46px;height:46px}
+#ed-pc .sl span{width:84px;color:#aaa}
+#ed-pc .sl{color:#fff}
+.ed-in{width:100%;background:#3a3a3f;border:0;border-radius:12px;padding:11px 13px;color:#fff;font-size:15px;margin-bottom:8px;outline:none}
+.ed-ov{position:absolute;inset:0;background:rgba(0,0,0,.62);z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}
+.ed-box{background:#2a2a2e;border-radius:20px;padding:20px;width:100%;max-width:420px;text-align:center}
+.ed-box p{margin-bottom:14px;font-size:15px;line-height:1.4}
+.ed-box button.ec{margin:4px}
+</style>
+<script id="micky-v8-js">
+(function () {
+  const T = (s, e) => lang === 'sw' ? s : e;
+  /* ===== HOME: toa mkeka, weka Studio ===== */
+  const hs = $('h-slip').closest('section');
+  if (hs) {
+    hs.style.display = 'none';
+    const sec = document.createElement('section'); sec.className = 'card';
+    sec.innerHTML = `<div class="ch"><h2>Studio</h2><button class="more" onclick="openSheet('studio')">${T('Zote', 'All')} ›</button></div><div class="grid">
+     <button class="gi" onclick="edStart('video')"><span class="sq grad" style="background:linear-gradient(135deg,#ff4d6d,#ff2d55)"><i class="fa-solid fa-clapperboard"></i></span><span>Video</span></button>
+     <button class="gi" onclick="edStart('photo')"><span class="sq grad" style="background:linear-gradient(135deg,#ff7a59,#ff5e62)"><i class="fa-solid fa-image"></i></span><span>${T('Picha', 'Photo')}</span></button>
+     <button class="gi" onclick="openSheet('astudio')"><span class="sq grad" style="background:linear-gradient(135deg,#ff9a3c,#ff7a1a)"><i class="fa-solid fa-sliders"></i></span><span>${T('Sauti', 'Audio')}</span></button></div>`;
+    hs.parentNode.insertBefore(sec, hs);
+  }
+  const hcs = $('hc-slip'); if (hcs && hcs.closest('button')) hcs.closest('button').style.display = 'none';
+
+  /* ===== HUB ===== */
+  function mkHub() {
+    const d = document.createElement('div'); d.id = 'sheet-studio'; d.className = 'sheet hidden';
+    d.innerHTML = `<div class="sh"><button class="ib" onclick="navBack()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h3>MICKY Studio</h3></div>
+     <div style="height:34vh"></div><div class="hub-lbl">${T('TENGENEZA MPYA', 'CREATE NEW')}</div>
+     <div class="hub-card"><button onclick="edStart('video')"><i class="fa-solid fa-clapperboard" style="background:linear-gradient(135deg,#ff7aa8,#ff3d6e)"></i>Video</button>
+      <button onclick="edStart('photo')"><i class="fa-solid fa-image" style="background:linear-gradient(135deg,#ff8a7a,#ff5e62)"></i>${T('Picha', 'Photo')}</button>
+      <button onclick="openSheet('astudio')"><i class="fa-solid fa-sliders" style="background:linear-gradient(135deg,#ffa05c,#ff7a3c)"></i>${T('Sauti', 'Audio')}</button></div>
+     <div class="hub-lbl">${T('ZANA MAALUM', 'SPECIAL TOOLS')}</div>
+     <div class="hub-tiles"><button style="background:linear-gradient(135deg,#7c5cff,#2a8cf0)" onclick="openSheet('astudio')">${T('Ondoa sauti ya mwimbaji', 'Vocal remover')}</button>
+      <button style="background:linear-gradient(135deg,#0fb866,#0d9488)" onclick="openSheet('astudio')">${T('Toa sauti kwenye video', 'Extract audio')}</button>
+      <button style="background:linear-gradient(135deg,#ff5a3c,#ffb020)" onclick="edStart('photo')">${T('Vichujio vya picha', 'Photo filters')}</button></div>`;
+    document.body.appendChild(d);
+  }
+  const _os = openSheet;
+  openSheet = function (k) {
+    if (k === 'vstudio') { edStart('video'); return; }
+    if (k === 'pstudio') { edStart('photo'); return; }
+    if (k === 'studio' && !$('sheet-studio')) mkHub();
+    return _os(k);
   };
-  document.addEventListener('touchend', end);
-  document.addEventListener('touchcancel', () => { pa = false; reset(); });
+
+  /* ===== EDITOR CORE ===== */
+  const DEF = { b: 100, c: 100, s: 100, h: 0, se: 0, bl: 0 };
+  const PP = { Original: {}, Vivid: { c: 115, s: 140 }, Warm: { se: 30, s: 120, h: -10, b: 105 }, Cool: { h: 20, s: 110, c: 105 }, Mono: { s: 0, c: 115 }, Vintage: { se: 60, c: 90, b: 105 }, Fade: { c: 80, b: 115, s: 85 }, Drama: { c: 140, b: 90, s: 120 }, Neon: { h: 290, s: 180, c: 120 }, Noir: { s: 0, c: 150, b: 85 }, Sunset: { se: 40, h: -20, s: 150, b: 105 }, Pop: { s: 200, c: 120 }, Ice: { h: 170, s: 90, b: 110 }, Gold: { se: 80, s: 160, b: 105, c: 110 } };
+  const FXL = ['none', 'vignette', 'grain', 'vhs', 'shake', 'pulse', 'flash', 'glow', 'cinema'];
+  const FXN = { none: 'None', vignette: 'Vignette', grain: 'Grain', vhs: 'VHS', shake: 'Shake', pulse: 'Pulse', flash: 'Flash', glow: 'Glow', cinema: 'Cinema' };
+  const ASPV = { '16:9': 16 / 9, '9:16': 9 / 16, '1:1': 1, '4:5': 4 / 5, '3:4': 3 / 4, '4:3': 4 / 3, '21:9': 21 / 9 };
+  const COLS = ['#ffffff', '#000000', '#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#0a84ff', '#bf5af2'];
+  const EMO = '😀😂😍😎🥳😭😡🤔🔥⭐❤️💯👍👏🙌🎉⚽🏆👑💎🎵🎶🚀🌈☀️🌙💥✨🍕🎮📸💪🙏👀💔😈👻🦁🐯🐼'.match(/\p{Extended_Pictographic}\uFE0F?/gu);
+  const TL = { canvas: ['Mandhari', 'Canvas', 'expand'], audio: ['Muziki', 'Audio', 'music'], sticker: ['Sticker', 'Sticker', 'face-smile'], text: ['Maandishi', 'Text', 'font'], effect: ['Athari', 'Effect', 'star'], filter: ['Kichujio', 'Filter', 'circle-half-stroke'], adjust: ['Rekebisha', 'Adjust', 'sliders'], split: ['Gawanya', 'Split', 'scissors'], delete: ['Futa', 'Delete', 'trash'], volume: ['Sauti', 'Volume', 'volume-high'], speed: ['Kasi', 'Speed', 'gauge-high'], bg: ['Mandharinyuma', 'Background', 'fill-drip'], anim: ['Uhuishaji', 'Animation', 'wand-magic-sparkles'], opacity: ['Uwazi', 'Opacity', 'droplet'], rotate: ['Zungusha', 'Rotate', 'rotate-right'], flip: ['Geuza', 'Flip', 'arrows-left-right'], zoom: ['Kuza', 'Zoom', 'magnifying-glass-plus'], dup: ['Nakili', 'Duplicate', 'clone'], freeze: ['Gandisha', 'Freeze', 'snowflake'], capture: ['Piga picha', 'Capture', 'camera'], dur: ['Muda', 'Duration', 'clock'], replace: ['Badilisha', 'Replace', 'repeat'] };
+  const VT = ['canvas', 'audio', 'sticker', 'text', 'effect', 'filter', 'adjust', 'split', 'delete', 'volume', 'speed', 'bg', 'anim', 'opacity', 'rotate', 'flip', 'zoom', 'dup', 'freeze', 'capture', 'dur', 'replace'];
+  const PT = ['canvas', 'sticker', 'text', 'effect', 'filter', 'adjust', 'bg', 'rotate', 'flip', 'zoom', 'opacity'];
+  const PPS = 40;
+  const fcss = f => `brightness(${f.b}%) contrast(${f.c}%) saturate(${f.s}%) hue-rotate(${f.h}deg) sepia(${f.se}%) blur(${f.bl}px)`;
+  const ease = p => 1 - Math.pow(1 - p, 3);
+  const fmt = t => { t = Math.max(0, t); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + '.' + Math.floor(t % 1 * 10); };
+  const E = { open: false, mode: 'video', srcs: {}, clips: [], T: 0, play: false, sel: 0, asp: 'orig', bg: '#000000', bb: 0, fx: 'none', ov: [], osel: -1, music: null, hist: [], redo: [], tool: null, sid: 0, last: 0, ex: null, allf: false, boxes: [], cur: -1, hflag: false, tc: '#ffffff', prog: 0, pick: '', raf: 0 };
+  const len = c => c.kind === 'i' ? c.d : (c.out - c.in) / c.sp;
+  const total = () => E.clips.reduce((a, c) => a + len(c), 0);
+  const cl = () => E.clips[E.sel] || null;
+  function loc(t) {
+    let a = 0;
+    for (let i = 0; i < E.clips.length; i++) { const l = len(E.clips[i]); if (t < a + l || i === E.clips.length - 1) return { i, lt: Math.max(0, Math.min(l, t - a)), a }; a += l; }
+    return null;
+  }
+  const snap = () => JSON.stringify({ c: E.clips, o: E.ov, a: E.asp, g: E.bg, b: E.bb, f: E.fx, t: E.T, s: E.sel });
+  function restore(j) {
+    const d = JSON.parse(j); E.clips = d.c; E.ov = d.o; E.asp = d.a; E.bg = d.g; E.bb = d.b; E.fx = d.f; E.sel = d.s; E.osel = -1; refresh(); seek(Math.min(d.t, total()));
+  }
+  function mut(fn) { E.hist.push(snap()); if (E.hist.length > 40) E.hist.shift(); E.redo = []; fn(); refresh(); }
+  function refresh() {
+    E.sel = Math.max(0, Math.min(E.sel, E.clips.length - 1)); fitCv(); tlr(); seek(E.T); ui();
+  }
+  function aspect() {
+    if (E.asp !== 'orig') return ASPV[E.asp];
+    const c = E.clips[0]; if (!c) return 16 / 9; const s = E.srcs[c.sid]; return c.rot % 2 ? s.h / s.w : s.w / s.h;
+  }
+  function dims(L) {
+    const a = aspect(); let w, h; if (a >= 1) { w = L; h = L / a; } else { h = L; w = L * a; }
+    return [Math.max(2, Math.round(w / 2) * 2), Math.max(2, Math.round(h / 2) * 2)];
+  }
+  function fitCv() { const cv = $('ed-cv'), [w, h] = dims(720); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
+
+  /* ---- sources ---- */
+  function thumb(s) {
+    if (s.kind === 'i') { s.th = s.url; return; }
+    const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = s.url;
+    v.onloadeddata = () => { v.currentTime = Math.min(1, s.dur / 3); };
+    v.onseeked = () => {
+      const c = document.createElement('canvas'); c.width = 96; c.height = Math.round(96 * s.h / s.w) || 54;
+      try { c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); s.th = c.toDataURL('image/jpeg', .6); } catch (_) {}
+      v.onseeked = null; v.removeAttribute('src'); v.load(); tlr();
+    };
+  }
+  function mkSrc(file) {
+    return new Promise(res => {
+      const id = 's' + (++E.sid), url = URL.createObjectURL(file);
+      if (file.type.startsWith('video')) {
+        const el = document.createElement('video'); el.playsInline = true; el.preload = 'auto'; el.src = url;
+        el.onloadedmetadata = () => { const s = { id, kind: 'v', el, url, name: file.name, dur: el.duration, w: el.videoWidth, h: el.videoHeight }; E.srcs[id] = s; thumb(s); attach(s); res(s); };
+        el.onerror = () => res(null);
+      } else {
+        const el = new Image();
+        el.onload = () => { const s = { id, kind: 'i', el, url, name: file.name, dur: 0, w: el.naturalWidth, h: el.naturalHeight }; E.srcs[id] = s; thumb(s); res(s); };
+        el.onerror = () => res(null); el.src = url;
+      }
+    });
+  }
+  const nc = s => ({ sid: s.id, kind: s.kind, in: 0, out: s.dur, d: 3, sp: 1, vol: 100, f: { ...DEF }, rot: 0, fx: 1, fy: 1, zoom: 100, op: 100, ain: 'none', aout: 'none' });
+
+  /* ---- audio graph (kwa export) ---- */
+  function graph() {
+    if (E.ac) return;
+    const AC = window.AudioContext || window.webkitAudioContext; E.ac = new AC();
+    E.md = E.ac.createMediaStreamDestination(); E.spk = E.ac.createGain(); E.spk.connect(E.ac.destination);
+    Object.values(E.srcs).forEach(attach); if (E.music) attach(E.music);
+  }
+  function attach(s) {
+    if (!E.ac || s.gn || s.kind === 'i') return;
+    try { const n = E.ac.createMediaElementSource(s.el); s.gn = E.ac.createGain(); n.connect(s.gn); s.gn.connect(E.spk); s.gn.connect(E.md); } catch (_) {}
+  }
+  function setVol(c, s) { const v = c.vol / 100; if (s.gn) { s.gn.gain.value = v; s.el.volume = 1; } else s.el.volume = Math.min(1, v); }
+  function mv() { const m = E.music; if (!m) return; if (m.gn) { m.gn.gain.value = m.vol / 100; m.el.volume = 1; } else m.el.volume = m.vol / 100; }
+
+  /* ---- playback ---- */
+  function act(i, lt) {
+    const c = E.clips[i]; if (!c) return; const s = E.srcs[c.sid]; E.cur = i;
+    Object.values(E.srcs).forEach(x => { if (x !== s && x.kind === 'v' && !x.el.paused) x.el.pause(); });
+    if (c.kind === 'v') {
+      const el = s.el; el.playbackRate = c.sp; setVol(c, s);
+      const t = c.in + lt * c.sp; if (Math.abs(el.currentTime - t) > .04) el.currentTime = t;
+      if (!E.play) el.pause();
+    }
+  }
+  function seek(t) {
+    E.T = Math.max(0, Math.min(total(), t)); const L = loc(E.T); if (!L) return;
+    E.sel = L.i; act(L.i, L.lt);
+    if (E.music && isFinite(E.music.dur)) { try { E.music.el.currentTime = Math.min(E.T, E.music.dur); } catch (_) {} }
+  }
+  function startPlay() {
+    if (!E.clips.length || E.mode === 'photo') return;
+    if (!aud.paused) aud.pause();
+    if (E.T >= total() - .05) E.T = 0;
+    E.play = true; const L = loc(E.T); act(L.i, L.lt);
+    const c = E.clips[L.i]; if (c.kind === 'v') E.srcs[c.sid].el.play().catch(() => {});
+    const m = E.music; if (m) { try { m.el.currentTime = Math.min(E.T, m.dur || 0); } catch (_) {} if (E.T < m.dur) m.el.play().catch(() => {}); }
+    ui();
+  }
+  function stopPlay() {
+    E.play = false; Object.values(E.srcs).forEach(x => { if (x.kind === 'v') x.el.pause(); }); if (E.music) E.music.el.pause(); ui();
+  }
+  function nxt(L) {
+    const e = L.a + len(E.clips[L.i]);
+    if (L.i < E.clips.length - 1) { E.T = e + .001; E.sel = L.i + 1; act(L.i + 1, 0); tlr(); }
+    else { E.T = total(); stopPlay(); }
+  }
+  function advance(dt) {
+    const L = loc(E.T); if (!L) { E.play = false; return; }
+    const c = E.clips[L.i], s = E.srcs[c.sid];
+    if (E.cur !== L.i) act(L.i, L.lt);
+    if (c.kind === 'v') {
+      const el = s.el; if (el.paused) el.play().catch(() => {});
+      const lt = (el.currentTime - c.in) / c.sp;
+      if (el.currentTime >= c.out - .03 || el.ended || lt >= len(c) - .03) { nxt(L); return; }
+      E.T = L.a + Math.max(0, Math.min(len(c), lt));
+    } else { E.T += dt; if (E.T >= L.a + len(c)) nxt(L); }
+  }
+
+  /* ---- render (preview + export) ---- */
+  function fxPass(x, w, h, t) {
+    const f = E.fx;
+    if (f === 'vignette') { const g = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+    else if (f === 'grain') { x.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 240; i++) x.fillRect(Math.random() * w, Math.random() * h, 2, 2); x.fillStyle = 'rgba(0,0,0,.14)'; for (let i = 0; i < 240; i++) x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    else if (f === 'vhs') { x.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < h; y += 4) x.fillRect(0, y, w, 1.5); x.fillStyle = 'rgba(255,0,80,.06)'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, (t * 120) % h, w, h * .05); }
+    else if (f === 'flash') { const a = Math.pow(Math.max(0, Math.sin(t * 6)), 10) * .55; if (a > .01) { x.fillStyle = `rgba(255,255,255,${a})`; x.fillRect(0, 0, w, h); } }
+    else if (f === 'glow') { x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .28; x.filter = 'blur(14px)'; x.drawImage(x.canvas, 0, 0); x.restore(); }
+    else if (f === 'cinema') { x.fillStyle = '#000'; x.fillRect(0, 0, w, h * .12); x.fillRect(0, h * .88, w, h * .12); }
+  }
+  function overlays(x, w, h, t, exp) {
+    if (!exp) E.boxes = [];
+    E.ov.forEach((o, i) => {
+      if (E.mode === 'video' && (t < o.a || t > o.b)) return;
+      x.save(); x.textAlign = 'center'; x.textBaseline = 'middle';
+      const fs = w * o.size / 100, cx = w * o.x, cy = h * o.y; let bw, bh;
+      if (o.k === 't') {
+        x.font = `800 ${fs}px sans-serif`; x.lineWidth = fs / 8; x.lineJoin = 'round'; x.strokeStyle = 'rgba(0,0,0,.65)'; x.fillStyle = o.col;
+        const tx = o.txt || ' '; x.strokeText(tx, cx, cy); x.fillText(tx, cx, cy); bw = x.measureText(tx).width; bh = fs * 1.2;
+      } else { x.font = `${fs}px "Noto Color Emoji","Segoe UI Emoji",serif`; x.fillText(o.txt, cx, cy); bw = fs * 1.1; bh = fs * 1.2; }
+      x.restore();
+      if (!exp) {
+        E.boxes[i] = { x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh };
+        if (i === E.osel) { x.save(); x.strokeStyle = '#fff'; x.setLineDash([6, 4]); x.lineWidth = 2; x.strokeRect(cx - bw / 2 - 6, cy - bh / 2 - 4, bw + 12, bh + 8); x.restore(); }
+      }
+    });
+  }
+  function render(x, w, h, t, exp) {
+    x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = 'none'; x.globalCompositeOperation = 'source-over';
+    x.fillStyle = E.bg; x.fillRect(0, 0, w, h);
+    const L = loc(t); let jx = 0, jy = 0, ps = 1;
+    if (E.fx === 'shake') { jx = (Math.random() - .5) * w * .012; jy = (Math.random() - .5) * h * .012; }
+    if (E.fx === 'pulse') ps = 1 + .04 * Math.sin(t * 8);
+    if (L) {
+      const c = E.clips[L.i], s = E.srcs[c.sid], el = s.el;
+      if (s.w && (s.kind === 'i' || el.readyState >= 2)) {
+        if (E.bb) { x.save(); x.filter = `blur(${E.bb}px) brightness(.7)`; const k0 = Math.max(w / s.w, h / s.h) * 1.15; x.drawImage(el, (w - s.w * k0) / 2, (h - s.h * k0) / 2, s.w * k0, s.h * k0); x.restore(); }
+        const o = c.rot % 2, bw = o ? s.h : s.w, bh = o ? s.w : s.h, k = Math.min(w / bw, h / bh) * c.zoom / 100 * ps;
+        const ln = len(c), ad = Math.min(.6, ln / 3); let al = c.op / 100, sc = 1, dx = 0, dy = 0;
+        const pi = L.lt < ad ? ease(L.lt / ad) : 1, po = ln - L.lt < ad ? ease((ln - L.lt) / ad) : 1;
+        if (pi < 1) {
+          if (c.ain === 'fade') al *= pi; else if (c.ain === 'zin') { sc = .6 + .4 * pi; al *= pi; } else if (c.ain === 'zout') { sc = 1.4 - .4 * pi; al *= pi; }
+          else if (c.ain === 'left') dx = -(1 - pi) * w; else if (c.ain === 'up') dy = (1 - pi) * h; else if (c.ain === 'pop') sc = pi < .7 ? pi / .7 * 1.15 : 1.15 - .15 * (pi - .7) / .3;
+        }
+        if (po < 1) { if (c.aout === 'fade') al *= po; else if (c.aout === 'zout') { sc *= .6 + .4 * po; al *= po; } }
+        x.save(); x.globalAlpha = Math.max(0, Math.min(1, al)); x.translate(w / 2 + dx + jx, h / 2 + dy + jy); x.scale(c.fx * sc, c.fy * sc); x.rotate(c.rot * Math.PI / 2); x.scale(k, k);
+        x.filter = fcss(c.f); x.drawImage(el, -s.w / 2, -s.h / 2, s.w, s.h); x.restore();
+      }
+    }
+    fxPass(x, w, h, t); overlays(x, w, h, t, exp); x.restore();
+  }
+
+  /* ---- loop ---- */
+  function tick(now) {
+    if (!E.open) { E.raf = 0; return; }
+    const dt = Math.min(.1, (now - (E.last || now)) / 1000); E.last = now;
+    if (E.play) advance(dt);
+    const cv = $('ed-cv'); render(cv.getContext('2d'), cv.width, cv.height, E.T, false);
+    if (E.ex) {
+      render(E.ex.x, E.ex.w, E.ex.h, E.T, true);
+      $('ed-pp').textContent = Math.round(Math.min(1, E.T / Math.max(.1, total())) * 100) + '%';
+      if (!E.play) endExport();
+    }
+    if (E.play) { syncTl(); timeUi(); }
+    E.raf = requestAnimationFrame(tick);
+  }
+  function timeUi() { $('ed-time').textContent = fmt(E.T) + ' / ' + fmt(total()); }
+  function syncTl() { const tl = $('ed-tl'); E.progT = Date.now(); tl.scrollLeft = E.T * PPS; }
+  function ui() {
+    const v = E.mode === 'video';
+    $('ed-play').firstChild.className = E.play ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+    $('ed-un').disabled = !E.hist.length; $('ed-re').disabled = !E.redo.length;
+    $('ed-empty').style.display = E.clips.length ? 'none' : 'flex';
+    $('ed-bot').style.display = v ? 'flex' : 'none'; $('ed-play').style.visibility = v ? 'visible' : 'hidden'; $('ed-time').style.visibility = v ? 'visible' : 'hidden';
+    const c = cl(), m = $('ed-mute'); m.style.display = v ? 'flex' : 'none';
+    if (c) { m.firstChild.className = c.vol ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark'; m.lastChild.textContent = c.vol ? 'Mute Clip' : 'Unmute'; }
+    timeUi();
+  }
+
+  /* ---- timeline ---- */
+  function tlr() {
+    const ti = $('ed-ti'), tl = $('ed-tl'); if (!ti || E.mode !== 'video') return;
+    const half = tl.clientWidth / 2, tot = total(), W = tot * PPS; ti.style.width = (W + half * 2) + 'px';
+    let r = ''; for (let s = 0; s <= Math.ceil(tot); s++) r += `<i class="${s % 2 ? '' : 'lg'}" style="left:${s * PPS}px">${s % 2 ? '' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')}</i>`;
+    let cs = ''; E.clips.forEach((c, i) => {
+      const l = len(c), s = E.srcs[c.sid];
+      cs += `<div class="tc${i === E.sel ? ' sel' : ''}" data-i="${i}" style="width:${l * PPS}px;background-image:url('${s.th || ''}')">${i === E.sel ? '<b class="hd l" data-h="l"></b><b class="hd r" data-h="r"></b>' : ''}<small>${l.toFixed(1)}s${c.sp !== 1 ? ' ' + c.sp + 'x' : ''}${c.vol === 0 ? ' 🔇' : ''}</small></div>`;
+    });
+    const ob = E.ov.map((o, i) => `<div class="ob${i === E.osel ? ' on' : ''}" data-o="${i}" style="left:${o.a * PPS}px;width:${Math.max(26, (Math.min(o.b, tot) - o.a) * PPS)}px">${esc(o.txt)}</div>`).join('');
+    const mu = E.music ? `<div class="ob mu" style="left:0;width:${Math.max(26, Math.min(E.music.dur, tot) * PPS)}px">♪ ${esc(E.music.name)}</div>` : '';
+    ti.innerHTML = `<div class="rl" style="margin-left:${half}px;width:${W}px">${r}</div><div class="cr" style="margin-left:${half}px;width:${W}px">${cs}</div><div class="orow" style="margin-left:${half}px;width:${W}px">${ob}</div><div class="orow" style="margin-left:${half}px;width:${W}px">${mu}</div>`;
+  }
+
+  /* ---- tools ---- */
+  function out(blob, name) {
+    return new Promise(res => { const fr = new FileReader(); fr.onload = async () => {
+      const fns = blob.type.startsWith('image') ? ['saveImageBase64'] : ['saveFileBase64']; let ok = false;
+      for (const B of bridges()) for (const fn of fns) { try { if (typeof B[fn] === 'function') { if (B[fn](fr.result, name) !== false) ok = true; } } catch (_) {} }
+      if (ok) { toast(T('Imehifadhiwa kwenye Gallery ✓', 'Saved ✓')); res(); return; }
+      const f = new File([blob], name, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); res(); return; } catch (_) {} }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast(T('Imepakuliwa', 'Downloaded')); res();
+    }; fr.readAsDataURL(blob); });
+  }
+  function splitAt(i, lt) {
+    const c = E.clips[i], ln = len(c); if (lt < .25 || ln - lt < .25) return -1;
+    const n = JSON.parse(JSON.stringify(c));
+    if (c.kind === 'v') { const m = c.in + lt * c.sp; n.in = m; c.out = m; } else { n.d = ln - lt; c.d = lt; }
+    E.clips.splice(i + 1, 0, n); return i + 1;
+  }
+  function onTool(k) {
+    const c = cl();
+    if (['filter', 'adjust', 'split', 'delete', 'volume', 'speed', 'anim', 'opacity', 'rotate', 'flip', 'zoom', 'dup', 'freeze', 'capture', 'dur', 'replace'].includes(k) && !c) { toast(T('Ongeza video/picha kwanza', 'Add media first')); return; }
+    if (['volume', 'speed', 'freeze'].includes(k) && c.kind !== 'v') { toast(T('Kwa video tu', 'Video clips only')); return; }
+    if (k === 'dur' && c.kind !== 'i') { toast(T('Tumia vishikio kupunguza video', 'Drag the clip handles to trim')); return; }
+    if (k === 'split') { const L = loc(E.T); if (L.lt < .25 || len(c) - L.lt < .25) { toast(T('Weka alama mbali na ncha', 'Move the playhead away from the edges')); return; } mut(() => splitAt(L.i, L.lt)); return; }
+    if (k === 'delete') { mut(() => { E.clips.splice(E.sel, 1); E.T = Math.min(E.T, total()); }); return; }
+    if (k === 'rotate') { mut(() => { c.rot = (c.rot + 1) % 4; }); return; }
+    if (k === 'flip') { mut(() => { c.fx *= -1; }); return; }
+    if (k === 'dup') { mut(() => { E.clips.splice(E.sel + 1, 0, JSON.parse(JSON.stringify(c))); }); return; }
+    if (k === 'replace') { pickFile('replace'); return; }
+    if (k === 'capture') { const [w, h] = dims(1280), cv = document.createElement('canvas'); cv.width = w; cv.height = h; render(cv.getContext('2d'), w, h, E.T, true); cv.toBlob(b => out(b, 'micky-frame-' + Date.now() + '.jpg'), 'image/jpeg', .92); return; }
+    if (k === 'freeze') { freeze(); return; }
+    openPanel(k);
+  }
+  function freeze() {
+    const L = loc(E.T), c = E.clips[L.i], s = E.srcs[c.sid], cv = document.createElement('canvas'), k = Math.min(1, 1280 / Math.max(s.w, s.h));
+    cv.width = Math.round(s.w * k); cv.height = Math.round(s.h * k); cv.getContext('2d').drawImage(s.el, 0, 0, cv.width, cv.height);
+    const url = cv.toDataURL('image/jpeg', .9), im = new Image();
+    im.onload = () => {
+      const id = 's' + (++E.sid); E.srcs[id] = { id, kind: 'i', el: im, url, name: 'freeze', dur: 0, w: im.naturalWidth, h: im.naturalHeight, th: url };
+      mut(() => {
+        const j = splitAt(L.i, L.lt), pos = j >= 0 ? j : (L.lt < .25 ? L.i : L.i + 1), f = JSON.parse(JSON.stringify(c));
+        f.sid = id; f.kind = 'i'; f.d = 2; f.in = 0; f.out = 0; f.sp = 1; f.ain = 'none'; f.aout = 'none'; E.clips.splice(pos, 0, f);
+      });
+    };
+    im.src = url;
+  }
+  const chip = (a, v, l, on) => `<button class="ec${on ? ' on' : ''}" ${a}="${v}">${l}</button>`;
+  const sl = (k, l, mn, mx, v, st) => `<label class="sl"><span>${l}</span><input type="range" data-s="${k}" min="${mn}" max="${mx}" step="${st || 1}" value="${v}"></label>`;
+  function pbody() {
+    const k = E.tool, c = cl(), o = E.ov[E.osel], tot = total() || 1; let h = '';
+    if (k === 'canvas') h = ['orig', '16:9', '9:16', '1:1', '4:5', '3:4', '4:3', '21:9'].map(a => chip('data-asp', a, a === 'orig' ? T('Asili', 'Original') : a, E.asp === a)).join('');
+    else if (k === 'bg') h = '<div>' + ['#000000', '#ffffff', '#1e293b', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#0ea5e9'].map(x => `<button class="swc${E.bg === x ? ' on' : ''}" data-bg="${x}" style="background:${x}"></button>`).join('') + '</div>' + [[0, T('Rangi', 'Color')], [12, 'Blur'], [30, 'Blur+']].map(([v, l]) => chip('data-bb', v, l, E.bb === v)).join('');
+    else if (k === 'filter') h = Object.keys(PP).map(n => chip('data-flt', n, n, false)).join('') + '<div>' + chip('data-act', 'allf', T('Weka kwa zote', 'Apply to all'), E.allf) + '</div>';
+    else if (k === 'adjust' && c) h = [['b', 'Mwangaza', 'Brightness', 0, 200], ['c', 'Contrast', 'Contrast', 0, 200], ['s', 'Rangi', 'Saturation', 0, 300], ['h', 'Hue', 'Hue', 0, 360], ['se', 'Sepia', 'Sepia', 0, 100], ['bl', 'Ukungu', 'Blur', 0, 10]].map(([q, a, b, mn, mx]) => sl('f.' + q, T(a, b), mn, mx, c.f[q])).join('');
+    else if (k === 'effect') h = FXL.map(n => chip('data-fx', n, FXN[n], E.fx === n)).join('');
+    else if (k === 'text' || k === 'sticker') {
+      const mine = o && o.k === (k === 'text' ? 't' : 's') ? o : null;
+      if (k === 'text') h = `<input id="ed-ti" class="ed-in" placeholder="${T('Andika maandishi…', 'Type text…')}" value="${mine ? esc(mine.txt) : ''}"><div>${COLS.map(x => `<button class="swc${(mine ? mine.col : E.tc) === x ? ' on' : ''}" data-oc="${x}" style="background:${x}"></button>`).join('')}</div>`;
+      else h = '<div class="emo">' + EMO.map(e => `<button data-em="${e}">${e}</button>`).join('') + '</div>';
+      if (mine) h += sl('osize', T('Ukubwa', 'Size'), 2, 30, mine.size) + (E.mode === 'video' ? sl('ostart', T('Anza', 'Start'), 0, tot, mine.a, .1) + sl('oend', T('Mwisho', 'End'), 0, tot, Math.min(mine.b, tot), .1) : '');
+      h += '<div>' + (k === 'text' ? chip('data-act', 'addt', T('Ongeza', 'Add'), true) : '') + (mine ? chip('data-act', 'delov', T('Futa', 'Delete'), false) : '') + '</div>';
+    }
+    else if (k === 'volume' && c) h = sl('vol', T('Sauti', 'Volume'), 0, 100, c.vol);
+    else if (k === 'speed' && c) h = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4].map(v => chip('data-sp', v, v + 'x', c.sp === v)).join('');
+    else if (k === 'anim' && c) h = `<div style="margin-bottom:6px;color:#aaa">${T('Mwanzo', 'In')}</div>` + [['none', 'None'], ['fade', 'Fade'], ['zin', 'Zoom in'], ['zout', 'Zoom out'], ['left', 'Slide left'], ['up', 'Slide up'], ['pop', 'Pop']].map(([v, l]) => chip('data-ain', v, l, c.ain === v)).join('') + `<div style="margin:6px 0;color:#aaa">${T('Mwisho', 'Out')}</div>` + [['none', 'None'], ['fade', 'Fade'], ['zout', 'Zoom out']].map(([v, l]) => chip('data-aout', v, l, c.aout === v)).join('');
+    else if (k === 'opacity' && c) h = sl('op', T('Uwazi', 'Opacity'), 5, 100, c.op);
+    else if (k === 'zoom' && c) h = sl('zoom', 'Zoom', 100, 300, c.zoom);
+    else if (k === 'dur' && c) h = sl('d', T('Muda (s)', 'Duration (s)'), 1, 15, c.d, .5);
+    else if (k === 'audio') h = chip('data-act', 'music', T('Ongeza muziki', 'Add music'), false) + (E.music ? chip('data-act', 'rmmusic', T('Ondoa muziki', 'Remove music'), false) + `<div style="margin:4px 0;color:#aaa">♪ ${esc(E.music.name)}</div>` + sl('mvol', T('Sauti ya muziki', 'Music volume'), 0, 100, E.music.vol) : '');
+    $('ed-pc').innerHTML = h;
+  }
+  function openPanel(k) {
+    E.tool = k; $('ed-pt').textContent = T(TL[k][0], TL[k][1]); pbody(); $('ed-panel').classList.remove('hidden');
+    if (k !== 'text' && k !== 'sticker') E.osel = -1;
+  }
+  function closePanel() { E.tool = null; $('ed-panel').classList.add('hidden'); E.osel = -1; tlr(); }
+  function pickFile(kind) {
+    const i = $('ed-in'); E.pick = kind;
+    i.accept = kind === 'music' ? 'audio/*' : (E.mode === 'photo' ? 'image/*' : 'video/*,image/*'); i.multiple = kind === 'add'; i.click();
+  }
+  function addOv(k, txt) {
+    const tot = total(); let a = E.mode === 'photo' ? 0 : Math.min(E.T, Math.max(0, tot - 1)), b = E.mode === 'photo' ? 1e9 : Math.min(a + 3, tot);
+    E.ov.push({ k, txt, col: E.tc, size: k === 't' ? 8 : 16, x: .5, y: .5, a, b }); E.osel = E.ov.length - 1;
+  }
+
+  /* ---- export ---- */
+  async function exportVideo() {
+    if (!E.clips.length || E.ex) return; stopPlay();
+    if (!window.MediaRecorder) { toast(T('Simu haiungi mkono', 'Not supported')); return; }
+    const [w, h] = dims(1280), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const x = cv.getContext('2d'), st = cv.captureStream(30);
+    try { graph(); await E.ac.resume(); E.spk.gain.value = 0; E.md.stream.getAudioTracks().forEach(t => st.addTrack(t)); } catch (_) {}
+    const mt = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+    const rec = new MediaRecorder(st, mt ? { mimeType: mt, videoBitsPerSecond: 6e6 } : undefined), parts = [];
+    rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    E.ex = { x, w, h, rec, parts, done: false }; rec.start(250); E.T = 0; $('ed-pp').textContent = '0%'; $('ed-prog').classList.remove('hidden'); startPlay();
+  }
+  function endExport() {
+    const ex = E.ex; if (!ex || ex.done) return; ex.done = true;
+    ex.rec.onstop = finishExport; setTimeout(() => { try { ex.rec.stop(); } catch (_) { finishExport(); } }, 250);
+  }
+  function finishExport() {
+    const ex = E.ex; if (!ex) return; E.ex = null; if (E.spk) E.spk.gain.value = 1; $('ed-prog').classList.add('hidden'); if (ex.cancel) return;
+    const type = ex.rec.mimeType || 'video/webm', blob = new Blob(ex.parts, { type }), ext = type.includes('mp4') ? 'mp4' : 'webm', name = 'micky-video-' + Date.now() + '.' + ext;
+    $('ed-resb').innerHTML = `<video controls playsinline src="${URL.createObjectURL(blob)}" style="width:100%;max-height:50vh;border-radius:12px;background:#000"></video><div style="margin-top:12px"><button class="ec on" id="ed-sv">${T('Hifadhi', 'Save')} (${ext})</button><button class="ec" id="ed-rc">${T('Funga', 'Close')}</button></div>`;
+    $('ed-res').classList.remove('hidden'); $('ed-sv').onclick = () => out(blob, name); $('ed-rc').onclick = closeRes; seek(0); ui();
+  }
+  function cancelExport() { const ex = E.ex; if (!ex) return; ex.cancel = true; stopPlay(); ex.rec.onstop = finishExport; try { ex.rec.stop(); } catch (_) { finishExport(); } }
+  function closeRes() { const v = $('ed-resb').querySelector('video'); if (v) v.pause(); $('ed-res').classList.add('hidden'); $('ed-resb').innerHTML = ''; }
+  function exportPhoto() {
+    if (!E.clips.length) return; const [w, h] = dims(2048), cv = document.createElement('canvas'); cv.width = w; cv.height = h; render(cv.getContext('2d'), w, h, 0, true);
+    cv.toBlob(b => out(b, 'micky-photo-' + Date.now() + '.jpg'), 'image/jpeg', .93);
+  }
+
+  /* ---- shell ---- */
+  function build() {
+    if ($('ed')) return;
+    const d = document.createElement('div'); d.id = 'ed'; d.className = 'hidden';
+    d.innerHTML = `<div class="ed-top"><button id="ed-bk" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><b id="ed-tt"></b><button id="ed-exp">${T('Hamisha', 'Export')}</button></div>
+     <div class="ed-pv"><canvas id="ed-cv" width="720" height="405"></canvas><button id="ed-empty"><i class="fa-solid fa-plus"></i><span>${T('Ongeza', 'Add')}</span></button></div>
+     <div class="ed-tr"><div><button id="ed-un" aria-label="Undo"><i class="fa-solid fa-rotate-left"></i></button><button id="ed-re" aria-label="Redo"><i class="fa-solid fa-rotate-right"></i></button></div><button id="ed-play" aria-label="Play"><i class="fa-solid fa-play"></i></button><span id="ed-time">0:00.0 / 0:00.0</span></div>
+     <div class="ed-tools" id="ed-tools"></div>
+     <div class="ed-bot" id="ed-bot"><div class="ed-l"><button class="ed-fab" id="ed-add" aria-label="Add"><i class="fa-solid fa-plus"></i></button><button id="ed-mute"><i class="fa-solid fa-volume-high"></i><span>Mute Clip</span></button></div><div class="tlw"><div id="ed-tl"><div id="ed-ti"></div></div><div class="ed-head"></div></div></div>
+     <div id="ed-panel" class="hidden"><div class="ed-ph"><b id="ed-pt"></b><button id="ed-ok" aria-label="OK"><i class="fa-solid fa-check"></i></button></div><div id="ed-pc"></div></div>
+     <div id="ed-dlg" class="ed-ov hidden"><div class="ed-box"><p>${T('Toka kwenye Studio? Mabadiliko yatapotea.', 'Leave the editor? Changes will be lost.')}</p><button class="ec" id="ed-dno">${T('Baki', 'Stay')}</button><button class="ec on" id="ed-dyes">${T('Toka', 'Leave')}</button></div></div>
+     <div id="ed-prog" class="ed-ov hidden"><div class="ed-box"><p>${T('Inatengeneza video…', 'Exporting…')} <b id="ed-pp">0%</b></p><button class="ec" id="ed-pcx">${T('Ghairi', 'Cancel')}</button></div></div>
+     <div id="ed-res" class="ed-ov hidden"><div class="ed-box" id="ed-resb"></div></div><input id="ed-in" type="file" hidden>`;
+    document.body.appendChild(d);
+    $('ed-bk').onclick = () => navBack(); $('ed-ok').onclick = closePanel; $('ed-exp').onclick = () => (E.mode === 'photo' ? exportPhoto() : exportVideo());
+    $('ed-dno').onclick = () => $('ed-dlg').classList.add('hidden'); $('ed-dyes').onclick = closeEd; $('ed-pcx').onclick = cancelExport;
+    $('ed-play').onclick = () => (E.play ? stopPlay() : startPlay());
+    $('ed-un').onclick = () => { if (!E.hist.length) return; E.redo.push(snap()); restore(E.hist.pop()); };
+    $('ed-re').onclick = () => { if (!E.redo.length) return; E.hist.push(snap()); restore(E.redo.pop()); };
+    $('ed-add').onclick = () => pickFile('add'); $('ed-empty').onclick = () => pickFile('add');
+    $('ed-mute').onclick = () => { const c = cl(); if (c) mut(() => { c.vol = c.vol ? 0 : 100; }); };
+    const tools = $('ed-tools');
+    tools.onclick = e => { const b = e.target.closest('button'); if (b) onTool(b.dataset.t); };
+    $('ed-in').onchange = async e => {
+      const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; const p = E.pick; E.pick = '';
+      if (p === 'music') {
+        const f = fs[0], url = URL.createObjectURL(f), el = new Audio(); el.src = url;
+        el.onloadedmetadata = () => { E.music = { kind: 'a', el, url, name: f.name.replace(/\.[^.]+$/, ''), dur: el.duration, vol: 100 }; attach(E.music); mv(); tlr(); if (E.tool === 'audio') pbody(); };
+        return;
+      }
+      if (p === 'replace') { const s = await mkSrc(fs[0]); if (s) mut(() => { const c = cl(); c.sid = s.id; c.kind = s.kind; c.in = 0; c.out = s.dur; }); return; }
+      E.hist.push(snap()); E.redo = [];
+      for (const f of fs) {
+        const s = await mkSrc(f); if (!s) { toast(T('Faili halisomeki', 'Cannot read file')); continue; }
+        if (E.mode === 'photo') { if (s.kind !== 'i') continue; E.clips = [nc(s)]; E.sel = 0; E.T = 0; break; }
+        E.clips.push(nc(s)); if (E.clips.length === 1) { E.sel = 0; E.T = 0; }
+      }
+      refresh();
+    };
+    const tl = $('ed-tl');
+    tl.addEventListener('touchstart', () => { if (E.play && !E.ex) stopPlay(); }, { passive: true });
+    tl.addEventListener('scroll', () => {
+      if (Date.now() - (E.progT || 0) < 90 || E.play || E.ex) return;
+      E.T = Math.min(total(), Math.max(0, tl.scrollLeft / PPS)); const L = loc(E.T); if (!L) return;
+      const ch = E.sel !== L.i; E.sel = L.i; act(L.i, L.lt); timeUi(); if (ch) tlr();
+    });
+    $('ed-ti').addEventListener('click', e => {
+      const b = e.target.closest('[data-o]'); if (b) { E.osel = +b.dataset.o; const o = E.ov[E.osel]; seek(o.a + .01); tlr(); syncTl(); return; }
+      const t = e.target.closest('.tc'); if (t && !e.target.closest('.hd')) { const i = +t.dataset.i; let a = 0; for (let j = 0; j < i; j++) a += len(E.clips[j]); seek(a + .01); tlr(); syncTl(); }
+    });
+    $('ed-ti').addEventListener('pointerdown', e => {
+      const h = e.target.closest('.hd'); if (!h) return; e.preventDefault(); e.stopPropagation();
+      const c = cl(), s = E.srcs[c.sid], side = h.dataset.h, x0 = e.clientX, in0 = c.in, out0 = c.out, d0 = c.d, blk = h.parentNode;
+      E.hist.push(snap()); E.redo = []; try { h.setPointerCapture(e.pointerId); } catch (_) {}
+      const mvf = ev => {
+        const dt = (ev.clientX - x0) / PPS;
+        if (c.kind === 'v') { if (side === 'l') c.in = Math.max(0, Math.min(in0 + dt * c.sp, c.out - .3 * c.sp)); else c.out = Math.max(c.in + .3 * c.sp, Math.min(s.dur, out0 + dt * c.sp)); }
+        else c.d = Math.max(.3, side === 'l' ? d0 - dt : d0 + dt);
+        blk.style.width = len(c) * PPS + 'px';
+      };
+      const up = () => { h.removeEventListener('pointermove', mvf); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); tlr(); seek(E.T); syncTl(); ui(); };
+      h.addEventListener('pointermove', mvf); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    });
+    const pc = $('ed-pc');
+    pc.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const d = b.dataset, c = cl();
+      if (d.asp) mut(() => { E.asp = d.asp; }); else if (d.bg) mut(() => { E.bg = d.bg; }); else if (d.bb !== undefined) mut(() => { E.bb = +d.bb; });
+      else if (d.flt) mut(() => { const f = { ...DEF, ...PP[d.flt] }; (E.allf ? E.clips : [c]).forEach(x => { if (x) x.f = { ...f }; }); });
+      else if (d.fx) mut(() => { E.fx = d.fx; }); else if (d.sp) mut(() => { c.sp = +d.sp; });
+      else if (d.ain) mut(() => { c.ain = d.ain; }); else if (d.aout) mut(() => { c.aout = d.aout; });
+      else if (d.oc) { E.tc = d.oc; const o = E.ov[E.osel]; if (o && o.k === 't') o.col = d.oc; }
+      else if (d.em) mut(() => addOv('s', d.em));
+      else if (d.act === 'allf') E.allf = !E.allf;
+      else if (d.act === 'addt') mut(() => addOv('t', ($('ed-ti').value || '').trim() || T('Maandishi', 'Text')));
+      else if (d.act === 'delov') mut(() => { E.ov.splice(E.osel, 1); E.osel = -1; });
+      else if (d.act === 'music') { pickFile('music'); return; }
+      else if (d.act === 'rmmusic') { if (E.music) { E.music.el.pause(); E.music = null; tlr(); } }
+      pbody();
+    });
+    pc.addEventListener('input', e => {
+      const i = e.target;
+      if (i.id === 'ed-ti') { const o = E.ov[E.osel]; if (o && o.k === 't') o.txt = i.value; return; }
+      const k = i.dataset.s; if (!k) return;
+      if (!E.hflag) { E.hist.push(snap()); E.redo = []; E.hflag = true; }
+      const v = +i.value, c = cl(), o = E.ov[E.osel];
+      if (k.startsWith('f.')) c.f[k.slice(2)] = v; else if (k === 'vol') { c.vol = v; setVol(c, E.srcs[c.sid]); } else if (k === 'op') c.op = v; else if (k === 'zoom') c.zoom = v; else if (k === 'd') c.d = v;
+      else if (k === 'osize' && o) o.size = v; else if (k === 'ostart' && o) { o.a = v; if (o.b < v + .3) o.b = v + .3; } else if (k === 'oend' && o) o.b = Math.max(v, o.a + .3);
+      else if (k === 'mvol' && E.music) { E.music.vol = v; mv(); }
+    });
+    pc.addEventListener('change', () => { E.hflag = false; tlr(); ui(); });
+    const cv = $('ed-cv'); let drag = null, moved = false;
+    const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cv.width, (e.clientY - r.top) / r.height * cv.height]; };
+    cv.addEventListener('pointerdown', e => {
+      const [px, py] = pt(e); moved = false; let hit = -1;
+      for (let i = E.boxes.length - 1; i >= 0; i--) { const b = E.boxes[i]; if (b && px >= b.x - 10 && px <= b.x + b.w + 10 && py >= b.y - 10 && py <= b.y + b.h + 10) { hit = i; break; } }
+      if (hit >= 0) { E.hist.push(snap()); E.redo = []; E.osel = hit; const o = E.ov[hit]; drag = { o, dx: px - o.x * cv.width, dy: py - o.y * cv.height }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (E.tool === 'text' || E.tool === 'sticker') pbody(); }
+      else { drag = null; if (E.osel >= 0 && !E.tool) { E.osel = -1; tlr(); } }
+    });
+    cv.addEventListener('pointermove', e => { if (!drag) return; moved = true; const [px, py] = pt(e); drag.o.x = Math.max(0, Math.min(1, (px - drag.dx) / cv.width)); drag.o.y = Math.max(0, Math.min(1, (py - drag.dy) / cv.height)); });
+    cv.addEventListener('pointerup', () => { if (!drag && E.mode === 'video' && !E.tool) (E.play ? stopPlay() : startPlay()); drag = null; tlr(); });
+  }
+  function setupTools() {
+    const list = E.mode === 'photo' ? PT : VT;
+    $('ed-tools').innerHTML = list.map(k => `<button data-t="${k}"><i class="fa-solid fa-${TL[k][2]}"></i><span>${T(TL[k][0], TL[k][1])}</span></button>`).join('');
+    $('ed-tt').textContent = E.mode === 'photo' ? T('Picha', 'Photo') : 'Video';
+  }
+  function reset() {
+    Object.assign(E, { srcs: {}, clips: [], T: 0, play: false, sel: 0, asp: 'orig', bg: '#000000', bb: 0, fx: 'none', ov: [], osel: -1, music: null, hist: [], redo: [], tool: null, ex: null, cur: -1, allf: false, ac: null, md: null, spk: null });
+  }
+  window.edStart = function (mode) {
+    build(); reset(); E.mode = mode; E.open = true; $('ed').classList.remove('hidden'); $('ed-panel').classList.add('hidden');
+    ['ed-dlg', 'ed-prog', 'ed-res'].forEach(id => $(id).classList.add('hidden'));
+    setupTools(); fitCv(); tlr(); ui(); E.last = 0; if (!E.raf) E.raf = requestAnimationFrame(tick);
+    pickFile('add');
+  };
+  function closeEd() {
+    stopPlay(); E.open = false; $('ed').classList.add('hidden'); $('ed-dlg').classList.add('hidden');
+    Object.values(E.srcs).forEach(s => { if (s.kind === 'v') { s.el.pause(); } }); reset();
+  }
+
+  /* ===== BACK NAVIGATION ===== */
+  function edBack() {
+    if (!E.open) return false;
+    if (!$('ed-res').classList.contains('hidden')) { closeRes(); return true; }
+    if (E.ex) { cancelExport(); return true; }
+    if (!$('ed-dlg').classList.contains('hidden')) { $('ed-dlg').classList.add('hidden'); return true; }
+    if (E.tool) { closePanel(); return true; }
+    if (E.clips.length || E.ov.length) { $('ed-dlg').classList.remove('hidden'); return true; }
+    closeEd(); return true;
+  }
+  let lastBack = 0;
+  const _nb = navBack;
+  navBack = function () {
+    try {
+      if (edBack()) return true;
+      if (_nb()) return true;
+    } catch (_) { return true; }
+    const now = Date.now();
+    if (now - lastBack < 2000) return false;
+    lastBack = now; toast(T('Gusa tena kutoka', 'Press back again to exit')); return true;
+  };
+  window.handleNativeBack = function () { return navBack(); };
 })();
 </script>
 
