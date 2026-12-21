@@ -5,12 +5,18 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.bluetooth.BluetoothAdapter;
+import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
@@ -41,6 +47,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -52,16 +59,59 @@ public class MainActivity extends AppCompatActivity {
     private static final String CHANNEL_ID = "mickster_vault_channel";
     private static final String MEDIA_CHANNEL_ID = "mickster_media_channel";
     private static final int MEDIA_NOTIF_ID = 777;
+    private static final String ACT_PREV = "com.mickstertv.portal.MEDIA_PREV";
+    private static final String ACT_TOGGLE = "com.mickstertv.portal.MEDIA_TOGGLE";
+    private static final String ACT_NEXT = "com.mickstertv.portal.MEDIA_NEXT";
 
     private WebView webView;
     private MediaSession mediaSession;
     private int notifId = 10;
+
+    private String curTitle = "MICKSTER VAULT";
+    private String curArtist = "MICKSTER VAULT";
+    private boolean curPlaying = false;
+    private Bitmap curArt = null;
+
+    private final BroadcastReceiver mediaReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            String a = i == null ? null : i.getAction();
+            if (a == null || webView == null) return;
+            String js = null;
+            if (ACT_PREV.equals(a)) js = "if(typeof stepA==='function')stepA(-1);";
+            else if (ACT_NEXT.equals(a)) js = "if(typeof stepA==='function')stepA(1);";
+            else if (ACT_TOGGLE.equals(a)) js = "if(typeof mickyTogglePlay==='function')mickyTogglePlay();";
+            else if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(a)) js = "if(typeof mickyBluetoothOff==='function')mickyBluetoothOff();";
+            else if (BluetoothAdapter.ACTION_STATE_CHANGED.equals(a)) {
+                int st = i.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1);
+                if (st == BluetoothAdapter.STATE_TURNING_OFF || st == BluetoothAdapter.STATE_OFF) {
+                    js = "if(typeof mickyBluetoothOff==='function')mickyBluetoothOff();";
+                }
+            }
+            if (js != null) {
+                final String code = js;
+                webView.post(() -> webView.evaluateJavascript(code, null));
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         createNotificationChannels();
         initMediaSession();
+
+        IntentFilter f = new IntentFilter();
+        f.addAction(ACT_PREV);
+        f.addAction(ACT_TOGGLE);
+        f.addAction(ACT_NEXT);
+        f.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+        f.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(mediaReceiver, f, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(mediaReceiver, f);
+        }
 
         webView = new WebView(this);
         setContentView(webView);
@@ -118,9 +168,7 @@ public class MainActivity extends AppCompatActivity {
                 public void onPlay() {
                     if (webView != null) {
                         runOnUiThread(() -> webView.evaluateJavascript(
-                            "if(typeof aud!=='undefined' && aud.src){aud.play().catch(()=>{});} if(typeof syncNativeMedia==='function')syncNativeMedia(true);",
-                            null
-                        ));
+                            "if(typeof aud!=='undefined' && aud.src){aud.play().catch(()=>{});}", null));
                     }
                 }
 
@@ -128,9 +176,7 @@ public class MainActivity extends AppCompatActivity {
                 public void onPause() {
                     if (webView != null) {
                         runOnUiThread(() -> webView.evaluateJavascript(
-                            "if(typeof aud!=='undefined' && !aud.paused){aud.pause();} if(typeof syncNativeMedia==='function')syncNativeMedia(false);",
-                            null
-                        ));
+                            "if(typeof aud!=='undefined' && !aud.paused){aud.pause();}", null));
                     }
                 }
 
@@ -152,37 +198,56 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void updateMediaNotification(String title, String artist, boolean playing) {
-        String safeTitle = (title == null || title.isEmpty()) ? "MICKSTER VAULT" : title;
-        String safeArtist = (artist == null || artist.isEmpty()) ? "MICKSTER VAULT" : artist;
+    private PendingIntent mediaPi(String action, int code) {
+        Intent i = new Intent(action).setPackage(getPackageName());
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+        return PendingIntent.getBroadcast(this, code, i, flags);
+    }
+
+    private Bitmap decodeBitmap(String src) {
+        try {
+            if (src == null || src.isEmpty()) return null;
+            if (src.startsWith("data:")) {
+                byte[] b = Base64.decode(src.substring(src.indexOf(",") + 1), Base64.DEFAULT);
+                return BitmapFactory.decodeByteArray(b, 0, b.length);
+            }
+            if (src.startsWith("http")) {
+                InputStream is = new URL(src).openStream();
+                Bitmap bmp = BitmapFactory.decodeStream(is);
+                is.close();
+                return bmp;
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    private void showMediaNotification() {
+        String safeTitle = (curTitle == null || curTitle.isEmpty()) ? "MICKSTER VAULT" : curTitle;
+        String safeArtist = (curArtist == null || curArtist.isEmpty()) ? "MICKSTER VAULT" : curArtist;
+        boolean playing = curPlaying;
 
         Intent openIntent = new Intent(this, MainActivity.class);
         openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            piFlags |= PendingIntent.FLAG_IMMUTABLE;
-        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
         PendingIntent contentPi = PendingIntent.getActivity(this, MEDIA_NOTIF_ID, openIntent, piFlags);
 
-        Intent prevIntent = new Intent(this, MainActivity.class).setAction("MV_MEDIA_PREV");
-        Intent toggleIntent = new Intent(this, MainActivity.class).setAction(playing ? "MV_MEDIA_PAUSE" : "MV_MEDIA_PLAY");
-        Intent nextIntent = new Intent(this, MainActivity.class).setAction("MV_MEDIA_NEXT");
-
-        PendingIntent prevPi = PendingIntent.getActivity(this, MEDIA_NOTIF_ID + 1, prevIntent, piFlags);
-        PendingIntent togglePi = PendingIntent.getActivity(this, MEDIA_NOTIF_ID + 2, toggleIntent, piFlags);
-        PendingIntent nextPi = PendingIntent.getActivity(this, MEDIA_NOTIF_ID + 3, nextIntent, piFlags);
+        PendingIntent prevPi = mediaPi(ACT_PREV, MEDIA_NOTIF_ID + 1);
+        PendingIntent togglePi = mediaPi(ACT_TOGGLE, MEDIA_NOTIF_ID + 2);
+        PendingIntent nextPi = mediaPi(ACT_NEXT, MEDIA_NOTIF_ID + 3);
 
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && mediaSession != null) {
-            mediaSession.setMetadata(
-                new MediaMetadata.Builder()
-                    .putString(MediaMetadata.METADATA_KEY_TITLE, safeTitle)
-                    .putString(MediaMetadata.METADATA_KEY_ARTIST, safeArtist)
-                    .putString(MediaMetadata.METADATA_KEY_ALBUM, "MICKSTER VAULT")
-                    .build()
-            );
+            MediaMetadata.Builder mb = new MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, safeTitle)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, safeArtist)
+                .putString(MediaMetadata.METADATA_KEY_ALBUM, "MICKSTER VAULT");
+            if (curArt != null) mb.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, curArt);
+            mediaSession.setMetadata(mb.build());
             long actions = PlaybackState.ACTION_PLAY |
                 PlaybackState.ACTION_PAUSE |
                 PlaybackState.ACTION_PLAY_PAUSE |
@@ -206,11 +271,12 @@ public class MainActivity extends AppCompatActivity {
                 .setSubText("MICKSTER VAULT")
                 .setContentIntent(contentPi)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setOnlyAlertOnce(true)
                 .setOngoing(playing)
                 .addAction(android.R.drawable.ic_media_previous, "Prev", prevPi)
                 .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "Pause" : "Play", togglePi)
                 .addAction(android.R.drawable.ic_media_next, "Next", nextPi);
-
+            if (curArt != null) nb.setLargeIcon(curArt);
             if (mediaSession != null) {
                 nb.setStyle(
                     new Notification.MediaStyle()
@@ -229,6 +295,7 @@ public class MainActivity extends AppCompatActivity {
                 .addAction(android.R.drawable.ic_media_previous, "Prev", prevPi)
                 .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "Pause" : "Play", togglePi)
                 .addAction(android.R.drawable.ic_media_next, "Next", nextPi);
+            if (curArt != null) cnb.setLargeIcon(curArt);
             nm.notify(MEDIA_NOTIF_ID, cnb.build());
         }
     }
@@ -288,6 +355,10 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        try {
+            unregisterReceiver(mediaReceiver);
+        } catch (Exception ignored) {
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && mediaSession != null) {
             mediaSession.setActive(false);
             mediaSession.release();
@@ -357,9 +428,33 @@ public class MainActivity extends AppCompatActivity {
             this.ctx = ctx;
         }
 
+        /* JS inatuma vigezo 4: title, artist, playing, logo */
         @JavascriptInterface
-        public void updateMediaState(String title, String artist, boolean playing) {
-            runOnUiThread(() -> updateMediaNotification(title, artist, playing));
+        public void updateMediaState(String title, String artist, boolean playing, String logo) {
+            runOnUiThread(() -> {
+                if (title != null && !title.equals(curTitle)) curArt = null;
+                curTitle = title;
+                curArtist = artist;
+                curPlaying = playing;
+                showMediaNotification();
+            });
+        }
+
+        /* picha ya album (data URL) */
+        @JavascriptInterface
+        public void updateMediaArt(String dataUrl) {
+            new Thread(() -> {
+                Bitmap b = decodeBitmap(dataUrl);
+                if (b != null) {
+                    curArt = b;
+                    runOnUiThread(MainActivity.this::showMediaNotification);
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void watchBluetooth() {
+            /* receiver tayari imesajiliwa kwenye onCreate */
         }
 
         @JavascriptInterface
@@ -386,15 +481,50 @@ public class MainActivity extends AppCompatActivity {
                 String name = (fileName == null || fileName.isEmpty())
                     ? ("mickster_popup_" + System.currentTimeMillis() + ".png")
                     : fileName;
+                String lower = name.toLowerCase();
+                String mime = (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) ? "image/jpeg" : "image/png";
 
                 ContentResolver cr = ctx.getContentResolver();
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-                values.put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
+                values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/MicksterVault");
                 }
                 Uri outUri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (outUri == null) return false;
+                OutputStream out = cr.openOutputStream(outUri);
+                if (out == null) return false;
+                out.write(bytes);
+                out.flush();
+                out.close();
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /* video / sauti zilizotengenezwa kwenye Studio */
+        @JavascriptInterface
+        public boolean saveFileBase64(String dataUrl, String fileName) {
+            if (dataUrl == null || !dataUrl.contains(",")) return false;
+            try {
+                byte[] bytes = Base64.decode(dataUrl.substring(dataUrl.indexOf(",") + 1), Base64.DEFAULT);
+                String name = (fileName == null || fileName.isEmpty()) ? ("micky_" + System.currentTimeMillis()) : fileName;
+                String lower = name.toLowerCase();
+                boolean audio = lower.endsWith(".wav") || lower.endsWith(".mp3") || lower.endsWith(".m4a");
+                String mime = audio ? "audio/wav" : (lower.endsWith(".webm") ? "video/webm" : "video/mp4");
+
+                ContentResolver cr = ctx.getContentResolver();
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    values.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                        (audio ? Environment.DIRECTORY_MUSIC : Environment.DIRECTORY_MOVIES) + "/MicksterVault");
+                }
+                Uri collection = audio ? MediaStore.Audio.Media.EXTERNAL_CONTENT_URI : MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
+                Uri outUri = cr.insert(collection, values);
                 if (outUri == null) return false;
                 OutputStream out = cr.openOutputStream(outUri);
                 if (out == null) return false;
@@ -597,31 +727,44 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
+        /* notification ya habari yenye picha kubwa */
         @JavascriptInterface
-        public void notify(String title, String body, String imgUrl) {
-            try {
-                Intent openIntent = new Intent(ctx, MainActivity.class);
-                openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    piFlags |= PendingIntent.FLAG_IMMUTABLE;
-                }
-                PendingIntent pendingIntent = PendingIntent.getActivity(ctx, notifId, openIntent, piFlags);
+        public void notify(final String title, final String body, final String imgUrl) {
+            new Thread(() -> {
+                try {
+                    Bitmap bmp = decodeBitmap(imgUrl);
 
-                NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL_ID)
-                    .setSmallIcon(android.R.drawable.ic_dialog_info)
-                    .setContentTitle(title != null ? title : "MICKSTER VAULT")
-                    .setContentText(body != null ? body : "")
-                    .setContentIntent(pendingIntent)
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
-                    .setAutoCancel(true);
+                    Intent openIntent = new Intent(ctx, MainActivity.class);
+                    openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        piFlags |= PendingIntent.FLAG_IMMUTABLE;
+                    }
+                    PendingIntent pendingIntent = PendingIntent.getActivity(ctx, notifId, openIntent, piFlags);
 
-                NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-                if (nm != null) {
-                    nm.notify(notifId++, b.build());
+                    NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+                        .setSmallIcon(android.R.drawable.ic_dialog_info)
+                        .setContentTitle(title != null ? title : "MICKSTER VAULT")
+                        .setContentText(body != null ? body : "")
+                        .setContentIntent(pendingIntent)
+                        .setPriority(NotificationCompat.PRIORITY_HIGH)
+                        .setAutoCancel(true);
+
+                    if (bmp != null) {
+                        b.setStyle(new NotificationCompat.BigPictureStyle()
+                            .bigPicture(bmp)
+                            .setSummaryText(body != null ? body : ""));
+                    } else {
+                        b.setStyle(new NotificationCompat.BigTextStyle().bigText(body != null ? body : ""));
+                    }
+
+                    NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                    if (nm != null) {
+                        nm.notify(notifId++, b.build());
+                    }
+                } catch (Exception ignored) {
                 }
-            } catch (Exception ignored) {
-            }
+            }).start();
         }
     }
 }
