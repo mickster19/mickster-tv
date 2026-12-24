@@ -71,6 +71,9 @@ public class MainActivity extends AppCompatActivity {
     private String curArtist = "MICKSTER VAULT";
     private boolean curPlaying = false;
     private Bitmap curArt = null;
+    private static final String ACT_OPEN = "MV_OPEN_PLAYER";
+    private boolean pendingOpenPlayer = false;
+    private Bitmap appIconBmp = null;
 
     private final BroadcastReceiver mediaReceiver = new BroadcastReceiver() {
         @Override
@@ -113,6 +116,7 @@ public class MainActivity extends AppCompatActivity {
             registerReceiver(mediaReceiver, f);
         }
 
+        pendingOpenPlayer = ACT_OPEN.equals(getIntent().getAction());
         webView = new WebView(this);
         setContentView(webView);
 
@@ -126,7 +130,16 @@ public class MainActivity extends AppCompatActivity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (pendingOpenPlayer) {
+                    pendingOpenPlayer = false;
+                    view.postDelayed(() -> view.evaluateJavascript("if(typeof openPop==='function')openPop();", null), 900);
+                }
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
@@ -223,12 +236,36 @@ public class MainActivity extends AppCompatActivity {
         return null;
     }
 
+    private Bitmap appIcon() {
+        if (appIconBmp != null) return appIconBmp;
+        try {
+            android.graphics.drawable.Drawable d = getPackageManager().getApplicationIcon(getPackageName());
+            int w = d.getIntrinsicWidth(), h = d.getIntrinsicHeight();
+            if (w <= 0 || h <= 0) { w = 192; h = 192; }
+            int m = Math.max(w, h);
+            if (m > 256) { w = w * 256 / m; h = h * 256 / m; }
+            Bitmap b = Bitmap.createBitmap(Math.max(1, w), Math.max(1, h), Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas c = new android.graphics.Canvas(b);
+            d.setBounds(0, 0, b.getWidth(), b.getHeight());
+            d.draw(c);
+            appIconBmp = b;
+        } catch (Exception ignored) {
+        }
+        return appIconBmp;
+    }
+
+    private int smallIcon() {
+        int id = getResources().getIdentifier("ic_stat_micky", "drawable", getPackageName());
+        return id != 0 ? id : getApplicationInfo().icon;
+    }
+
     private void showMediaNotification() {
         String safeTitle = (curTitle == null || curTitle.isEmpty()) ? "MICKSTER VAULT" : curTitle;
         String safeArtist = (curArtist == null || curArtist.isEmpty()) ? "MICKSTER VAULT" : curArtist;
         boolean playing = curPlaying;
 
         Intent openIntent = new Intent(this, MainActivity.class);
+        openIntent.setAction(ACT_OPEN);
         openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
@@ -246,7 +283,8 @@ public class MainActivity extends AppCompatActivity {
                 .putString(MediaMetadata.METADATA_KEY_TITLE, safeTitle)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, safeArtist)
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, "MICKSTER VAULT");
-            if (curArt != null) mb.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, curArt);
+            Bitmap ai = appIcon();
+            if (ai != null) mb.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, ai);
             mediaSession.setMetadata(mb.build());
             long actions = PlaybackState.ACTION_PLAY |
                 PlaybackState.ACTION_PAUSE |
@@ -265,7 +303,8 @@ public class MainActivity extends AppCompatActivity {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder nb = new Notification.Builder(this, MEDIA_CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_media_play)
+                .setSmallIcon(smallIcon())
+                .setColor(0xFFFF5A3C)
                 .setContentTitle(safeTitle)
                 .setContentText(safeArtist)
                 .setSubText("MICKSTER VAULT")
@@ -276,7 +315,8 @@ public class MainActivity extends AppCompatActivity {
                 .addAction(android.R.drawable.ic_media_previous, "Prev", prevPi)
                 .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "Pause" : "Play", togglePi)
                 .addAction(android.R.drawable.ic_media_next, "Next", nextPi);
-            if (curArt != null) nb.setLargeIcon(curArt);
+            Bitmap li = appIcon();
+            if (li != null) nb.setLargeIcon(li);
             if (mediaSession != null) {
                 nb.setStyle(
                     new Notification.MediaStyle()
@@ -287,7 +327,8 @@ public class MainActivity extends AppCompatActivity {
             nm.notify(MEDIA_NOTIF_ID, nb.build());
         } else {
             NotificationCompat.Builder cnb = new NotificationCompat.Builder(this, MEDIA_CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_media_play)
+                .setSmallIcon(smallIcon())
+                .setColor(0xFFFF5A3C)
                 .setContentTitle(safeTitle)
                 .setContentText(safeArtist)
                 .setContentIntent(contentPi)
@@ -295,7 +336,8 @@ public class MainActivity extends AppCompatActivity {
                 .addAction(android.R.drawable.ic_media_previous, "Prev", prevPi)
                 .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "Pause" : "Play", togglePi)
                 .addAction(android.R.drawable.ic_media_next, "Next", nextPi);
-            if (curArt != null) cnb.setLargeIcon(curArt);
+            Bitmap li2 = appIcon();
+            if (li2 != null) cnb.setLargeIcon(li2);
             nm.notify(MEDIA_NOTIF_ID, cnb.build());
         }
     }
@@ -319,6 +361,10 @@ public class MainActivity extends AppCompatActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         handleMediaIntentAction(intent);
+        if (intent != null && ACT_OPEN.equals(intent.getAction())) {
+            if (webView != null) webView.evaluateJavascript("if(typeof openPop==='function')openPop();", null);
+            return;
+        }
         if (webView != null && (intent == null || intent.getAction() == null || !intent.getAction().startsWith("MV_MEDIA_"))) {
             webView.evaluateJavascript("if(typeof showPage==='function')showPage('home');", null);
         }
@@ -443,13 +489,7 @@ public class MainActivity extends AppCompatActivity {
         /* picha ya album (data URL) */
         @JavascriptInterface
         public void updateMediaArt(String dataUrl) {
-            new Thread(() -> {
-                Bitmap b = decodeBitmap(dataUrl);
-                if (b != null) {
-                    curArt = b;
-                    runOnUiThread(MainActivity.this::showMediaNotification);
-                }
-            }).start();
+            /* picha ya album haitumiki tena: notification inatumia icon ya app */
         }
 
         @JavascriptInterface
@@ -743,7 +783,8 @@ public class MainActivity extends AppCompatActivity {
                     PendingIntent pendingIntent = PendingIntent.getActivity(ctx, notifId, openIntent, piFlags);
 
                     NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL_ID)
-                        .setSmallIcon(android.R.drawable.ic_dialog_info)
+                        .setSmallIcon(smallIcon())
+                        .setColor(0xFFFF5A3C)
                         .setContentTitle(title != null ? title : "MICKSTER VAULT")
                         .setContentText(body != null ? body : "")
                         .setContentIntent(pendingIntent)
